@@ -10,3 +10,40 @@ Key features include:
 5. **GUI Abstraction**: While targeting the ViewModel layer, the DSL is inherently GUI-agnostic, focusing on logical interactions rather than visual elements.
 
 By decoupling the test scenarios from GUI implementations, this DSL enables automated testing at the ViewModel level, providing faster and more robust feedback during development.
+
+## Given Context
+
+### ContextProvider
+
+One challenge in specifying test is the integration of the setup code for the System under Test (SUT), i.e., the ViewModel with its dependencies.
+While ViMoTest does not know and model dependencies and how to actually instantiate the SUT object in code, it generates an integration of a helper class, the `ContextProvider`.
+It is similar to a factory, which provides a `BuildSut` method to obtain the SUT object. This method is implemented by the test developer by hand.
+Further, ViMoTest supports modeling of the context data, i.e., data which describes the state before loading a ViewModel. The ContextProvider also provides methods to apply such data as strings (either file names, or strings containing the full data like XML).
+
+***
+
+ViMoTest supports several context data types.
+
+### Simple String Context
+
+![image](https://github.com/user-attachments/assets/000fb0f2-228e-48cb-b09d-29e1d976da10)
+
+The most simply data is plain text. The test developer can either specify single-line or multi-line data.
+
+### Data Table Context
+
+![image](https://github.com/user-attachments/assets/e6fd6f50-863f-47a3-b352-ffbad3610d67)
+
+Similar to BDD tools like Cucumber, ViMoTest supports specifiying context data with generic data tables.
+For generation, the test developer can control in which format the data is passed to the ContextProvider:
+
+* String: the data format is formated as an ASCII-table (`| Header | ...`)
+* JSON: the data format is JSON
+* XML: the data format is XML
+
+### XML File Context
+
+![image](https://github.com/user-attachments/assets/79af335f-f752-40ae-8bc0-fa79ccc88050)
+
+MPS ships an XML language, which is integrated by language composition to also model XML data.
+It can be either generated as an external file, or as an inline string.
