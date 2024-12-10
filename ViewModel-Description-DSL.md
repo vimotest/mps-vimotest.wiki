@@ -1,5 +1,7 @@
 ### ViewModel Description DSL
 
+<img width="406" alt="image" src="https://github.com/user-attachments/assets/fc5f6a9d-14dc-4848-9ac9-dba953e445be">
+
 The **ViewModel Description DSL** provides a structured and domain-specific mechanism for modeling the data structure and state of a ViewModel in a GUI application. This DSL leverages the principles of model-driven software development (MDSD) to formalize and simplify the representation of ViewModel properties, commands, and their relationships. By capturing these elements at a high abstraction level, the DSL allows developers to describe the ViewModel data and behavioral interfaces of the ViewModel without direct dependency on the underlying GUI framework or widgets.
 
 Key features include:
