@@ -41,6 +41,12 @@ For generation, the test developer can control in which format the data is passe
 * JSON: the data format is JSON
 * XML: the data format is XML
 
+### Context Reference
+
+![image](https://github.com/user-attachments/assets/4e544cfe-2448-4cad-9cb1-b7d77ec26f82)
+
+A context reference allows to reuse another context defined in the same test suite.
+
 ### XML File Context
 
 ![image](https://github.com/user-attachments/assets/79af335f-f752-40ae-8bc0-fa79ccc88050)
