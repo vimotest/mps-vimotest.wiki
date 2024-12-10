@@ -1,5 +1,7 @@
 ### ViewModel Test Scenario DSL
 
+<img width="406" alt="image" src="https://github.com/user-attachments/assets/e98e5371-7dbf-4596-8000-973ec5552368">
+
 The **ViewModel Test Scenario DSL** extends the capabilities of the ViewModel Description DSL by enabling the specification of interaction sequences, expected state transitions, and validation checks. This DSL is designed to align closely with behavior-driven development (BDD) principles, ensuring that test scenarios are both expressive and executable.
 
 Key features include:
