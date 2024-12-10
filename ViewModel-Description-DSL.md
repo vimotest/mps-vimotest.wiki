@@ -8,3 +8,111 @@ Key features include:
 3. **Binding Information**: The DSL allows to specify name-bindings about how generated properties and commands map to pre-existing ViewModel implementations.
 
 This DSL is pivotal for ViMoTest as it provides the API description for specifying test scenarios.
+
+## Supported Widget Types
+  ### CheckBox  
+ 
+**Features:**  
+* Checked _(inherently supported)_  
+* Text  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* Check  
+ 
+### Label  
+ 
+**Features:**  
+* Text _(inherently supported)_  
+* Enabled  
+* Visibility  
+* ToolTip  
+* TextColor  
+ 
+ 
+### Image  
+ 
+**Features:**  
+* ImageSource _(inherently supported)_  
+* Enabled  
+* Visibility  
+
+ 
+### ListView  
+ 
+**Features:**  
+* WidgetListRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
+ 
+### TreeView  
+ 
+**Features:**  
+* WidgetTreeRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
+ 
+### TableView  
+ 
+**Features:**  
+* WidgetTableRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
+ 
+### ComboBox  
+ 
+**Features:**  
+* ComboBoxEntries _(inherently supported)_  
+* SelectedEntry _(inherently supported)_  
+* Text  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectEntry  
+* FillText  
+ 
+### TextBox  
+ 
+**Features:**  
+* Text _(inherently supported)_  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* FillText  
+ 
+### Button  
+ 
+**Features:**  
+* Text  
+* Enabled  
+* Visibility  
+ 
+**Commands:**  
+* Click  
+ 
+### RadioButton  
+ 
+**Features:**  
+* RadioButtonChoices _(inherently supported)_  
+* SelectedEntry _(inherently supported)_  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectEntry  
+  
