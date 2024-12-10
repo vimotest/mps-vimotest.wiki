@@ -10,7 +10,10 @@ Key features include:
 This DSL is pivotal for ViMoTest as it provides the API description for specifying test scenarios.
 
 ## Supported Widget Types
-  ### CheckBox  
+
+### CheckBox
+
+![image](https://github.com/user-attachments/assets/830b9cb7-f13b-405e-96ac-71891de4b328)
  
 **Features:**  
 * Checked _(inherently supported)_  
@@ -21,7 +24,9 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 **Commands:**  
 * Check  
  
-### Label  
+### Label
+
+![image](https://github.com/user-attachments/assets/7e47cfcc-3884-429a-b62c-a60249a308a4)
  
 **Features:**  
 * Text _(inherently supported)_  
@@ -31,48 +36,30 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 * TextColor  
  
  
-### Image  
+### TextBox
+
+![image](https://github.com/user-attachments/assets/4ddc9051-e170-46c1-87b7-0a0b34957599)
  
+**Features:**  
+* Text _(inherently supported)_  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* FillText  
+ 
+### Image
+
+![image](https://github.com/user-attachments/assets/90798998-bf3e-4c0e-9a27-5e04e3691104)
+
 **Features:**  
 * ImageSource _(inherently supported)_  
 * Enabled  
 * Visibility  
+ 
+### ComboBox
 
- 
-### ListView  
- 
-**Features:**  
-* WidgetListRows _(inherently supported)_  
-* SelectedRow  
-* Visibility  
-* Enabled  
- 
-**Commands:**  
-* SelectRow  
- 
-### TreeView  
- 
-**Features:**  
-* WidgetTreeRows _(inherently supported)_  
-* SelectedRow  
-* Visibility  
-* Enabled  
- 
-**Commands:**  
-* SelectRow  
- 
-### TableView  
- 
-**Features:**  
-* WidgetTableRows _(inherently supported)_  
-* SelectedRow  
-* Visibility  
-* Enabled  
- 
-**Commands:**  
-* SelectRow  
- 
-### ComboBox  
+![image](https://github.com/user-attachments/assets/1b2c0ee0-f356-4fa6-be0a-81ec5413ee13)
  
 **Features:**  
 * ComboBoxEntries _(inherently supported)_  
@@ -85,17 +72,9 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 * SelectEntry  
 * FillText  
  
-### TextBox  
- 
-**Features:**  
-* Text _(inherently supported)_  
-* Visibility  
-* Enabled  
- 
-**Commands:**  
-* FillText  
- 
-### Button  
+### Button
+
+![image](https://github.com/user-attachments/assets/8079a204-06ec-4b4d-9aae-eab166082c33)
  
 **Features:**  
 * Text  
@@ -105,7 +84,9 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 **Commands:**  
 * Click  
  
-### RadioButton  
+### RadioButton
+
+![image](https://github.com/user-attachments/assets/5affa076-81c5-4e14-9541-af87e7c2003f)
  
 **Features:**  
 * RadioButtonChoices _(inherently supported)_  
@@ -115,4 +96,42 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
  
 **Commands:**  
 * SelectEntry  
-  
+
+### ListView
+
+![image](https://github.com/user-attachments/assets/61e2d458-ada4-41fc-b250-9e8520c4f57b)
+ 
+**Features:**  
+* WidgetListRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
+ 
+### TableView
+
+![image](https://github.com/user-attachments/assets/f0aa99ac-18a4-473f-b188-9c9dc78cb98a)
+ 
+**Features:**  
+* WidgetTableRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
+
+### TreeView
+
+![image](https://github.com/user-attachments/assets/a6415e56-5cd8-409e-8772-232cfa56adfd)
+ 
+**Features:**  
+* WidgetTreeRows _(inherently supported)_  
+* SelectedRow  
+* Visibility  
+* Enabled  
+ 
+**Commands:**  
+* SelectRow  
