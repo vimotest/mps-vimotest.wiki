@@ -2,7 +2,7 @@
 
 This repository hosts the implementation of **ViMoTest**, a novel and robust approach for automated testing that combines the modern software development techniques Behavior-driven Development (BDD), ViewModels, and Projectional Languages to make GUI testing faster, framework-independent, and more maintainable.  
 
-![image](https://github.com/user-attachments/assets/abbd4a3f-937a-42a4-9a46-3cd9ac17fda2)
+<img src="https://github.com/user-attachments/assets/abbd4a3f-937a-42a4-9a46-3cd9ac17fda2" width=50% height=50%>
 
 ViMoTest is designed to address common challenges in GUI-based testing, such as fragility and dependency on specific UI frameworks. By leveraging a unique combination of methodologies, ViMoTest ensures tests are **executable specifications**, focusing on **robustness**, **speed**, and **clarity**.  
 
