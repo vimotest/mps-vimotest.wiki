@@ -137,3 +137,14 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
  
 **Commands:**  
 * SelectRow  
+
+## Primitive Fields
+
+ViMoTest supports a fallback-mechanism to describe generic data if not supported by widget features.
+
+<img width="251" alt="image" src="https://github.com/user-attachments/assets/20159456-4c2d-45f0-836f-69e477a81e72" />
+
+In the contents part of a ViewModel, primitive fields can be defined with the types `int`, `string`, `bool`, or `list<>`.
+For rows of a table widget, listview widget, or tree widget, the DSL also supports to add additional primitive fields.
+
+(!) Currently, it is not supported to define own `struct` types to nest complex data. See https://github.com/vimotest/mps-vimotest/issues/11
