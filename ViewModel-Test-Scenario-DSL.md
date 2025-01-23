@@ -15,12 +15,14 @@ By decoupling the test scenarios from GUI implementations, this DSL enables auto
 
 ## Given Context
 
-### ContextProvider
+### TestSetup
 
 One challenge in specifying test is the integration of the setup code for the System under Test (SUT), i.e., the ViewModel with its dependencies.
-While ViMoTest does not know and model dependencies and how to actually instantiate the SUT object in code, it generates an integration of a helper class, the `ContextProvider`.
+While ViMoTest does not know and model dependencies and how to actually instantiate the SUT object in code, it generates an integration of a helper class, the `TestSetup`.
 It is similar to a factory, which provides a `BuildSut` method to obtain the SUT object. This method is implemented by the test developer by hand.
-Further, ViMoTest supports modeling of the context data, i.e., data which describes the state before loading a ViewModel. The ContextProvider also provides methods to apply such data as strings (either file names, or strings containing the full data like XML).
+Further, ViMoTest supports modeling of the context data, i.e., data which describes the state before loading a ViewModel. The TestSetup also provides methods to apply such data as strings (either file names, or strings containing the full data like XML).
+
+Note: we initially named this component "ContextProvider". When we observed that it does more than only providing context, we decided to use a more flexible name with "TestSetup".
 
 ***
 
@@ -37,7 +39,7 @@ The most simply data is plain text. The test developer can either specify single
 ![image](https://github.com/user-attachments/assets/e6fd6f50-863f-47a3-b352-ffbad3610d67)
 
 Similar to BDD tools like Cucumber, ViMoTest supports specifiying context data with generic data tables.
-For generation, the test developer can control in which format the data is passed to the ContextProvider:
+For generation, the test developer can control in which format the data is passed to the TestSetup:
 
 * String: the data format is formated as an ASCII-table (`| Header | ...`)
 * JSON: the data format is JSON
