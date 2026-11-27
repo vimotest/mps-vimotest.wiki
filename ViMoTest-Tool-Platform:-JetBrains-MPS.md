@@ -14,7 +14,7 @@ ViMoTest is built upon **JetBrains MPS** ([[official site](https://www.jetbrains
 2. **Domain-Specific Language (DSL) Development**  
    MPS excels in enabling developers to design, build, and deploy **DSLs** with ease. Its **industry-strength language workbench** supports:
    - Custom syntax tailored for specific problem domains.
-   - **Code generation** frameworks that transform DSLs into target languages (e.g., Java, C++).
+   - **Code generation** frameworks that transform DSLs into target languages (e.g., Java, C#, C++).
    - Support for IDE-like features such as auto-completion, refactoring, and validation within the DSL editor.
 
 3. **Notational Freedom**  

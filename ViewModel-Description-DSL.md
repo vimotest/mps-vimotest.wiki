@@ -86,18 +86,20 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 **Commands:**  
 * Click  
  
-### RadioButton
+### RadioButtonGroup
 
 ![image](https://github.com/user-attachments/assets/5affa076-81c5-4e14-9541-af87e7c2003f)
  
 **Features:**  
-* RadioButtonChoices _(inherently supported)_  
 * SelectedEntry _(inherently supported)_  
 * Visibility  
 * Enabled  
  
 **Commands:**  
 * SelectEntry  
+
+**Subcomponents:**  
+* RadioButton (`Visibility`, `Enabled`)
 
 ### ListView
 
@@ -125,6 +127,9 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 **Commands:**  
 * SelectRow  
 
+**Subcomponents:**  
+* TableColumn (`Text`, `Visibility`, `Enabled`)
+
 ### TreeView
 
 ![image](https://github.com/user-attachments/assets/a6415e56-5cd8-409e-8772-232cfa56adfd)
@@ -138,13 +143,24 @@ This DSL is pivotal for ViMoTest as it provides the API description for specifyi
 **Commands:**  
 * SelectRow  
 
-## Primitive Fields
+**Subcomponents:**  
+* TreeColumn (`Text`, `Visibility`, `Enabled`)
 
-ViMoTest supports a fallback-mechanism to describe generic data if not supported by widget features.
+## Primitive Fields & Record Types
+
+ViMoTest supports a fallback mechanism to describe generic data not covered by built-in widget features.
 
 <img width="251" alt="image" src="https://github.com/user-attachments/assets/20159456-4c2d-45f0-836f-69e477a81e72" />
 
-In the contents part of a ViewModel, primitive fields can be defined with the types `int`, `string`, `bool`, or `list<>`.
-For rows of a table widget, listview widget, or tree widget, the DSL also supports to add additional primitive fields.
+In the contents part of a ViewModel, fields can be defined using the built-in types from `de.vimotest.types`: `bool`, `int`, `string`, `list<>`, `set<>`, `map<>`, `optional<>`, and `enum`.
+For rows of a TableView, ListView, or TreeView widget, the DSL also supports adding additional typed fields.
 
-(!) Currently, it is not supported to define own `struct` types to nest complex data. See https://github.com/vimotest/mps-vimotest/issues/11
+For custom low-level structured data, ViMoTest supports defining **`record`** types with named fields. Record values can be used in ViewModel properties or row fields, and their individual fields can be asserted in test scenarios.
+
+## Dependencies
+
+A ViewModel can declare dependencies on external collaborators via `IReferenceableDependency`:
+
+* **`ViewModel`**: References another ViewModel, supporting master-detail designs.
+* **`StandardDependency`**: Models custom application dependencies (e.g., services or repositories) injected into the ViewModel.
+* **`ViewCallbackDependency`**: Models callbacks from the ViewModel to a view interface (`IView`).

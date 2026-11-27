@@ -12,7 +12,7 @@ The **ViMoTest Workflow** defines the process of creating, managing, and executi
    The workflow begins with the creation of the **ViewModel Description DSL**, which models the data and commands of the ViewModel:
    - **Define Properties**: Specify the observable state variables of the ViewModel, including constraints and default values.
    - **Model Commands**: Represent user-triggered actions, such as button clicks or form submissions, and define their behavior.
-   - **Organize Relationships**: For complex ViewModels, use hierarchical structures to compose nested or composite ViewModels.
+   - **Organize Relationships**: Declare ViewModel dependencies via `IReferenceableDependency`, including `StandardDependency` (application services), `ViewCallbackDependency` (view callbacks), or other `ViewModel`s in a master-detail design.
 
 #### 2. **Design Test Scenarios**
    Using the **ViewModel Test Scenario DSL**, developers specify the behavior and expected outcomes for ViewModel interactions:
@@ -24,6 +24,7 @@ The **ViMoTest Workflow** defines the process of creating, managing, and executi
    ViMoTest automates the generation of test code based on the DSL models:
    - The **ViewModel Description DSL** and **Test Scenario DSL** are translated into executable tests for the target platform.
    - Test stubs and boilerplate code are automatically produced, reducing manual effort.
+   - Implement the generated `TestEnvironment` (`Init()`, `BuildSut()`, and context setters) to bridge test scenarios to the application-specific SUT.
 
 #### 4. **Run Tests**
    Once the test scenarios are translated into code:

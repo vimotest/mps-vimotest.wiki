@@ -8,21 +8,20 @@ Key features include:
 1. **Scenario Modeling**: Test scenarios can describe user interactions with commands or state changes in a declarative manner.
 2. **Given Context**: The DSL allows the definition of initial states and configurations required before the test begins.
 3. **Trigger Commands**: Scenarios define triggers to commands in the ViewModel, to mimic user interaction.
-4. **Expected Outcomes**: Assertions on ViewModel properties results can be specified to validate expected behavior.
+4. **Expected Outcomes**: Assertions on ViewModel properties and widget features can be specified to validate expected behavior. For `record` fields, the test oracle can verify individual subvalues (e.g., `{prop1 == "x", prop2 == "y"}`).
 5. **GUI Abstraction**: While targeting the ViewModel layer, the DSL is inherently GUI-agnostic, focusing on logical interactions rather than visual elements.
 
 By decoupling the test scenarios from GUI implementations, this DSL enables automated testing at the ViewModel level, providing faster and more robust feedback during development.
 
 ## Given Context
 
-### TestSetup
+### TestEnvironment
 
-One challenge in specifying test is the integration of the setup code for the System under Test (SUT), i.e., the ViewModel with its dependencies.
-While ViMoTest does not know and model dependencies and how to actually instantiate the SUT object in code, it generates an integration of a helper class, the `TestSetup`.
-It is similar to a factory, which provides a `BuildSut` method to obtain the SUT object. This method is implemented by the test developer by hand.
-Further, ViMoTest supports modeling of the context data, i.e., data which describes the state before loading a ViewModel. The TestSetup also provides methods to apply such data as strings (either file names, or strings containing the full data like XML).
+One challenge in specifying tests is integrating the setup code for the System Under Test (SUT), i.e., the ViewModel with its dependencies.
+To bridge generated test scenarios to the application-specific SUT, ViMoTest generates an abstract helper class, the `TestEnvironment`.
+Similar to a factory, it provides an `Init()` method for setup, a `BuildSut()` method to instantiate and return the SUT object, and context setter methods to apply modeled context data (such as file paths or inline strings like XML/JSON). The test developer implements these methods in a subclass.
 
-Note: we initially named this component "ContextProvider". When we observed that it does more than only providing context, we decided to use a more flexible name with "TestSetup".
+Note: This component was previously named `ContextProvider` and `TestSetup` before being standardized as `TestEnvironment`.
 
 ***
 
@@ -32,16 +31,16 @@ ViMoTest supports several context data types.
 
 ![image](https://github.com/user-attachments/assets/000fb0f2-228e-48cb-b09d-29e1d976da10)
 
-The most simply data is plain text. The test developer can either specify single-line or multi-line data.
+The simplest context data is plain text. The test developer can specify either single-line or multi-line data.
 
 ### Data Table Context
 
 ![image](https://github.com/user-attachments/assets/e6fd6f50-863f-47a3-b352-ffbad3610d67)
 
-Similar to BDD tools like Cucumber, ViMoTest supports specifiying context data with generic data tables.
-For generation, the test developer can control in which format the data is passed to the TestSetup:
+Similar to BDD tools like Cucumber, ViMoTest supports specifying context data with generic data tables.
+For generation, the test developer can control in which format the data is passed to the `TestEnvironment`:
 
-* String: the data format is formated as an ASCII-table (`| Header | ...`)
+* String: the data format is formatted as an ASCII-table (`| Header | ...`)
 * JSON: the data format is JSON
 * XML: the data format is XML
 
@@ -49,11 +48,20 @@ For generation, the test developer can control in which format the data is passe
 
 ![image](https://github.com/user-attachments/assets/4e544cfe-2448-4cad-9cb1-b7d77ec26f82)
 
-A context reference allows to reuse another context defined in the same test suite.
+A context reference allows reusing another context defined in the same test suite.
 
 ### XML File Context
 
 ![image](https://github.com/user-attachments/assets/79af335f-f752-40ae-8bc0-fa79ccc88050)
 
-MPS ships an XML language, which is integrated by language composition to also model XML data.
-It can be either generated as an external file, or as an inline string.
+MPS ships an XML language, which is integrated via language composition to model XML data using `XmlFileContext` (generated as an external file) or `XmlElementContext` (generated as an inline string).
+
+### Additional Built-in & Custom Contexts
+
+ViMoTest also provides the following built-in context types:
+
+* **`DataPathContext`**: References an external test data file path.
+* **`DependencyStubContext`**: Configures stub behavior or return values for declared ViewModel dependencies.
+* **`EmptyContext`**: Explicitly denotes a scenario with no initial context data.
+
+Custom context sub-DSLs can also be added by implementing `ITestScenarioContext` via MPS language composition.

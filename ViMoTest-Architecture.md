@@ -10,7 +10,8 @@ This DSL is designed to define the API of the ViewModel, shaping the SUT (System
 
 * View Widgets: Logical abstractions of GUI components, independent of specific frameworks, e.g., CheckBox Widget, Label Widget, or Table Widget.
 * Widget Features: Attributes associated with widgets, such as Visibility, Text, or Table Rows. Some features are mandatory (e.g., a checkbox always has a "Checked" feature), while others are optional, decided by the GUI developer.
-* View Commands: Supported user interactions, like Check Command, Fill Text Command, or Select Row Command. Commands are typically widget-specific but can also be custom-defined with unique parameters.
+* View Commands: Supported user interactions, like Check Command, Fill Text Command, or Select Row Command. Alongside widget-specific commands, Generic Commands can be custom-defined with unique parameters.
+* Dependencies: External collaborators declared via `IReferenceableDependency`, covering `StandardDependency` (custom application dependencies), `ViewCallbackDependency` (callbacks to a view interface), and other `ViewModel`s (e.g., in master-detail designs).
 
 ## 2. ViewModel Test Scenario DSL (B)
 
@@ -25,8 +26,8 @@ This DSL allows the specification of test scenarios for ViewModels based on thre
 This component bridges ViMoTest DSLs and target programming languages using ALFI (UML ALF as an Intermediate Language). Key features include:
 
 * An intermediate level to decouple ViMoTest-specific transformations from target-specific rules.
-* Current support for Java and C++ transformations via ALFI.
-* A continuous integration pipeline ensures the generated Java and C++ code is compilable for various ViewModel descriptions and scenarios.
+* Current support for Java, C#, and C++ transformations via ALFI.
+* A continuous integration pipeline ensures the generated Java, C#, and C++ code is compilable for various ViewModel descriptions and scenarios.
 
 ***
 ViMoTest leverages the flexibility and extensibility of MPS to facilitate robust, framework-independent GUI testing through ViewModels while maintaining adaptability for diverse domains and languages.
