@@ -125,7 +125,7 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
 | `VisibilityFeature` | `0` refs | Only `visible` or only `invisible` covered | Both `visible` and `invisible` covered |
 | `EnabledFeature` | `0` refs | Only `enabled` or only `disabled` covered | Both `enabled` and `disabled` covered |
 | `TextFeature`, `ToolTipFeature`, `TextColorFeature`, `ImageSourceFeature`, `SelectedEntryFeature`, single-row `SelectedRowFeature` | `0` refs or no non-null values (`"No values"`) | Only `1` distinct value covered (`"Should cover at least 2 different values, but only covered: '...'"`) | `>= 2` distinct values covered |
-| `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, multi-row `SelectedRowFeature` | `0` refs or no values | `<= 1` distinct item/row count (`"Missing coverage of different count"`), or `< 2` distinct entry/row-handle values | `>= 2` distinct counts **and** `>= 2` distinct entry/row-handle values |
+| `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, multi-row `SelectedRowFeature` | `0` refs (`>= 2` distinct counts with empty/null entries yields `"No values"`) | `<= 1` distinct item/row count (`"Missing coverage of different count"` — including a single `0`-count check), or `< 2` distinct entry/row-handle values | `>= 2` distinct counts **and** `>= 2` distinct entry/row-handle values |
 | Other features | `0` refs | — | `"expected value range"` |
 
 ### 3.3 Visible Lines of Code Metric (`VisualLinesOfCodeAnalyser`)

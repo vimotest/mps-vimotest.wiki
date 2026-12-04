@@ -18,7 +18,7 @@
 
 2. **The `TestEnvironment` Bridge**:
    - Test suites decouple abstract test specifications from concrete SUT construction and external environment wiring via two generated ALFI classes per ViewModel (or per custom `testEnvironmentClassName`):
-     - **`TestEnvironment`** (abstract base class): defines `Init()`, `BuildSut()`, typed `SetContext(...)` methods for each `ITestScenarioContext` variant, and `get<Dependency>()` accessors for `IReferenceableDependency` instances.
+     - **`TestEnvironment`** (abstract base class): defines `Init()`, `BuildSut()` (or `BuildSutViewController()` when controller/ViewModel separation is enabled), typed `Set<ContextType>(...)` methods for each `ITestScenarioContext` variant, and `get<Dependency>()` (or `Get<Dependency>()` when operation names are capitalized) accessors for `IReferenceableDependency` instances.
      - **`TestEnvironmentImpl`** (concrete implementation stub): extends `TestEnvironment` with overridable concrete implementations used by `BeforeTest` in the generated test suite.
    - When `GenerationConfigHelper.separateControllerViewModel(...)` is active, the generated test suite manages both `sutViewController` and `sutViewModel` (via `RetrieveViewModel` calling `testEnvironment.GetViewModel()`).
 
@@ -222,7 +222,7 @@ flowchart TD
 
 - **`ScenarioExamplePlaceholderAttribute`**
   - **References**: `exampleTableColumnHeader -> StringValue [1]`
-  - **Intent**: `PropertyAttribute` attached to any property inside a `ViewModelTestScenario` that has a `ScenarioDataTable`. Binds that property to a column in `dataTable.headersRow`; during generation, `DataDrivenPlaceholderReplacer` substitutes the property value with each example row's cell value.
+  - **Intent**: `PropertyAttribute` attached to any property inside a `ViewModelTestScenario` that has a `ScenarioDataTable`. Binds that property to a column in `dataTable.headersRow`; `DataDrivenPlaceholderReplacer.replacePlaceholders(...)` is defined in `de.vimotest.viewmodel.testing.generator.utils` for substituting placeholder values, though it is not yet wired into `reduce_ViewModelTestScenario`.
 
 #### Enumeration: `DataTableGenerationMode`
 
@@ -251,10 +251,10 @@ flowchart TD
 
 - **`ITestScenarioContext`** *(interface)*
   - **Properties**: `customTestContextTypeName : string` (plus `name : string` from `INamedConcept`)
-  - **Intent**: Common contract for all `Given` context nodes. Defines `getTestContextType()` (used to generate distinct `SetContext<Type>(...)` methods on `TestEnvironment`), `getEffectiveTestContextTypeName()` (overrides type name if `customTestContextTypeName` is non-empty), `getEffectiveContextName()`, `representContentAsString()`, `getDescriptionText(reference)`, and `getSemanticStatementCount()`.
+  - **Intent**: Common contract for all `Given` context nodes. Defines `getTestContextType()` (used to generate distinct `Set<Type>(...)` methods on `TestEnvironment`), `getEffectiveTestContextTypeName()` (overrides type name if `customTestContextTypeName` is non-empty), `getEffectiveContextName()`, `representContentAsString()`, `getDescriptionText(reference)`, and `getSemanticStatementCount()`.
 
 - **`EmptyContext`**
-  - **Intent**: Explicit no-op context representing a clean/default initial state without invoking `TestEnvironment.SetContext(...)`.
+  - **Intent**: Explicit no-op context representing a clean/default initial state without invoking `TestEnvironment.Set<Type>(...)`.
 
 - **`SimpleStringContext`**
   - **Properties**: `old_value : string` *(legacy)*
@@ -544,7 +544,7 @@ flowchart TD
    - `ListPattern`: forbids `FieldPattern` as a direct child and restricts item patterns based on the enclosing `ListType.nestedType`.
    - `DependencyCallAssertion`, `DependencyOperationCallAction`, `ParameterizedCommandCallAction`, `SequenceValuesExpression`: restrict ALFI expressions via `AlfiExpressionScopingHelper.isSupportedExpressionConcept` (subconcepts of `LiteralExpression`, `SequenceValuesExpression`, `EmptySequenceExpression`, `EnumSymbolExpression`).
 4. **Count, Index & Reference Scoping**:
-   - `DependencyCallAssertion`: enforces `atLeastCount >= 0`, `atMostCount >= 0`, `atMostCount >= atLeastCount` (or `1` when `isSpecificIndex` is `true`).
+   - `DependencyCallAssertion`: enforces `atLeastCount >= 0` and `atMostCount >= 0` (plus `atMostCount >= atLeastCount` when `isExpectRange` is `false`), and dynamically returns `1` for both counts (and `false` for `isExpectRange`) when `isSpecificIndex` is `true` (or `atLeastCount` for `atMostCount` when `isExpectRange` is `false`).
    - `ContextReference`: scopes `ref` to all non-reference `ITestScenarioContext` nodes across all `ViewModelFeatureTestSuite`s targeting the same `ViewModel`.
    - `ScenarioExamplePlaceholderAttribute`: scopes `exampleTableColumnHeader` to the parent scenario's `dataTable.headersRow.values`.
    - `ListCheckRow`, `TableCheckRow`, `TreeCheckRow`: dynamically compute `indexRowHandle` as `SNodeOperations.getIndexInParent(node)`.
@@ -587,16 +587,16 @@ flowchart TD
 
 ### 4.4 ALFI Code Generation Pipeline
 
-The generator (`75b45ab1-ab60-4e56-9499-3ebb61ad3411`) executes strictly before/together with `de.vimotest.viewmodel.generator` and transforms tests into **ALFI** (which downstream generators lower to **Java / JUnit**, **C++**, or **C#**):
+The generator (`75b45ab1-ab60-4e56-9499-3ebb61ad3411`) executes strictly together with `de.vimotest.viewmodel.generator` and transforms tests into **ALFI** (which downstream generators lower to **Java / JUnit**, **C++**, or **C#**):
 
 1. **Pre-processing (`script_resolveCrossSuiteContextReferences`)**: Resolves `ContextReference`s pointing to contexts in other `ViewModelFeatureTestSuite`s.
 2. **Test Suite Generation (`map_ViewModelFeatureTestSuite`)**:
    - Emits an ALFI `@TestSuite` class named `<ViewModel>_<Suite>_Tests` (or `<SuiteName>` if ending in `Test`/`Tests`, or `CustomTypeNameBinding`).
    - Declares `sut` (or `sutViewModel` + `sutViewController`), `testEnvironment`, a `@BeforeTest` `BeforeTest()` method (`testEnvironment = new TestEnvironmentImpl(); testEnvironment.Init();`), `BuildSut()`, optional `RetrieveViewModel()`, test case methods (`@TestCase` via `reduce_ViewModelTestScenario`), and helper `given_*` / `when_*` / `then_*` methods deduplicated per suite by `TestPartNodeEqualityOptimizer`.
-   - When `ScenarioDataTable` is present, `reduce_ViewModelTestScenario` generates `String[] <Col>ExampleValues` arrays and a `for (exampleIndex in 1..N)` loop, expanding each scenario step with `DataDrivenPlaceholderReplacer`.
+   - When `ScenarioDataTable` is present, `reduce_ViewModelTestScenario` generates empty `String[] <Col>ExampleValues` sequences and a `for (exampleIndex in 1..N)` loop (with upper bound `dataTable.headersRow.values.count`) calling `reduce_ComposedWhenThenParts_steps` (`DataDrivenPlaceholderReplacer` is present in `generator.utils` but is not currently invoked by the templates).
 3. **`TestEnvironment` & `TestEnvironmentImpl` (`root_mapping_TestEnvironment`, `root_mapping_TestEnvironmentImpl`)**:
    - `TestEnvironmentGenerationHelper` ensures only one pair of `TestEnvironment` / `TestEnvironmentImpl` classes is generated per unique `getEffectiveTestEnvironmentName()`.
-   - Exposes `Init()`, `BuildSut()`, `SetContext(...)` for every distinct context type/name (`DataTableContextSerializer` for tables, `MultiLineStringLiteralExpressionTransformationHelper` for multi-line strings), and `get<Dependency>()` getters.
+   - Exposes `Init()`, `BuildSut()` (or `BuildSutViewController()`), `Set<ContextType>(...)` for every distinct context type/name (`DataTableContextSerializer` for tables, `MultiLineStringLiteralExpressionTransformationHelper` for multi-line strings), and `get<Dependency>()` / `Get<Dependency>()` getters.
 4. **Dependency Spies (`map_ViewModelDependency`) & External Files (`map_XmlFileContext`)**:
-   - Generates `<Dependency>Spy` ALFI classes for dependencies with `supportsSpying = true`, recording `Calls` records (`OperationParameter` values) for `DependencyCallAssertion` verification.
+   - Generates `<Dependency>Spy` ALFI classes for dependencies with `supportsSpying = true`, recording invocations as `<Operation>CallInfo` records (holding `<parameter>Value` attributes for `OperationParameter`s) in `<operation>CallInfos` collections for `DependencyCallAssertion` verification.
    - Emits standalone `XmlFile` artifacts when `XmlFileContext.generateAsFile == true`.

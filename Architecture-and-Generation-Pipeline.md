@@ -181,7 +181,7 @@ flowchart LR
   - `DeleteWidgetAction_Action` dynamically labels `"Delete Widget '<alias> <name>'"` (or `"Delete <N> Widgets"`) and executes the `de.vimotest.viewmodel.testing.refactorings.DeleteWidget` refactoring on selected `ViewWidget` nodes.
 - **Editor Intentions**:
   - **`de.vimotest.viewmodel`** (6 intentions): `ToggleCustomOperationNameBinding`, `ToggleCustomPropertyNameBinding`, `AddAllImagesFromFolderIntention`, `MoveStandardDependencyToRegistryIntention`, `OpenTraceabilityLinkInBrowser_Intention`, `IgnoreInherentFeatureSupport`.
-  - **`de.vimotest.viewmodel.testing`** (19 intentions): test suite creation/splitting (`CreateTestForViewModel_Intention`, `AddNewTestSuite_Intention`, `SplitIntoNewTestSuite_Intention`, `MoveIntoOtherTestSuite_Intention`), scenario/data-table management (`ViewModelTestScenario_addRemoveDataTable`, `AddRemoveScenarioExamplePlaceholder_Intention`, `IDataTable_DeleteColumn_Intention`, `DataTableRow_DeleteRow_Intention`, `DataTableRow_CloneRow_Intention`), table check row manipulation (`DuplicateTableCheckRow`, `DeleteTableCheckRow`, `MoveUpTableCheckRow`, `MoveDownTableCheckRow`), sequence conversions, `ITestScenarioContext_AddExplicitName`, `ComposedWhenThenParts_AddNext`, and ignore toggles (`WidgetCellCheck_ToggleIgnoreCellCheck`, `ColumnCheckInfo_ToggleIgnoreColumn`).
+  - **`de.vimotest.viewmodel.testing`** (19 intentions): test suite creation/splitting (`CreateTestForViewModel_Intention`, `AddNewTestSuite_Intention`, `SplitIntoNewTestSuite_Intention`, `MoveIntoOtherTestSuite_Intention`), scenario/data-table management (`ViewModelTestScenario_addRemoveDataTable`, `AddRemoveScenarioExamplePlaceholder_Intention`, `IDataTable_DeleteColumn_Intention`, `DataTableRow_DeleteRow_Intention`, `DataTableRow_CloneRow_Intention`), table check row manipulation (`DuplicateTableCheckRow_Intention`, `DeleteTableCheckRow_Intention`, `MoveUpTableCheckRow_Intention`, `MoveDownTableCheckRow_Intention`), sequence conversions (`ConvertSequenceValuesToEmptySequence_Intention`, `ConvertEmptySequenceToSequenceValues_Intention`), `ITestScenarioContext_AddExplicitName`, `ComposedWhenThenParts_AddNext_Intention`, and ignore toggles (`WidgetCellCheck_ToggleIgnoreCellCheck_Intention`, `ColumnCheckInfo_ToggleIgnoreColumn_Intention`).
   - **`de.vimotest.types`** (4 intentions): `ToggleCustomTypeNameBinding`, `ToggleCustomFileNameBinding`, `IViMoFieldType_MakeList_Intention`, `IViMoFieldType_MakeOptional_Intention`.
 
 ---
@@ -207,10 +207,11 @@ The `de.vimotest.build` solution (`models/de.vimotest.build.mps`) generates the 
 
 - **User-facing plugin archive (`build/artifacts/mps-vimotest/mps-vimotest.zip`)**:
   - `mps-vimotest/lib/mps-vimotest.jar` (`META-INF/plugin.xml` registering `<mps.LanguageLibrary dir="/languages" />`).
-  - `mps-vimotest/languages/mps-vimotest/`: compiled, generator, and `-src.jar` bundles for `de.vimotest.viewmodel`, `de.vimotest.viewmodel.testing`, `de.vimotest.coverage`, `de.vimotest.generation.preprocessing`, `de.vimotest.types`, `de.vimotest.mpswidgets`, `de.vimotest.mpswidgets.runtime`, `de.vimotest.build`, and `de.vimotest.genplan`.
+  - `mps-vimotest/languages/mps-vimotest/`: compiled, generator, and `-src.jar` bundles for `de.vimotest.viewmodel`, `de.vimotest.viewmodel.testing`, `de.vimotest.coverage`, `de.vimotest.generation.preprocessing`, `de.vimotest.types`, `de.vimotest.mpswidgets`, and `de.vimotest.mpswidgets.runtime`.
+  - `mps-vimotest/languages/mps-build/`: compiled and `-src.jar` bundles for `de.vimotest.build` and `de.vimotest.genplan`.
   - `mps-vimotest/languages/mps-devkits/`: the 5 active devkits (`de.vimotest.core.devkit`, `de.vimotest.all.devkit`, `de.vimotest.java.devkit`, `de.vimotest.cpp.devkit`, `de.vimotest.cs.devkit`).
 - **Internal test/dev artifacts (`build/artifacts/mps-vimotest/tests/`)**:
-  - `de.vimotest.widgetdsl`, `de.vimotest.plugin`, `de.vimotest.sandbox`, and `de.vimotest.mpstest` are assembled separately into `tests/` and passed as `<library>` entries to `<launchtests>` in `test.runModuleTests`.
+  - `de.vimotest.widgetdsl`, `de.vimotest.plugin`, `de.vimotest.sandbox`, and `de.vimotest.mpstest` are assembled separately into `tests/`, where the first three are passed as `<library>` entries and `de.vimotest.mpstest.jar` as `<testmodules>` in `test.runModuleTests`.
 
 ### 5.2 Gradle Integration (`build.gradle`)
 

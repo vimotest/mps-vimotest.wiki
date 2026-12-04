@@ -84,7 +84,7 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 
 | Enum | Default | Members |
 |---|---|---|
-| `NullableBoolean` | `None` | `TRUE` (`true`), `FALSE` (`false`) |
+| `NullableBoolean` | — *(no default)* | `TRUE` (`true`), `FALSE` (`false`) |
 
 ## `de.vimotest.viewmodel` ([Full Reference](API-Reference-ViewModel))
 

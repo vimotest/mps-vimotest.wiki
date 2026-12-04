@@ -2,7 +2,7 @@
 
 The `de.vimotest.sandbox` solution inside `mps-vimotest/solutions/de.vimotest.sandbox/` serves as both an introductory multi-target tutorial (`LoginView`) and the comprehensive feature & code-generation testbed for ViMoTest across **ALF**, **Java**, **C++**, and **C#**.
 
-Its solution descriptor (`de.vimotest.sandbox.msd`) binds the multi-target generator plan `de.vimotest.genplan.main@genplan`, producing `.alf`, `.java`, `.h`/`.cpp`/`.hpp`, `.cs`, `.cmake`, and `.props` files in `source_gen/`, which are compiled and verified by standalone project templates in `scripts/{java,cpp,csharp}/`.
+Its solution descriptor (`de.vimotest.sandbox.msd`) binds the multi-target generator plan `de.vimotest.genplan.main@genplan`, producing `.alf`, `.java`, `.h`/`.cpp`/`.hpp`, `.cs`, `.cmake`, and `.props` files in `source_gen/`, which are compiled by standalone project templates in `scripts/{java,cpp,csharp}/`.
 
 ---
 
@@ -108,7 +108,7 @@ Demonstrates dependency injection, callbacks, spying, stubbing, and call verific
 ### 2.6 `bindings` (`NameBinding_View`, `FileNameBinding_View`, `CustomTypeInfoEnum`)
 Demonstrates customizing generated identifiers, namespaces, and filenames:
 * **`NameBinding_View`**: Sets `namespace = "mybindings"`, `CustomPropertyNameBinding` (`mText`/`getCustomText`, `mEnabled`/`getCustomEnabled`, `rows`, `handle`, `updatingFlag`, `level`, `RowText`/`GetRowText`), `CustomTypeNameBinding` (`MyCustomRow`), and `CustomOperationNameBinding` (`OkClicked()`).
-* **`FileNameBinding_View`**: Uses `CustomFileNameBinding = "CustomFileNameBinding"` and `CustomTypeNameBinding = "ViMoTestFileNameBinding"`, generating class `ViMoTestFileNameBinding` inside `CustomFileNameBinding.java` (and `CustomFileNameBinding.h/.cpp/.cs`).
+* **`FileNameBinding_View`**: Uses `CustomFileNameBinding = "CustomFileNameBinding"` and `CustomTypeNameBinding = "ViMoTestFileNameBinding"`, generating `CustomFileNameBinding.h`/`.cpp` (with `class ViMoTestFileNameBinding`) in C++, and `ViMoTestFileNameBinding.java` / `ViMoTestFileNameBinding.cs` / `ViMoTestFileNameBinding.alf` in Java/C#/ALF.
 * **`CustomTypeInfoEnum`**: Uses `EnumToStringOperationInfo` (`namespace = "customtypeinfo_namespace"`, `customOperationName = "ConvertMyEnumToStr"`, `CustomFileNameBinding = "MyCustomTypeInfoEnumValuesFile"`), generating `ConvertMyEnumToStr.java` and `MyCustomTypeInfoEnumValuesFile.hpp`.
 
 ---

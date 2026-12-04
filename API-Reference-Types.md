@@ -131,7 +131,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 |---|---|---|---|---|---|---|
 | `IValidViMoIdentifier` | interface | `util` | *none* | *none* | `INamedConcept` | Enforces ViMoTest identifier syntax on `name` (`[\w _]+`, non-empty, no leading/trailing spaces; internal spaces normalized by generator). |
 | `StringValue` | concept | `util` | `string` | `BaseConcept` | *none* | Standalone string wrapper (`value : string`) for reusable string-literal AST nodes. |
-| `NullableBoolean` | enumeration | *none* | *none* | Default: *none* (`<none>`) | `TRUE` (`"true"`), `FALSE` (`"false"`) | Three-state boolean property type (unset, true, false) used e.g. by `CheckedFeature.defaultIsChecked`. |
+| `NullableBoolean` | enumeration | `util` | *none* | Default: *none* (`<none>`) | `TRUE` (`"true"`), `FALSE` (`"false"`) | Three-state boolean property type (unset, true, false) used e.g. by `CheckedFeature.defaultIsChecked`. |
 
 ---
 
@@ -166,17 +166,17 @@ All `de.vimotest.types` lowering occurs in `de.vimotest.viewmodel.generator` (`s
 
 | `de.vimotest.types` Construct | ALFI Intermediate Representation (`de.vimotest.viewmodel.generator`) | Java (`alfi.toJavaBaseLanguage` + `mappings.mps`) | C++ (`alfi.toCppBaseLanguage` + `mappings.mps`) | C# (`alfi.toCsBaseLanguage` + `mappings.mps`) |
 |---|---|---|---|---|
-| `BoolType` | `alfStandardModelLibrary::PrimitiveTypes::Boolean` | `java.lang.Boolean` *(mapping)* / `Boolean` | `Boolean` *(ALFI primitive)* | `Boolean` *(primitive value type)* |
-| `IntType` | `alfStandardModelLibrary::PrimitiveTypes::Integer` | `java.lang.Integer` *(mapping)* / `Integer` | `Integer` *(ALFI primitive)* | `Integer` *(primitive value type)* |
-| `StringType` | `alfStandardModelLibrary::PrimitiveTypes::String` | `java.lang.String` | `std::string` | `String` |
-| `ListType<T>` | `TypedElementDefinition` with `typeName = T` and `[0..*]` (`OnesidedMultiplicityRange` upper `*` via `FieldStructContent.isListField()`) | `java.util.List<T>` (`ArrayList` in `mappings.mps`) | `std::vector<T>` | `System.Collections.Generic.List<T>` |
-| `SetType<T>` | `alfStandardModelLibrary::CollectionClasses::Set<T>` | `java.util.Set<T>` (`LinkedHashSet` on instantiation) | `std::set<T>` | `ISet<T>` (`HashSet` helper) |
-| `MapType<K, V>` | `alfStandardModelLibrary::CollectionClasses::Map<K, V>` | `java.util.Map<K, V>` (`LinkedHashMap` on instantiation) | `std::map<K, V>` | `IDictionary<K, V>` (`Dictionary` helper) |
-| `OptionalType<T>` | `TypedElementDefinition` with `typeName = T`, `forceOptional = true`, and `0..1` (`TwosidedMultiplicityRange` via `FieldStructContent.isOptionalField()`) | `java.util.Optional<T>` | `std::optional<T>` | `T?` (explicit nullable for `CsTypeHelper.isPrimitiveValueType`, nullable wrapper for reference types) |
+| `BoolType` | `alfStandardModelLibrary::PrimitiveTypes::Boolean` | `java.lang.Boolean` *(mapping)* / `Boolean` | `bool` *(via `CppBaseLanguage.BoolType`)* | `bool` *(via `CsBaseLanguage.BoolType`, primitive value type)* |
+| `IntType` | `alfStandardModelLibrary::PrimitiveTypes::Integer` | `java.lang.Integer` *(mapping)* / `Integer` | `int` *(via `CppBaseLanguage.IntType`)* | `int` *(via `CsBaseLanguage.IntType`, primitive value type)* |
+| `StringType` | `alfStandardModelLibrary::PrimitiveTypes::String` | `java.lang.String` | `std::string` | `string` *(via `CsBaseLanguage.StringType`)* |
+| `ListType<T>` | `TypedElementDefinition` with `typeName = T` and `[0..*]` (`OnesidedMultiplicityRange` upper `*` via `FieldStructContent.isListField()`) | `java.util.List<T>` (`LinkedList<>()` default field initializer; `ArrayList` in `mappings.mps`) | `std::vector<T>` | `System.Collections.Generic.List<T>` |
+| `SetType<T>` | `alfStandardModelLibrary::CollectionClasses::Set<T>` | `java.util.Set<T>` (`LinkedHashSet` on instantiation) | `std::set<T>` | `System.Collections.Generic.ISet<T>` (`HashSet` on instantiation) |
+| `MapType<K, V>` | `alfStandardModelLibrary::CollectionClasses::Map<K, V>` | `java.util.Map<K, V>` (`LinkedHashMap` on instantiation) | `std::map<K, V>` | `System.Collections.Generic.IDictionary<K, V>` (`Dictionary` on instantiation) |
+| `OptionalType<T>` | `TypedElementDefinition` with `typeName = T`, `forceOptional = true`, and `0..1` (`TwosidedMultiplicityRange` via `FieldStructContent.isOptionalField()`) | Nullable `T` directly (`AlfiGenerationContextOptionHandler.getUseJavaOptionalForGeneration` defaults to `false`; emits `java.util.Optional<T>` only if enabled) | `std::optional<T>` | `T?` (`CsBaseLanguage.OptionalType` for `CsTypeHelper.isPrimitiveValueType`) or plain `T` (for reference types) |
 | `EnumType` + `EnumSymbol` | `alfi.EnumerationDefinition` (`root_mapping_EnumType`) + `alfi.ActivityDefinition` `convert<Name>ToString` (or `customOperationName`) with `<<CppHeaderOnlyFile>>` stereotype (`root_mapping_ActivityConvertEnumSymbolToString`) | Java enum + static helper activity | C++ enum (`EnumType`) + header-only helper `.h` / `.hpp` via `CppNamingHelper.toCppHeaderOnlyFileName` | C# enum + helper activity |
 | `EnumTypeReference` | `QualifiedTypeName` -> `INamedConcept_EnumerationDefinition` | Reference to generated Java enum | Reference to generated C++ enum | Reference to generated C# enum |
 | `DialogResultEnum` | Behavior-only pseudo-enum (`getEnumTypeName() = "DialogResult"`, `["Ok","Cancel","Yes","No"]`; no lowering template in `de.vimotest.viewmodel.generator`) | *Not lowered directly by `de.vimotest.viewmodel.generator`* | *Not lowered directly by `de.vimotest.viewmodel.generator`* | *Not lowered directly by `de.vimotest.viewmodel.generator`* |
-| `RecordType` (`!generateRecordAsEncapsulatedClass`) | `alfi.DataTypeDefinition` (`root_mapping_RecordType_DataType`) with public fields and no getters | Value/data class | C++ struct/class | C# class/struct |
+| `RecordType` (`!generateRecordAsEncapsulatedClass`) | `alfi.DataTypeDefinition` (`root_mapping_RecordType_DataType`) with public fields and no getters | `public class` with public fields & constructors (no getters) | `struct` with public fields | `public struct` with public fields & constructors |
 | `RecordType` (`generateRecordAsEncapsulatedClass`) | `alfi.ClassDefinition` (`root_mapping_RecordType_Class`) with private fields + public getter operations | Encapsulated Java class with getters | Encapsulated C++ class with getters | Encapsulated C# class with getters |
 | `RecordTypeUsage` | `QualifiedTypeName` -> `RecordType_ClassifierDefinition` | Reference to generated class | Reference to generated class | Reference to generated class |
 | `CustomFileNameBinding` / `CustomCppFileNameWithoutExtension` | `<<CustomCppFileNameWithoutExtension>>` ALFI stereotype (dropped attribute after copy) | Ignored by Java target | Emits `<customBaseFileName>.h` / `.cpp` via `CppNamingHelper` | Ignored by C# target |

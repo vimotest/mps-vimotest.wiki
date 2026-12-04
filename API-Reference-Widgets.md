@@ -55,11 +55,12 @@ flowchart LR
         VWF["ViewWidgetFeature\n(e.g. CheckedFeature)"]
         VWC["ViewWidgetCommand\n(e.g. CheckCommand)"]
         VCHK["ViewWidgetCheck & I*CheckValue\n(e.g. CheckBoxCheck, CheckedCheckValue)"]
-        VACT["ViewCommandAction\n(de.vimotest.viewmodel.testing)"]
+        VACT["ViewWidgetCommandAction\n(de.vimotest.viewmodel.testing)"]
 
         VW -->|"features [1]"| VWF
         VW -->|"commands [0..1]"| VWC
-        VCHK -->|"checks [1..*]"| VWF
+        VCHK -.->|"verifies features via\nchecks [0..* / 1..*]"| VWF
+        VACT -->|"widget [0..1]"| VW
     end
 
     subgraph MPSWidgets["de.vimotest.mpswidgets & runtime"]
@@ -122,7 +123,7 @@ Declares a child widget owned by a composite `WidgetDefinition` (maps to a `SubC
 - **Extends**: `WidgetDefinition`
 - **Properties**:
   - Inherits `name`, `shortName`, `package`, and children `features`, `commands`, `subComponents` from `WidgetDefinition`.
-  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name such as `tableColumns` or `radioButtons`); when `false`, a singular subcomponent.
+  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name ending in `Widgets`, such as `tableColumnWidgets`, `treeColumnWidgets`, or `radioButtonWidgets`); when `false`, a singular subcomponent.
 - **Editor & Inspector**:
   - Main editor embeds `WidgetDefinition_EC` horizontally and appends a read-only `[*]` indicator when `isMany` is `true`.
   - Inspector editor exposes `isMany: <isMany>`.
@@ -245,7 +246,7 @@ Model reference: `r:5ff2bc6a-6b5a-4857-b90b-1da477d1b173(de.vimotest.widgetdsl.w
 ### Language `de.vimotest.mpswidgets`
 
 - **Language UUID**: `779e9fc4-5168-49e7-b541-bfe5ba91a814`
-- **Extended Language**: `jetbrains.mps.lang.editor`
+- **Extended Languages**: `jetbrains.mps.lang.editor` (explicit in `.mpl`), `jetbrains.mps.lang.core` (supertype dependency in `StructureAspectDescriptor`)
 - **Runtime Dependency**: `de.vimotest.mpswidgets.runtime`
 
 #### Concepts (`2`)
@@ -259,7 +260,7 @@ Model reference: `r:5ff2bc6a-6b5a-4857-b90b-1da477d1b173(de.vimotest.widgetdsl.w
    - **Editor**:
      - Main (`CellModel_CheckBox_EditorBuilder_a`): horizontal collection rendering `checkbox`, `_OpenTag`, `{ <propertyDeclaration.name> }` (with `CellModel_Property` styling), and `_CloseTag`.
      - Inspector (`CellModel_CheckBox_InspectorBuilder_a`): embeds `jetbrains.mps.lang.editor.editor._CellModel_Common`.
-   - **Generator (`reduce_CellModel_CheckBox`)**: Runs strictly before `jetbrains.mps.lang.editor#1129914002149`. Generates a factory method creating a `PropertyAccessor(node, property, false, false)` and returning `EditorCell_CheckBox.create(editorContext, propertyAccessor, node)`, plus `template_cellSetupBlock` and `template_EditorCellModel_CommonMethods`.
+   - **Generator (`reduce_CellModel_CheckBox`)**: Runs strictly together with `jetbrains.mps.lang.editor#1129914002149`. Generates a factory method creating a `PropertyAccessor(node, property, false, false)` and returning `EditorCell_CheckBox.create(editorContext, propertyAccessor, node)`, plus `template_cellSetupBlock` and `template_EditorCellModel_CommonMethods`.
 
 2. **`StubCellModel_CheckBox`** (virtual package `checkbox`)
    - **Extends**: `CellModel_CheckBox`

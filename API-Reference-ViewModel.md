@@ -20,12 +20,12 @@ Code generation shape is governed per-model by a `GenerationConfig` root (or cro
 | Flag (`GenerationConfig`) | Effect in `de.vimotest.viewmodel.generator` |
 |---|---|
 | `separateControllerViewModel` | `false`: commands live on `<ViewModel>` (`ViewModel_ClassDefinition`), which is registered as `IReferenceableDependency_ClassDefinition`. `true`: `<ViewModel>` holds state/getters only, and a separate `<ViewModel>Controller` (`ViewModel_ViewController_ClassDefinition`) owns all commands and registers as `IReferenceableDependency_ClassDefinition`. Also enables `CustomTypeNameBinding` / `CustomFileNameBinding` on `ViewModelCommandSection`. |
-| `generateAbstractViewModel` | Sets `isAbstract = true` on `ViewModel_ClassDefinition` and on feature/field/custom-feature getter `OperationDefinition`s; suppresses private backing `AttributeDefinition`s and getter return bodies (`reduce_ViewWidgetFeature`, `reduce_CustomFeature`, `reduce_FieldStructContent_toProperty`). |
+| `generateAbstractViewModel` | Sets `isAbstract = true` on `ViewModel_ClassDefinition`, `IRowBasedViewWidget_ClassDefinition`, `ICommand_OperationDefinition`, and feature/custom-feature getter `OperationDefinition`s (`reduce_ViewWidgetFeature`, `reduce_CustomFeature`); suppresses private backing `AttributeDefinition`s and getter return bodies (including `reduce_FieldStructContent_toProperty`, whose `getField` operation remains non-abstract). |
 | `useParameterObjects` | When enabled, parameterized `ICommand` operations generate an `alfi.DataTypeDefinition` (`<OperationName>Parameters` via `ICommand_ParameterObject_DataTypeDefinition`) and take a single `parameters` input parameter instead of flat arguments. |
 | `capitalizeOperationNames` | Capitalizes generated operation and getter names (`Get...` vs `get...`, `LoadViewModel` vs `loadViewModel`). |
-| `generateTableUpdatingProperties` | Generates a boolean `UpdatingRowsFlagCustomFeature` (`isUpdating<Widget>Rows` + getter) on `IRowBasedViewWidget`s inside the ViewModel. |
+| `generateTableUpdatingProperties` | Generates a boolean `UpdatingRowsFlagCustomFeature` (`is<WidgetPrefix>UpdatingRowsFlag` + getter) on `IRowBasedViewWidget`s inside the ViewModel. |
 | `generateRowsAsReferenceLists` | Flag exposed via `GenerationConfigHelper.generateRowsAsReferenceLists` for row list generation semantics. |
-| `generateRecordAsEncapsulatedClass` | `false`: lowers `RecordType` (`root_mapping_RecordType_DataType`) and `ComboBoxEntriesFeature` entry records (`root_mapping_ComboBoxEntriesFeature_Record_DataType`) to `alfi.DataTypeDefinition` with public fields and no getters. `true`: lowers them to `alfi.ClassDefinition` with private fields and public getter operations. |
+| `generateRecordAsEncapsulatedClass` | `false`: lowers `RecordType` (`root_mapping_RecordType_DataType`) and `ComboBoxEntriesFeature` entry records (`root_mapping_ComboBoxEntriesFeature_Record_DataType`) to `alfi.DataTypeDefinition` with public fields and no getters. `true`: lowers `RecordType` (`root_mapping_RecordType_Class`) to `alfi.ClassDefinition` with private fields and public getter operations, and `ComboBoxEntriesFeature` (`root_mapping_ComboBoxEntriesFeature_Record_Class`) to `alfi.ClassDefinition` with `Value`/`DisplayValue` fields (no getters). |
 | `generateShortTestCaseNames` | Flag exposed via `GenerationConfigHelper.generateShortTestCaseNames` for downstream test generation. |
 
 ### 1.3 Dependency Injection (`IReferenceableDependency`)
@@ -42,7 +42,6 @@ Code generation shape is governed per-model by a `GenerationConfig` root (or cro
 ```mermaid
 flowchart TD
   subgraph Core["Core & Root Elements"]
-    BC["jetbrains.mps.lang.core.BaseConcept"]
     IVVI["de.vimotest.types.IValidViMoIdentifier"]
     ICTI["de.vimotest.types.ICustomizableTypeInfo"]
     ISC["de.vimotest.types.IStructContent"]
@@ -203,6 +202,17 @@ flowchart TD
   IDD --> SD
   IDD --> VCD
   IDSC --> DRef
+
+  AST --> ANST
+  IVVI --> ANST
+  ISC --> FSC
+  IVVI --> DR
+  IVVI --> IDD
+  ICTI --> CBXW
+  ICTI --> RBGW
+  ICTI --> CBEF
+  ICTI --> IRBF
+  ICTI --> IRD
 ```
 
 ---
@@ -243,7 +253,7 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `SubComponentViewWidget` | abstract concept | `widgets.util` | *none* | `ViewWidget` | *none* | Base for widgets nested inside another composite widget (`RadioButtonWidget`, `TableColumnWidget`, `TreeColumnWidget`); controls parent-name prefixing during generation. |
 | `IViewWidgetComposite` | interface | `widgets.util` | *none* | *none* | *none* | Implemented by widgets containing child `ViewWidget`s (`TableViewWidget`, `TreeViewWidget`, `RadioButtonGroupWidget`) so `reduce_ViewWidget` flattens/emits child widget properties. |
 
-- **`ViewWidget`**, **`SubComponentViewWidget`**, **`IViewWidgetComposite`**: no own properties, children, or references (all inherit `name` via `IValidViMoIdentifier`).
+- **`ViewWidget`**, **`SubComponentViewWidget`**: no own properties, children, or references (inherit `name` via `IValidViMoIdentifier`). **`IViewWidgetComposite`**: marker interface with no own members or superinterfaces.
 
 #### 3.2.2 Standard, CheckBox & Image Widgets (`widgets.standard`, `widgets.checkbox`, `widgets.image`)
 
@@ -401,7 +411,7 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `IDependencyDefinition` | interface | `dependencies` | *none* | *none* | `IValidViMoIdentifier`, `IDependencySectionContent`, `IReferenceableDependency` | Contract for declared dependency interfaces containing `DependencyOperation` methods; mapped to ALFI `<<interface>>` classes. |
 | `StandardDependency` | concept | `dependencies` | `dependency` | `BaseConcept` | `IDependencyDefinition` | General service/repository/API dependency interface (`dependency Foo { ... }`). |
 | `ViewCallbackDependency` | concept | `dependencies.view` | `view callback` | `BaseConcept` | `IDependencyDefinition` | View callback interface emitted from ViewModel/Controller back to the UI View (max 1 per `DependencySection`; auto-named `<X>View`). |
-| `DependencyRef` | concept | `dependencies` | `dependency ref` | `BaseConcept` | `IDependencySectionContent` | Injects an `IReferenceableDependency` from any `DependencyRegistry` or sibling `ViewModel` into `DependencySection`. |
+| `DependencyRef` | concept | `dependencies` | *none* | `BaseConcept` | `IDependencySectionContent` | Injects an `IReferenceableDependency` from any `DependencyRegistry` or sibling `ViewModel` into `DependencySection`. |
 | `DependencyOperation` | concept | `dependencies` | `dependency operation` | `BaseConcept` | `IOperation` | Operation signature on an `IDependencyDefinition` with `parameters` and `result`s. |
 
 **Members (Group 3.5):**
@@ -449,49 +459,48 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 
 | Enumeration | `virtualPackage` | Default Literal | Literals (`name` -> `presentation`) | Usage |
 |---|---|---|---|---|
-| `RowHandleKind` | *none* | `IndexRowHandle` | `IndexRowHandle` (`"index row handle"`), `StringRowHandle` (`"string row handle"`), `FirstLabelColumn` (`"use first label column as row handle"`) | Configures how rows in `ListViewWidget`, `TableViewWidget`, and `TreeViewWidget` are identified in generated row classes (`RowIndex: Integer` vs `RowHandle: String` vs omitted when using first `LabelWidget` column) and `SelectRowCommand` parameters. |
-| `TreeRowLevelKind` | *none* | `ByDepth` | `ByDepth` (`"numeric depth"`), `ByParentRowHandle` (`"parent row handle"`) | Configures how `TreeViewWidget` hierarchy is encoded on generated row classes (`RowDepth: Integer` vs `ParentRowIndex: Integer` / `ParentRowHandle: String`). |
+| `RowHandleKind` | `features.rowbased` | `IndexRowHandle` | `IndexRowHandle` (`"index row handle"`), `StringRowHandle` (`"string row handle"`), `FirstLabelColumn` (`"use first label column as row handle"`) | Configures how rows in `ListViewWidget`, `TableViewWidget`, and `TreeViewWidget` are identified in generated row classes (`RowIndex: Integer` vs `RowHandle: String` vs omitted when using first `LabelWidget` column) and `SelectRowCommand` parameters. |
+| `TreeRowLevelKind` | `features.rowbased` | `ByDepth` | `ByDepth` (`"numeric depth"`), `ByParentRowHandle` (`"parent row handle"`) | Configures how `TreeViewWidget` hierarchy is encoded on generated row classes (`RowDepth: Integer` vs `ParentRowIndex: Integer` / `ParentRowHandle: String`). |
 
 ---
 
 ## 4. Projectional Editor Syntax, Rules & Code Generation
 
 ### 4.1 Projectional Editor Syntax
-In the MPS projectional editor, a `ViewModel` renders as structured keyword-and-brace sections with live UI widget previews (`ViewWidget_Rendering_EC`) and an inline suffix badge (`Model` / `ViewModel`) when `baseName` does not already end in `ViewModel`, plus clickable links to `ILinkedViewModelTest`s:
+In the MPS projectional editor, a `ViewModel` renders as structured keyword-and-brace sections with live UI widget previews (`ViewWidget_Rendering_EC`) and auto-appended `View` / `Model` suffix tokens when `baseName` does not already end with them, plus clickable links to `ILinkedViewModelTest`s (widget commands and full feature details are configured in `ViewWidget_Inspector_EC`):
 
 ```text
-viewmodel Login [ViewModel] {
-  dependencies {
-    dependency AuthService {
-      dependency operation authenticate(string username, string password) : bool
-    }
-    view callback LoginView {
-      dependency operation closeDialog()
-    }
-    ref SharedLogger
-  }
-
+viewmodel LoginViewModel {
   state {
     textbox Username           // [live textbox preview]
-    checkbox RememberMe        // [live checkbox preview] + check command
-    button Submit              // [live button preview] + click command
+    checkbox RememberMe        // [live checkbox preview]
+    button Submit              // [live button preview]
     string errorMessage
   }
 
   commands {
-    load view model LoadViewModel()
-    generic command resetForm()
+    load view model command LoadViewModel
+    generic command command resetForm
   }
+
+  dependencies
+    dependency AuthService {
+      operation authenticate(string username, string password) → bool
+    }
+    view callback LoginView {
+      operation closeDialog() →
+    }
+    ref SharedLogger
 }
 ```
 
 Key editor details:
 - **`StandardDependency`**: `dependency <name> { <operations...> }`
 - **`DependencyRef`**: `ref <target>`
-- **`ProjectConfig`**: `project config\n  issue tracker URL: <issueTrackerUrlPattern> (use '$requirementId' as placeholder for requirement id)`
-- **`GenerationConfigRef`**: `reuse <ref> (in <modelName>)`
+- **`ProjectConfig`**: `project config\n  issue tracker URL: <issueTrackerUrlPattern> use $requirementId as placeholder`
+- **`GenerationConfigRef`**: `reuse <ref> from <modelName>[.<virtualPackage>]`
 - **`ViewWidget`**: `<type alias + feature indicators> <name> <live Swing/MPS widget rendering>` (`ViewWidget_NodeFactory` copies `name` from `sampleNode` on concept substitution).
-- **Bindings**: `@customFieldName`, `@customGetterName`, `@customOperationName` annotations rendered inline/inspector via `CustomPropertyNameBinding` and `CustomOperationNameBinding`.
+- **Bindings**: `@customPropertyName fieldName='<customFieldName>', getterName='<customGetterName>'` (`CustomPropertyNameBinding`) and `@customOperationName '<customName>'` (`CustomOperationNameBinding`) rendered directly above the attributed node.
 
 ### 4.2 Key Constraints & Reference Scopes
 - **Auto-computed `ViewModel.name`** (`ViewModel_Constraints`): if `baseName` ends with `"ViewModel"` -> `baseName`; if `"View"` -> `baseName + "Model"`; otherwise `baseName + "ViewModel"`.
@@ -524,7 +533,7 @@ Key editor details:
 
 ### 4.4 Intentions
 1. **`AddAllImagesFromFolderIntention`** (`ImageDefinitionRegistry`): batch-imports images from a selected folder into `images`.
-2. **`IgnoreInherentFeatureSupport`** (`ViewWidgetFeature`): toggles `ignoreInherentSupport` when overriding parent/widget inherent support.
+2. **`IgnoreInherentFeatureSupport`** (`ViewWidgetFeature`): sets `ignoreInherentSupport = true` (one-way, applicable when `inherentSupport == true && !ignoreInherentSupport`) to allow disabling an inherently supported feature.
 3. **`MoveStandardDependencyToRegistryIntention`** (`StandardDependency`): extracts an inline `StandardDependency` into a `DependencyRegistry` and replaces it with a `DependencyRef`.
 4. **`OpenTraceabilityLinkInBrowser_Intention`** (`TraceabilityLink`): opens `requirementUrl` in the system browser.
 5. **`ToggleCustomOperationNameBinding`** (`ICanHaveCustomOperationName`): attaches/removes `@customOperationName` (`CustomOperationNameBinding`).
@@ -537,6 +546,6 @@ Key editor details:
    - `ViewWidgetFeature` -> private field + getter `OperationDefinition` (field and getter body omitted when `generateAbstractViewModel = true`), with multiplicity `[0..1]` if `hasOptionalValue()` (e.g., `CheckedFeature` with `supportsTriState = true`) or `[0..*]` if `hasMultipleValues()`.
    - `IRowBasedViewWidget` -> `alfi.ClassDefinition` `<VM><Widget>Row` (`root_mapping_WidgetRow`), including flattened column widget features, `additionalFields`, `RowHandleCustomFeature` (`RowIndex`/`RowHandle` unless `FirstLabelColumn`), and `TreeRowLevelCustomFeature` (`RowDepth`/`ParentRowIndex`/`ParentRowHandle`).
    - `ComboBoxWidget` / `RadioButtonGroupWidget` (`isFixedEnumeration = true`) -> `alfi.EnumerationDefinition` (`<VM><Widget>Option`).
-   - `ComboBoxEntriesFeature` (`hasSeparateDisplayValue = true`) -> `<VM><Combo>Entry` `DataTypeDefinition` or encapsulated `ClassDefinition` with `Value` (enum or `String`) and `DisplayValue` (`String`).
+   - `ComboBoxEntriesFeature` (`hasSeparateDisplayValue = true`) -> `<VM><Combo>Entry` `DataTypeDefinition` or `ClassDefinition` (`generateRecordAsEncapsulatedClass = true`, without getters) with `Value` (enum or `String`, overridable via `customSeparateLogicalValueName`) and `DisplayValue` (`String`, overridable via `customSeparateDisplayValueName`).
    - `IDependencyDefinition` (`StandardDependency`, `ViewCallbackDependency`) -> `alfi.ClassDefinition` with `<<interface>>` stereotype (`map_ViewModelDependency`), plus `<Op>Result` `DataTypeDefinition` for multi-result `DependencyOperation`s.
-   - `CustomTypeNameBinding`, `CustomFileNameBinding`, and `ICanHaveCustomNamespace.namespace` lower to ALFI stereotypes `<<CustomCppFileNameWithoutExtension>>` and `<<CustomCppNamespace>>`, then all temporary binding attributes (`CustomTypeNameBinding`, `CustomFileNameBinding`, `CustomPropertyNameBinding`, `CustomOperationNameBinding`) and config/registry roots (`GenerationConfig`, `GenerationConfigRef`, `ImageDefinitionRegistry`, `DependencyRegistry`) are dropped, and `AddAlfiNamespacesScript` runs `AlfNamespaceGenerator.generateMissingAlfNamespaces`.
+   - `CustomTypeNameBinding` overrides the generated ALFI classifier/enum/parameter-object name (`ViewModelGeneratorNameHelper`), while `CustomFileNameBinding` and `ICanHaveCustomNamespace.namespace` / `getEffectiveNamespace()` lower to ALFI stereotypes `<<CustomCppFileNameWithoutExtension>>` and `<<CustomCppNamespace>>`. All temporary binding attributes (`CustomTypeNameBinding`, `CustomFileNameBinding`, `CustomPropertyNameBinding`, `CustomOperationNameBinding`) and config/registry roots (`GenerationConfig`, `GenerationConfigRef`, `ImageDefinitionRegistry`, `DependencyRegistry`) are dropped, and `AddAlfiNamespacesScript` runs `AlfNamespaceGenerator.generateMissingAlfNamespaces`.
