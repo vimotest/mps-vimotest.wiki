@@ -1,67 +1,49 @@
-### ViewModel Test Scenario DSL
+# ViewModel Test Scenario DSL
 
-<img width="406" alt="image" src="https://github.com/user-attachments/assets/e98e5371-7dbf-4596-8000-973ec5552368">
+<img width="406" alt="The test scenario step defines a Given context, a When command and a Then assertion on a widget feature." src="https://github.com/user-attachments/assets/e98e5371-7dbf-4596-8000-973ec5552368">
 
-The **ViewModel Test Scenario DSL** extends the capabilities of the ViewModel Description DSL by enabling the specification of interaction sequences, expected state transitions, and validation checks. This DSL is designed to align closely with behavior-driven development (BDD) principles, ensuring that test scenarios are both expressive and executable.
+A feature test suite targets one ViewModel. Each scenario describes optional **Given** setup and one or more **When/Then** groups. Within a group, When actions run in order, followed by the Then assertions. Actions can invoke a widget command, a parameterized ViewModel command or a dependency operation. Assertions can inspect widget state, individual fields of a record or calls recorded by a dependency spy. [Testing API](API-Reference-Testing)
 
-Key features include:
-1. **Scenario Modeling**: Test scenarios can describe user interactions with commands or state changes in a declarative manner.
-2. **Given Context**: The DSL allows the definition of initial states and configurations required before the test begins.
-3. **Trigger Commands**: Scenarios define triggers to commands in the ViewModel, to mimic user interaction.
-4. **Expected Outcomes**: Assertions on ViewModel properties and widget features can be specified to validate expected behavior. For `record` fields, the test oracle can verify individual subvalues (e.g., `{prop1 == "x", prop2 == "y"}`).
-5. **GUI Abstraction**: While targeting the ViewModel layer, the DSL is inherently GUI-agnostic, focusing on logical interactions rather than visual elements.
+Each group becomes an independent test case. For example, two groups in the LoginView scenario start from an empty context. One fills the password and expects Login to be enabled. The other clears the password and expects Login to be disabled. Both build a fresh ViewModel and issue their own load command. Marking a suite `ignore` removes it during preprocessing. [Generated LoginView cases](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L15-L38) · [Suite ignore handling](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates@generator.mps#L819-L872)
 
-By decoupling the test scenarios from GUI implementations, this DSL enables automated testing at the ViewModel level, providing faster and more robust feedback during development.
+## Scenario examples
+
+Attach a `ScenarioDataTable` to run a scenario with several sets of values. Bind a property in a Given, When or Then clause to a column header using the example-placeholder intention. The generator substitutes the row values before creating the test methods. In the sandbox, the **Max** and **Alice** rows each supply XML setup, a load-command argument and expected result cells. A scenario with two rows and two When/Then groups produces four independent cases. [Modeled examples](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6909-L7040) · [Generated row-specific tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java)
 
 ## Given Context
 
 ### TestEnvironment
 
-One challenge in specifying tests is integrating the setup code for the System Under Test (SUT), i.e., the ViewModel with its dependencies.
-To bridge generated test scenarios to the application-specific SUT, ViMoTest generates an abstract helper class, the `TestEnvironment`.
-Similar to a factory, it provides an `Init()` method for setup, a `BuildSut()` method to instantiate and return the SUT object, and context setter methods to apply modeled context data (such as file paths or inline strings like XML/JSON). The test developer implements these methods in a subclass.
-
-Note: This component was previously named `ContextProvider` and `TestSetup` before being standardized as `TestEnvironment`.
-
-***
-
-ViMoTest supports several context data types.
+The generated suite creates a `TestEnvironmentImpl` and calls `Init()` before each case. Given clauses apply their setup through the environment, then `BuildSut()` supplies the application ViewModel. The generated implementation is a scaffold. In the LoginView example, its `BuildSut()` returns `null`. The application supplies the concrete implementation used when running the tests. With a separate controller, the environment supplies `BuildSutViewController()` for actions and `GetViewModel()` for assertions. [LoginView scaffold](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModelTestEnvironmentImpl.java) · [Split-controller case](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/SeparateViewModelController_ViewTests_Test.java#L12-L35)
 
 ### Simple String Context
 
-![image](https://github.com/user-attachments/assets/000fb0f2-228e-48cb-b09d-29e1d976da10)
+![The Given clause supplies Alice, Bob, Charlie as one string.](https://github.com/user-attachments/assets/000fb0f2-228e-48cb-b09d-29e1d976da10)
 
 The simplest context data is plain text. The test developer can specify either single-line or multi-line data.
 
 ### Data Table Context
 
-![image](https://github.com/user-attachments/assets/e6fd6f50-863f-47a3-b352-ffbad3610d67)
+![The Given clause supplies a table with columns id and name and one row containing 0 and A.](https://github.com/user-attachments/assets/e6fd6f50-863f-47a3-b352-ffbad3610d67)
 
-Similar to BDD tools like Cucumber, ViMoTest supports specifying context data with generic data tables.
-For generation, the test developer can control in which format the data is passed to the `TestEnvironment`:
-
-* String: the data format is formatted as an ASCII-table (`| Header | ...`)
-* JSON: the data format is JSON
-* XML: the data format is XML
+A `DataTableContext` supplies the **whole table as one fixture** to a Given setter. String mode uses pipe-delimited text. JSON mode produces object literals with unquoted column names. XML mode emits `Data` and `DataRow` elements and includes the pipe-delimited row as text in the checked-in sample. The default setters are `SetDataTableString`, `SetDataTableJson` and `SetDataTableXml`. A custom context type name changes the setter, for example to `SetIdAndName`. [Generated table strings and setters](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataTableContext_ViewTests_Test.java)
 
 ### Context Reference
 
-![image](https://github.com/user-attachments/assets/4e544cfe-2448-4cad-9cb1-b7d77ec26f82)
+![One scenario defines a context named base. A second scenario references it.](https://github.com/user-attachments/assets/4e544cfe-2448-4cad-9cb1-b7d77ec26f82)
 
-A context reference allows reusing another context defined in the same test suite.
+A `ContextReference` can reuse a concrete Given context within the suite or from another suite in the same MPS model that targets the same ViewModel. In the sandbox, two scenarios in `ContextReference_ViewTests_OtherSuite` both reference `baseContext`. The generated suite stores one local copy of the fixture and both Given helpers pass that fixture to the same environment setter. [Cross-suite references](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6306-L6328) · [Generated consuming suite](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/ContextReference_ViewModel_ContextReference_ViewTests_OtherSuite_Tests_Test.java)
 
 ### XML File Context
 
-![image](https://github.com/user-attachments/assets/79af335f-f752-40ae-8bc0-fa79ccc88050)
+![The Given clause names XmlFile_ExternalFile.xml and shows its MyExternalXML root and Inner child.](https://github.com/user-attachments/assets/79af335f-f752-40ae-8bc0-fa79ccc88050)
 
-MPS ships an XML language, which is integrated via language composition to model XML data using `XmlFileContext` (generated as an external file) or `XmlElementContext` (generated as an inline string).
+`XmlElementContext` passes an inline XML string. `XmlFileContext` can pass the content of an XML document inline or generate a separate file. With `generateAsFile` enabled, the generated Given helper passes the filename to `SetXmlExternalFileContext`. [Inline element](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L83-L88) · [Inline and external document](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/XmlFileContext_ViewTests_Test.java#L35-L43)
 
 ### Additional Built-in & Custom Contexts
 
-ViMoTest also provides the following built-in context types:
-
-* **`DataPathContext`**: References an external test data file path.
-* **`DependencyStubContext`**: Configures stub behavior or return values for declared ViewModel dependencies.
-* **`EmptyContext`**: Explicitly denotes a scenario with no initial context data.
+* **`DataPathContext`** passes a path string to the environment.
+* **`DependencyStubContext`** models desired operation results. The generated Java suite calls the parameterless `SetDependencyStubContext()` hook, where the application can configure the dependency. [Generated stub hook](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/ViewDependencyViewModelTests_Test.java#L37-L47)
+* **`EmptyContext`** makes an empty Given explicit. Its generated helper does nothing. A scenario may also omit Given entirely. [Empty helper](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L83-L87) · [Case with no Given](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/ViewDependencyViewModelTests_Test.java#L14-L18)
 
 Custom context sub-DSLs can also be added by implementing `ITestScenarioContext` via MPS language composition.

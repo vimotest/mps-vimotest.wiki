@@ -1,6 +1,6 @@
 ### JetBrains MPS: The Foundation of ViMoTest
 
-ViMoTest is built upon **JetBrains MPS** ([[official site](https://www.jetbrains.com/mps/)](https://www.jetbrains.com/mps/)), a powerful **projectional language workbench** that revolutionizes the way structured-code languages are developed. By leveraging MPS, ViMoTest gains several advantages that enhance its flexibility, extensibility, and usability for test automation.
+ViMoTest is built upon **JetBrains MPS** ([official site](https://www.jetbrains.com/mps/)), a powerful **projectional language workbench** that revolutionizes the way structured-code languages are developed. By leveraging MPS, ViMoTest gains several advantages that enhance its flexibility, extensibility, and usability for test automation.
 
 ---
 
@@ -9,7 +9,7 @@ ViMoTest is built upon **JetBrains MPS** ([[official site](https://www.jetbrains
 1. **Projectional Editing**  
    Unlike traditional text-based editors, MPS uses **projectional editing**, where users directly interact with the **abstract syntax tree (AST)** of the code. This enables:
    - **Syntax freedom**: Logical constructs can be rendered as text, tables, or even graphical diagrams.
-   - **Error-free editing**: Users cannot write invalid syntax since all editing is directly constrained by the AST.
+   - **Structural editing**: The editor offers children and references allowed at the current position. MPS checks also report incomplete models, unresolved references and type errors.
 
 2. **Domain-Specific Language (DSL) Development**  
    MPS excels in enabling developers to design, build, and deploy **DSLs** with ease. Its **industry-strength language workbench** supports:
@@ -57,4 +57,4 @@ By using JetBrains MPS, ViMoTest inherits the following unique benefits:
 
 ### Learn More about JetBrains MPS
 
-If you're interested in exploring MPS further, check out the [[official documentation](https://www.jetbrains.com/mps/documentation/)](https://www.jetbrains.com/mps/documentation/). It provides an in-depth look at the tools and techniques used for DSL development and highlights how MPS can empower projects like ViMoTest to redefine software testing.
+If you're interested in exploring MPS further, check out the [official documentation](https://www.jetbrains.com/mps/documentation/). It provides an in-depth look at the tools and techniques used for DSL development and highlights how MPS can empower projects like ViMoTest to redefine software testing.

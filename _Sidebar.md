@@ -6,7 +6,7 @@
 #### Guides & Architecture
 * [ViMoTest Architecture](ViMoTest-Architecture)
 * [ViMoTest Workflow](ViMoTest-Workflow)
-* [JetBrains MPS Platform](ViMoTest-Tool-Platform:-JetBrains-MPS)
+* [JetBrains MPS Platform](https://github.com/vimotest/mps-vimotest/wiki/ViMoTest-Tool-Platform:-JetBrains-MPS)
 * [Architecture & Generation Pipeline](Architecture-and-Generation-Pipeline)
 * [Devkits & Generation Plans](Devkits-and-GenPlans)
 

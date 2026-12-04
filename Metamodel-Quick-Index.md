@@ -1,22 +1,20 @@
-# Metamodel Quick Index (MPS-MCP-Free Reference)
+# Metamodel quick index
 
-This flat index lists **every concept, interface, and enumeration** across all 7 ViMoTest MPS languages (plus the standard widget catalog in `de.vimotest.widgetdsl.widgets`), extracted directly from the `.structure.mps` models and `StructureAspectDescriptor` Java descriptors.
-
-Use this page as a fast lookup table for humans and AI coding agents without needing a running MPS instance or MPS MCP server.
+The seven ViMoTest language structure models declare the concepts, interfaces, and enumerations indexed below. The widget catalog at the end lists the standard widget definitions used by the DSL.
 
 ## Language Summary
 
-| Language | UUID | Concepts & Interfaces | Enums | Detailed Reference |
-|---|---|---:|---:|---|
-| `de.vimotest.coverage` | `45198cf2-80c5-4f3a-ba3a-92c8ecda811c` | 6 | 0 | [API-Reference-Coverage](API-Reference-Coverage) |
-| `de.vimotest.generation.preprocessing` | `5e0eeeb3-eed4-4b9b-abeb-23480a03ca33` | 0 | 0 | [Architecture-and-Generation-Pipeline](Architecture-and-Generation-Pipeline) |
-| `de.vimotest.mpswidgets` | `779e9fc4-5168-49e7-b541-bfe5ba91a814` | 2 | 0 | [API-Reference-Widgets](API-Reference-Widgets) |
-| `de.vimotest.types` | `611ecc9e-0703-4ab9-a13c-fb396c607716` | 35 | 1 | [API-Reference-Types](API-Reference-Types) |
-| `de.vimotest.viewmodel` | `ce7915b5-36b4-4478-a67c-f5a8a72ed4a0` | 92 | 2 | [API-Reference-ViewModel](API-Reference-ViewModel) |
-| `de.vimotest.viewmodel.testing` | `716e8717-88c0-4280-8c16-b4d88567596f` | 97 | 1 | [API-Reference-Testing](API-Reference-Testing) |
-| `de.vimotest.widgetdsl` | `9a43c831-bbd9-4521-b233-9f7d6522a85c` | 6 | 0 | [API-Reference-Widgets](API-Reference-Widgets) |
+| Language | Concepts | Interfaces | Enums | Detailed Reference | Structure Model |
+|---|---:|---:|---:|---|---|
+| `de.vimotest.coverage` | 6 | 0 | 0 | [API-Reference-Coverage](API-Reference-Coverage) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps) |
+| `de.vimotest.generation.preprocessing` | 0 | 0 | 0 | [Architecture-and-Generation-Pipeline](Architecture-and-Generation-Pipeline) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/models/de.vimotest.generation.preprocessing.structure.mps) |
+| `de.vimotest.mpswidgets` | 2 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps) |
+| `de.vimotest.types` | 24 | 11 | 1 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps) |
+| `de.vimotest.viewmodel` | 69 | 23 | 2 | [API-Reference-ViewModel](API-Reference-ViewModel) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps) |
+| `de.vimotest.viewmodel.testing` | 77 | 20 | 1 | [API-Reference-Testing](API-Reference-Testing) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps) |
+| `de.vimotest.widgetdsl` | 6 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.structure.mps) |
 
-**Total across all languages:** 238 concepts & interfaces, 4 enumerations.
+**242 declarations in total** across the seven languages, including 184 concepts, 54 interfaces, and 4 enumerations.
 
 ## `de.vimotest.coverage` ([Full Reference](API-Reference-Coverage))
 
@@ -31,7 +29,7 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 
 ## `de.vimotest.generation.preprocessing` ([Full Reference](Architecture-and-Generation-Pipeline))
 
-*Generator-only language (0 structure concepts; performs model-to-model preprocessing on `de.vimotest.viewmodel.testing`).*
+This generator language preprocesses view model tests. Its structure model contains no declarations.
 
 ## `de.vimotest.mpswidgets` ([Full Reference](API-Reference-Widgets))
 
@@ -62,14 +60,14 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 | `ICanHaveCustomFileName` | interface | — | — | — | `bindings` |
 | `ICanHaveCustomNamespace` | interface | — | — | — | `bindings` |
 | `ICanHaveCustomTypeName` | interface | — | — | — | `bindings` |
-| `ICollectionFieldType` | interface | — | — | `IViMoFieldType` | `struct.types` |
-| `ICustomizableTypeInfo` | interface | — | — | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | `bindings` |
-| `IEnumDefinition` | interface | — | — | `IReferenceableFieldType` | `struct.types.enum` |
-| `IEnumTypeReferenceBase` | interface | — | — | `TypeName`, `IViMoFieldType` | `struct.types.enum` |
+| `ICollectionFieldType` | interface | — | `IViMoFieldType` | — | `struct.types` |
+| `ICustomizableTypeInfo` | interface | — | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | — | `bindings` |
+| `IEnumDefinition` | interface | — | `IReferenceableFieldType` | — | `struct.types.enum` |
+| `IEnumTypeReferenceBase` | interface | — | `TypeName`, `IViMoFieldType` | — | `struct.types.enum` |
 | `IntType` | concept | `int` | `BuiltInType` | — | `struct.types.builtin` |
-| `IReferenceableFieldType` | interface | — | — | `INamedConcept` | `struct.types` |
+| `IReferenceableFieldType` | interface | — | `INamedConcept` | — | `struct.types` |
 | `IStructContent` | interface | — | — | — | `struct` |
-| `IValidViMoIdentifier` | interface | — | — | `INamedConcept` | `util` |
+| `IValidViMoIdentifier` | interface | — | `INamedConcept` | — | `util` |
 | `IViMoFieldType` | interface | — | — | — | `struct.types` |
 | `ListType` | concept | `list<>` | `BuiltInType` | `ICollectionFieldType` | `struct.types.builtin` |
 | `MapType` | concept | `map<>` | `BuiltInType` | `ICollectionFieldType` | `struct.types.builtin` |
@@ -118,10 +116,10 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 | `ICanHaveCustomOperationName` | interface | — | — | — | `bindings` |
 | `ICanHaveCustomPropertyName` | interface | — | — | — | `bindings` |
 | `ICanHaveMultipleValues` | interface | — | — | — | `util.values` |
-| `IChoiceEntry` | interface | — | — | `INamedConcept` | `widgets.choices` |
-| `ICommand` | interface | — | — | `IOperation`, `IViewModelCommandSectionContent`, `ICanHaveCustomTypeName` | `viewmodel.commands` |
+| `IChoiceEntry` | interface | — | `INamedConcept` | — | `widgets.choices` |
+| `ICommand` | interface | — | `IOperation`, `IViewModelCommandSectionContent`, `ICanHaveCustomTypeName` | — | `viewmodel.commands` |
 | `IDefinesImageSourceScope` | interface | — | — | — | `widgets.image` |
-| `IDependencyDefinition` | interface | — | — | `IValidViMoIdentifier`, `IDependencySectionContent`, `IReferenceableDependency` | `dependencies` |
+| `IDependencyDefinition` | interface | — | `IValidViMoIdentifier`, `IDependencySectionContent`, `IReferenceableDependency` | — | `dependencies` |
 | `IDependencySectionContent` | interface | — | — | — | `dependencies` |
 | `IHasRowHandle` | interface | — | — | — | `features.rowbased` |
 | `IHasTraceabilityLinks` | interface | — | — | — | `core.traceability` |
@@ -131,16 +129,16 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 | `ImageDefinitionRegistry` | concept, rootable | `image registry` | `BaseConcept` | `IValidViMoIdentifier` | `widgets.image` |
 | `ImageSourceFeature` | concept | `image source` | `ViewWidgetFeature` | — | `features` |
 | `ImageWidget` | concept | `image` | `ViewWidget` | `IDefinesImageSourceScope` | `widgets.image` |
-| `IOperation` | interface | — | — | `INamedConcept` | `core` |
+| `IOperation` | interface | — | `INamedConcept` | — | `core` |
 | `IProvideChoiceEntries` | interface | — | — | — | `widgets.choices` |
 | `IProvideComboBoxConfig` | interface | — | — | — | `widgets.choices` |
-| `IReferenceableDependency` | interface | — | — | `INamedConcept`, `ICustomizableTypeInfo` | `dependencies` |
-| `IRowBasedFeature` | interface | — | — | `ICustomizableTypeInfo` | `features.rowbased` |
-| `IRowBasedViewWidget` | interface | — | — | `INamedConcept` | `widgets.structures.row` |
+| `IReferenceableDependency` | interface | — | `INamedConcept`, `ICustomizableTypeInfo` | — | `dependencies` |
+| `IRowBasedFeature` | interface | — | `ICustomizableTypeInfo` | — | `features.rowbased` |
+| `IRowBasedViewWidget` | interface | — | `INamedConcept` | — | `widgets.structures.row` |
 | `ISingleOrMultiLineStringSupport` | interface | — | — | — | `util.values` |
 | `ITableColumn` | interface | — | — | — | `widgets.structures.column` |
 | `ITableRow` | interface | — | — | — | `widgets.structures.row` |
-| `ITreeRow` | interface | — | — | `ITableRow` | `widgets.structures.row` |
+| `ITreeRow` | interface | — | `ITableRow` | — | `widgets.structures.row` |
 | `IViewModelCommandSectionContent` | interface | — | — | — | `viewmodel.commands` |
 | `IViewWidgetComposite` | interface | — | — | — | `widgets.util` |
 | `LabelWidget` | concept | `label` | `ViewWidget` | `ISingleOrMultiLineStringSupport` | `widgets.standard` |
@@ -223,26 +221,26 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 | `FieldPattern` | concept | `{field}` | `AbstractPattern` | — | `test.assert.field` |
 | `FillTextCommandAction` | concept | `fill text` | `ViewWidgetCommandAction` | — | `test.actions.base` |
 | `GivenDescriptionWithContext` | concept | — | `TestDescriptionPart` | — | `test.description` |
-| `IButtonCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.standard` |
-| `ICheckBoxCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.checkbox` |
-| `IComboBoxCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.choices` |
+| `IButtonCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.standard` |
+| `ICheckBoxCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.checkbox` |
+| `IComboBoxCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.choices` |
 | `IDataTable` | interface | — | — | — | `test.context.datatable` |
-| `IImageCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.image` |
-| `ILabelCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.standard` |
-| `IListViewCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.structures.listview` |
+| `IImageCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.image` |
+| `ILabelCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.standard` |
+| `IListViewCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.structures.listview` |
 | `ImageCheck` | concept | `check image` | `ViewWidgetCheck` | `IDefinesImageSourceScope` | `test.assert.widgets.image` |
 | `ImageSourceCheckValue` | concept | `image source` | `WidgetFeatureCheckValue` | `IImageCheckValue` | `test.assert._checkvalues` |
 | `IProvideWidget` | interface | — | — | — | `test.assert` |
-| `IRadioButtonCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.choices` |
-| `IRadioButtonGroupCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.choices` |
-| `ITableColumnCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.structures.column` |
-| `ITableViewCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.structures.tableview` |
+| `IRadioButtonCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.choices` |
+| `IRadioButtonGroupCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.choices` |
+| `ITableColumnCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.structures.column` |
+| `ITableViewCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.structures.tableview` |
 | `ITestScenarioAction` | interface | — | — | — | `test.actions.base` |
 | `ITestScenarioAssertion` | interface | — | — | — | `test.assert` |
-| `ITestScenarioContext` | interface | — | — | `INamedConcept`, `ISmartReferent` | `test.context` |
-| `ITextBoxCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.standard` |
-| `ITreeColumnCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.structures.column` |
-| `ITreeViewCheckValue` | interface | — | — | `IWidgetCheckValue` | `test.assert.widgets.structures.treeview` |
+| `ITestScenarioContext` | interface | — | `INamedConcept`, `ISmartReferent` | — | `test.context` |
+| `ITextBoxCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.standard` |
+| `ITreeColumnCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.structures.column` |
+| `ITreeViewCheckValue` | interface | — | `IWidgetCheckValue` | — | `test.assert.widgets.structures.treeview` |
 | `IViewWidgetCheckComposite` | interface | — | — | — | `test.assert.util` |
 | `IWidgetCheckValue` | interface | — | — | — | `test.assert._checkvalues` |
 | `LabelCheck` | concept | `check label` | `ViewWidgetCheck` | — | `test.assert.widgets.standard` |
@@ -311,9 +309,9 @@ Use this page as a fast lookup table for humans and AI coding agents without nee
 
 ## Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)
 
-See [API-Reference-Widgets](API-Reference-Widgets) for full details on inherent/optional features, commands, and subcomponents.
+The catalog defines 10 top-level widgets. An asterisk marks a repeatable subcomponent. [Catalog source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps) · [Widget reference](API-Reference-Widgets)
 
-| Widget | Short Name | Package | Features | Commands | SubComponents |
+| Widget | Short Name | Package | Features | Commands | Subcomponents |
 |---|---|---|---|---|---|
 | `CheckBox` | `checkbox` | `widgets.checkbox` | `Checked` *(inherent)*, `Text`, `Visibility`, `Enabled` | `Check` | — |
 | `Label` | `label` | `widgets.standard` | `Text` *(inherent)*, `Enabled`, `Visibility`, `ToolTip`, `TextColor` | — | — |

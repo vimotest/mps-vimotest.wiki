@@ -9,7 +9,7 @@ The ViMoTest architecture consists of three primary components:
 This DSL is designed to define the API of the ViewModel, shaping the SUT (System Under Test) for test scenarios. It encompasses the following aspects:
 
 * View Widgets: Logical abstractions of GUI components, independent of specific frameworks, e.g., CheckBox Widget, Label Widget, or Table Widget.
-* Widget Features: Attributes associated with widgets, such as Visibility, Text, or Table Rows. Some features are mandatory (e.g., a checkbox always has a "Checked" feature), while others are optional, decided by the GUI developer.
+* Widget features describe state such as visibility, text or table rows. A checkbox supports `Checked` by default. Authors can enable optional features and use the editor intention to override inherent feature support. [ViewModel intentions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.intentions.mps#L1238)
 * View Commands: Supported user interactions, like Check Command, Fill Text Command, or Select Row Command. Alongside widget-specific commands, Generic Commands can be custom-defined with unique parameters.
 * Dependencies: External collaborators declared via `IReferenceableDependency`, covering `StandardDependency` (custom application dependencies), `ViewCallbackDependency` (callbacks to a view interface), and other `ViewModel`s (e.g., in master-detail designs).
 

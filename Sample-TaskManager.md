@@ -1,10 +1,8 @@
 # Sample: Task Manager (`de.vimotest.examples.taskmanager`)
 
-The Task Manager sample demonstrates end-to-end **ViMoTest** usage from modeled ViewModels and test specifications in JetBrains MPS to a working **JavaFX** desktop application built with Gradle.
+Task Manager shows how a ViMoTest model becomes a Java contract, a set of JUnit tests, and a JavaFX desktop application. The tests exercise the same hand-written ViewModel that powers the application. This walkthrough uses the samples repository configured for MPS 2026.2 and ViMoTest 2026.2.0. [Sample build configuration](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/build.gradle)
 
-It consists of two parts inside the `mps-vimotest-samples` repository:
-1. **MPS Solution (`solutions/de.vimotest.examples.taskmanager/`)**: Defines the `TaskListViewModel` contract, priority image registry, generation configuration, and three ViMoTest test suites in `models/de.vimotest.examples.taskview.mps`.
-2. **JavaFX Application (`taskmanager/`)**: Consumes the generated abstract ViewModel, row interface, test environment contract, and JUnit 5 test suites from `solutions/de.vimotest.examples.taskmanager/source_gen/` and provides concrete JavaFX ViewModel implementations, domain logic, and UI bindings.
+The MPS solution contains `TaskListViewModel`, the priority images, the generation settings, and three test suites. The `taskmanager` Gradle project combines the generated abstract ViewModel and row classes, test environment contract, and JUnit tests with the hand-written application. [Task Manager model](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/models/de.vimotest.examples.taskview.mps) · [JavaFX build](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/build.gradle)
 
 ---
 
@@ -13,9 +11,9 @@ It consists of two parts inside the `mps-vimotest-samples` repository:
 ### MPS Solution Configuration (`de.vimotest.examples.taskmanager.msd`)
 
 * **Module**: `de.vimotest.examples.taskmanager`
-* **Generator Plan**: `de.vimotest.genplan.vimotestToJava@genplan` — generates Java-only artifacts (no C++ or C# outputs).
+* **Generator Plan**: The solution selects `de.vimotest.genplan.vimotestToJava@genplan` for Java generation. [Solution descriptor](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/de.vimotest.examples.taskmanager.msd#L8-L13)
 * **Generation Configuration** (in `de.vimotest.examples.taskview.mps`):
-  * `generateAbstractViewModel = true`: Generates `TaskListViewModel` and `TaskListViewModelTasksRow` as `public abstract class` types rather than concrete classes, enabling hand-written subclasses (`TaskListViewModelImpl`, `TaskListViewModelTasksRowImpl`) in the JavaFX project.
+  * `generateAbstractViewModel = true`: Generates `TaskListViewModel` and `TaskListViewModelTasksRow` as abstract Java classes with hand-written subclasses (`TaskListViewModelImpl`, `TaskListViewModelTasksRowImpl`) in the JavaFX project.
 
 ### Image Registry (`TaskImages`)
 
@@ -33,7 +31,9 @@ In the JavaFX project, these correspond to `taskmanager/src/main/resources/PrioL
 
 ## 2. Modeled ViewModel (`TaskListViewModel`)
 
-The ViewModel `TaskListViewModel` (`baseName = "TaskListViewModel"`) models a task list view with a load command, a 3-column table view, and two action buttons. No external service dependencies (`DependencySection`) are modeled on the ViewModel itself; instead, `TaskManager` and `DueDateFormatter` are wired in the Java implementation and `TestEnvironment`.
+![MPS 2026.2 displays the three-column Tasks widget, two buttons, and the load, select and click commands](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/task-manager-viewmodel.png)
+
+`TaskListViewModel` models a load command, a three-column table, and two action buttons. The test environment supplies a `TaskManager` to the concrete ViewModel. Each row implementation calls `DueDateFormatter` for its due-date tooltip. [Modeled commands and state](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/models/de.vimotest.examples.taskview.mps#L848-L973)
 
 ### Commands (`ViewModelCommandSection`)
 
@@ -47,33 +47,36 @@ The ViewModel `TaskListViewModel` (`baseName = "TaskListViewModel"`) models a ta
 ### Widgets & State (`ViewModelStateSection`)
 
 #### TableView: `Tasks`
-* **Row Handle**: `StringRowHandle` (`getRowHandle()` returns `String`)
-* **Updating Rows Flag**: `UpdatingRowsFlagCustomFeature` enabled
-* **Selected Row**: `SelectedRowFeature` supported (`getTasksTableSelectedRow()` returns `String`)
-* **Visibility & Enabled**: `VisibilityFeature`, `EnabledFeature` (present in model; `supported` not set on table level)
-* **Columns & Row Structure (`TaskListViewModelTasksRow`)**:
 
-| Column Header | Cell Widget Type | Cell Name | Modeled Features & Defaults | Generated Row Methods |
+* Each row has a string handle, available through `getRowHandle()`.
+* `getTasksTableRows()` returns the ordered rows. The sample leaves **generate table updating flag property** off.
+* `getTasksTableSelectedRow()` returns the string handle of the selected row.
+* Table-level visibility and enabled features are off.
+
+The row class `TaskListViewModelTasksRow` exposes the following columns.
+
+| Column Header | Cell Widget Type | Cell Name | Supported state and editor defaults | Generated Row Methods |
 |---|---|---|---|---|
-| `Priority` | `ImageWidget` | `Priority` | `ImageSourceFeature` based on `PriorityImages`, default `PrioMedium`; `EnabledFeature`; `VisibilityFeature` | `String getPriorityImageName()` |
-| `Task Name` | `LabelWidget` | `Task Name` | `TextFeature` (default `"My Task"`); `TextColorFeature` (supported, default `"black"`); `ToolTipFeature`; `EnabledFeature`; `VisibilityFeature` | `String getTaskNameLabelText()`<br>`String getTaskNameLabelTextColor()` |
-| `Due Date` | `LabelWidget` | `Due Date` | `TextFeature` (default `"2024/12/04"`); `ToolTipFeature` (supported, default `"4th Dec 2024"`); `TextColorFeature` (supported, default `"black"`); `EnabledFeature`; `VisibilityFeature` | `String getDueDateLabelText()`<br>`String getDueDateLabelToolTip()`<br>`String getDueDateLabelTextColor()` |
+| `Priority` | `ImageWidget` | `Priority` | `ImageSourceFeature` based on `PriorityImages`, default `PrioMedium` | `String getPriorityImageName()` |
+| `Task Name` | `LabelWidget` | `Task Name` | `TextFeature` (default `"My Task"`); `TextColorFeature` (supported, default `"black"`) | `String getTaskNameLabelText()`<br>`String getTaskNameLabelTextColor()` |
+| `Due Date` | `LabelWidget` | `Due Date` | `TextFeature` (default `"2024/12/04"`); `ToolTipFeature` (supported, default `"4th Dec 2024"`); `TextColorFeature` (supported, default `"black"`) | `String getDueDateLabelText()`<br>`String getDueDateLabelToolTip()`<br>`String getDueDateLabelTextColor()` |
 
 #### Buttons
-| Widget | Type | Modeled Features & Defaults | Generated ViewModel Methods |
+
+| Widget | Type | Supported state and editor defaults | Generated ViewModel Methods |
 |---|---|---|---|
-| `AddNewTask` | `ButtonWidget` | `TextFeature` (`"Add New"`), `EnabledFeature` (`supported = true`), `VisibilityFeature`, `ClickCommand` | `Boolean getIsAddNewTaskButtonEnabled()`<br>`void addNewTaskButtonClicked()` |
-| `DeleteTask` | `ButtonWidget` | `TextFeature` (`"Delete"`), `EnabledFeature` (`supported = true`), `VisibilityFeature`, `ClickCommand` | `Boolean getIsDeleteTaskButtonEnabled()`<br>`void deleteTaskButtonClicked()` |
+| `AddNewTask` | `ButtonWidget` | Caption `"Add New"` in the editor, enabled state and click command | `Boolean getIsAddNewTaskButtonEnabled()`<br>`void addNewTaskButtonClicked()` |
+| `DeleteTask` | `ButtonWidget` | Caption `"Delete"` in the editor, enabled state and click command | `Boolean getIsDeleteTaskButtonEnabled()`<br>`void deleteTaskButtonClicked()` |
 
 ---
 
 ## 3. Modeled Test Suites
 
-Three `ViewModelFeatureTestSuite` nodes target `TaskListViewModel`. Test data is supplied via `DataTableContext` nodes configured with `generationMode = JSON`, which generate JSON array string fields and `testEnvironment.SetDataTableJson(...)` calls.
+Three `ViewModelFeatureTestSuite` nodes target `TaskListViewModel`. Test data is supplied via `DataTableContext` nodes configured with `generationMode = JSON`, which generate a string containing the rows and pass it to `testEnvironment.SetDataTableJson(...)`. The generated text uses unquoted field names, which the sample's Gson reader accepts. The worked `Load Tasks and Add New` example shows the same input with quoted JSON keys.
 
 ### 3.1 `TaskListViewModel_LoadTests` (6 tests)
 
-Tests initial loading, selection, priority icon mapping, overdue coloring, and due-date tooltip formatting:
+The six generated cases cover initial loading, selection, priority images, the sample’s fixed 2023 color rule, and due-date tooltips. [Generated load tests](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModel_LoadTests_Test.java)
 
 | Scenario | Given Context (`JSON` DataTable) | When | Then Assertions |
 |---|---|---|---|
@@ -86,7 +89,7 @@ Tests initial loading, selection, priority icon mapping, overdue coloring, and d
 
 ### 3.2 `TaskListViewModel_AddDeleteTests` (6 tests)
 
-Tests creating tasks, deleting tasks from different positions, deleting until empty, and button enablement states:
+The six generated cases cover adding a task, deleting from each position, emptying the table, and checking the buttons after the last deletion. [Generated add/delete tests](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModel_AddDeleteTests_Test.java)
 
 | Scenario | Given Context (`JSON` DataTable) | When-Then Cases |
 |---|---|---|
@@ -96,7 +99,9 @@ Tests creating tasks, deleting tasks from different positions, deleting until em
 
 ### 3.3 `TaskListViewModel_ComplexTests` (1 test)
 
-Combines loading, overdue formatting, tooltip verification, adding a new task, row selection, and button states in a single end-to-end scenario:
+This scenario follows two tasks through loading and adding a third. The generated test checks the ViewModel’s row values, tooltips, colors, selection, and button states. [Generated complex test](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModel_ComplexTests_Test.java)
+
+![Load Tasks and Add New in MPS 2026.2. The Given table contains Exercise and Taxes. After loading and adding, the Then table shows three rows with the new task selected.](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/task-manager-complex-scenario.png)
 
 * **Scenario**: `Load Tasks and Add New`
 * **Given (`sampleTasks`)**:
@@ -122,6 +127,9 @@ Combines loading, overdue formatting, tooltip verification, adding a new task, r
 MPS generates seven Java files into `solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/`:
 
 ### `TaskListViewModel.java`
+
+The generated contract exposes the table state, button state, and four commands. [ViewModel source](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModel.java)
+
 ```java
 package de.vimotest.examples.taskview;
 
@@ -140,6 +148,9 @@ public abstract class TaskListViewModel {
 ```
 
 ### `TaskListViewModelTasksRow.java`
+
+Each row exposes a string handle and the properties that tests can assert. [Row source](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModelTasksRow.java)
+
 ```java
 package de.vimotest.examples.taskview;
 
@@ -155,6 +166,9 @@ public abstract class TaskListViewModelTasksRow {
 ```
 
 ### `TaskListViewModelTestEnvironment.java`
+
+Each test uses the environment to construct the system under test. [Test environment contract](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/source_gen/de/vimotest/examples/taskview/TaskListViewModelTestEnvironment.java)
+
 ```java
 package de.vimotest.examples.taskview;
 
@@ -189,18 +203,23 @@ public class TaskListViewModel_ComplexTests_Test {
     this.testEnvironment = new TaskListViewModelTestEnvironmentImpl();
     this.testEnvironment.Init();
   }
-  ...
+  // Remaining generated helper methods omitted.
+}
 ```
 
 ---
 
 ## 5. JavaFX Integration (`taskmanager/`)
 
+![JavaFX Task Manager after clicking Create Task, with the third row selected](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/task-manager-javafx.png)
+
+The desktop application starts with its own two demo tasks. Clicking *Create Task* invokes the same `addNewTaskButtonClicked()` method used by the generated scenario. The JavaFX table also displays the row ID. [JavaFX bindings](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/MainApp.java)
+
 ### Gradle Sync (`taskmanager/build.gradle`)
 
 `taskmanager/build.gradle` configures Java 17, JavaFX `17.0.9` (`javafx.controls`, `javafx.fxml`, `javafx.web`, `javafx.media`), Gson `2.8.8`, and JUnit 5 (`5.9.2`, plus JUnit 4 `4.13.2` for `org.junit.Assert` used in generated assertions).
 
-The `copyGeneratedSources` task bridges MPS `source_gen/` into `taskmanager/src/generated/` *(note: root `README.md` refers to `src/taskmanager/generated`, whereas `build.gradle` targets `src/generated/java` and `src/generated/test`)*:
+The `copyGeneratedSources` task bridges MPS `source_gen/` into `taskmanager/src/generated/` and excludes the generated test environment stub. The delete and copy statements run during Gradle project configuration. Run the Java build in a separate Gradle invocation after MPS generation so it picks up the new sources. [Copy task and source sets](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/build.gradle#L16-L50)
 
 ```groovy
 sourceSets {
@@ -231,7 +250,7 @@ task copyGeneratedSources {
 }
 ```
 
-The root `mps-vimotest-samples/build.gradle` defines `mpsTest` to depend on `mpsAntCheck` and then execute `./gradlew test` inside `taskmanager/`, verifying both the MPS build and the JavaFX test suite together.
+The root `mpsTest` task runs `mpsAntCheck`, then invokes `./gradlew test` inside `taskmanager/`. Generation and compilation of the MPS project are separate steps under `mpsBuild`. [Root Gradle tasks](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/build.gradle#L18-L47)
 
 ### Hand-Written Application & Test Environment (`taskmanager/src/main/java/...`)
 
@@ -240,21 +259,26 @@ The root `mps-vimotest-samples/build.gradle` defines `mpsTest` to depend on `mps
 | `logic/Task.java` | Domain entity (`id`, `name`, `dueDate`, `priority`), with default constructor (`"<New Task>"`, `null`, `"medium"`). |
 | `logic/TaskManager.java` | In-memory task store tracking `nextId` (`addTask(...)`, `addTasks(...)`, `getTasks()`). |
 | `logic/DueDateFormatter.java` | Formats `YYYY/MM/DD` into human-readable tooltips (e.g., `"2024/10/11"` -> `"11th October 2024"`). |
-| `viewmodel/TaskListViewModelTasksRowImpl.java` | Extends `TaskListViewModelTasksRow`. Wraps `id`, `name`, `dueDate`, and `priority` in JavaFX `StringProperty` instances; maps `"low"`/`"medium"`/`"high"` to `"PrioLow"`/`"PrioMedium"`/`"PrioHigh"`; highlights `2023*` due dates in `"red"` (otherwise `"black"`); delegates `getDueDateLabelToolTip()` to `DueDateFormatter.formatDueDate(...)`. |
-| `viewmodel/TaskListViewModelImpl.java` | Extends `TaskListViewModel`. Holds `ObservableList<TaskListViewModelTasksRowImpl>`, `StringProperty selectedRow`, and `BooleanProperty` flags for button enablement. Implements `loadViewModel()`, `tasksTableRowSelected(rowHandle)`, `addNewTaskButtonClicked()`, and `deleteTaskButtonClicked()` (updating selection to the next/previous remaining row or `""`). |
-| `TaskListViewModelTestEnvironmentImpl.java` | Extends `TaskListViewModelTestEnvironment`. Stores JSON from `SetDataTableJson(String)`, deserializes it with `Gson` (`gson.fromJson(tasksJson, Task[].class)`), populates a fresh `TaskManager`, and returns `new TaskListViewModelImpl(taskManager)` from `BuildSut()`. |
-| `MainApp.java` | JavaFX `Application` creating a `TableView<TaskListViewModelTasksRowImpl>` bound to `taskListViewModel.getTasks()`, rendering priority PNGs via a custom `TableCell` (`getResourceAsStream(item + ".png")`), binding button `disableProperty()` to `*ButtonEnabledProperty().not()`, synchronizing table selection bidirectionally with `selectedRowProperty()` using an `AtomicBoolean` guard, and invoking `taskListViewModel.loadViewModel()`. |
+| [`viewmodel/TaskListViewModelTasksRowImpl.java`](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/viewmodel/TaskListViewModelTasksRowImpl.java) | Extends `TaskListViewModelTasksRow`. Wraps `id`, `name`, `dueDate`, and `priority` in JavaFX `StringProperty` instances; maps `"low"`/`"medium"`/`"high"` to `"PrioLow"`/`"PrioMedium"`/`"PrioHigh"`; highlights `2023*` due dates in `"red"` (otherwise `"black"`); delegates `getDueDateLabelToolTip()` to `DueDateFormatter.formatDueDate(...)`. |
+| [`viewmodel/TaskListViewModelImpl.java`](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/viewmodel/TaskListViewModelImpl.java) | Extends `TaskListViewModel`. Holds `ObservableList<TaskListViewModelTasksRowImpl>`, `StringProperty selectedRow`, and `BooleanProperty` flags for button enablement. Implements `loadViewModel()`, `tasksTableRowSelected(rowHandle)`, `addNewTaskButtonClicked()`, and `deleteTaskButtonClicked()` (updating selection to the next/previous remaining row or `""`). |
+| [`TaskListViewModelTestEnvironmentImpl.java`](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/TaskListViewModelTestEnvironmentImpl.java) | Extends `TaskListViewModelTestEnvironment`. Stores JSON from `SetDataTableJson(String)`, deserializes it with `Gson` (`gson.fromJson(tasksJson, Task[].class)`), populates a fresh `TaskManager`, and returns `new TaskListViewModelImpl(taskManager)` from `BuildSut()`. |
+| [`MainApp.java`](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/MainApp.java) | JavaFX `Application` creating a `TableView<TaskListViewModelTasksRowImpl>` bound to `taskListViewModel.getTasks()`, rendering priority PNGs via a custom `TableCell` (`getResourceAsStream(item + ".png")`), binding button `disableProperty()` to `*ButtonEnabledProperty().not()`, synchronizing table selection bidirectionally with `selectedRowProperty()` using an `AtomicBoolean` guard, and invoking `taskListViewModel.loadViewModel()`. |
+
+The JavaFX window shows ID, Priority, Name, and Due Date, with **Create Task** and **Delete Task** buttons. The color and tooltip assertions call the row getters directly. `MainApp` binds the date column to the date string and uses the default text cell. [JavaFX table and button bindings](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/MainApp.java#L32-L83)
 
 ### Running the Sample
 
+Start in the root of `mps-vimotest-samples` with JDK 21, as used in the sample’s CI. The generated sources are checked in, so you can run the tests and open the desktop window immediately. In PowerShell, use `.\gradlew.bat` for `./gradlew`. [Sample CI workflow](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/.github/workflows/workflow-build.yaml)
+
 ```bash
-# Generate sources in MPS or via root Gradle
+./gradlew :taskmanager:test
+./gradlew :taskmanager:run
+```
+
+After changing the MPS model, prepare the matching MPS bundle, regenerate, and run the Java checks. Use separate invocations as shown.
+
+```bash
+./gradlew prepareMps
 ./gradlew mpsBuild
-
-# Copy generated Java sources and run tests in taskmanager/
-cd taskmanager
-./gradlew copyGeneratedSources check
-
-# Launch the JavaFX desktop GUI
-./gradlew run
+./gradlew :taskmanager:copyGeneratedSources :taskmanager:check
 ```

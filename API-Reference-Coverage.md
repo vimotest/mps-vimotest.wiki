@@ -1,20 +1,14 @@
 # API Reference: `de.vimotest.coverage`
 
-**Language ID (UUID)**: `45198cf2-80c5-4f3a-ba3a-92c8ecda811c`  
-**Extended Languages**: `jetbrains.mps.lang.core`  
 **Elements**: 6 concepts, 0 interfaces, 0 enumerations
 
 ---
 
 ## 1. Design Intent
 
-`de.vimotest.coverage` provides **model-level test coverage analysis and visualization** for `ViewModel` definitions against linked `ViewModelFeatureTestSuite`s in `de.vimotest.viewmodel.testing`.
+Select a `ViewModel` in MPS and run **Analyse ViewModel Coverage** from its node actions. The report opens in the editor and shows which supported widget features the linked suites check and which widget commands they invoke. The evidence comes from the test definitions, so the report is available before running any tests. Each feature or command has its own status. [Coverage action and report builder](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L348)
 
-Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.coverage` evaluates coverage directly at the **ViewModel abstraction level**:
-- Every `ViewWidget` in a `ViewModel` is inspected for its **supported `ViewWidgetFeature`s** (`supported == true`) and **`ViewWidgetCommand`s**.
-- All linked `ViewModelFeatureTestSuite`s (resolved via `ViewModel.getLinkedTests()`) are scanned for `WidgetFeatureCheckValue` assertions and `ViewWidgetCommandAction` invocations.
-- Coverage results are materialized into an editable temporary MPS model (`ViewModelCoverageAnalysisResult`) and opened immediately in the MPS editor with color-coded status badges (`covered by`, `partially covered`, `not covered`) and value-diversity diagnostics.
-- In addition, the plugin package provides `VisualLinesOfCodeAnalyser`, which calculates **Visible Lines of Code (VLLC)**—an LLOC-equivalent structural complexity metric for ViMoTest test suites and scenarios.
+The plugin model also defines `VisualLinesOfCodeAnalyser`, a separate size metric for suites and scenarios. Its calculation is described below.
 
 ---
 
@@ -97,7 +91,7 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
 - **Children**: *None*
 - **References**:
   - `ref` -> `ViewWidgetCommandAction` [`1`]
-- **Intent**: Reference wrapper pointing to a specific `ViewWidgetCommandAction` node inside a `ViewModelFeatureTestSuite`.
+- **Intent**: Reference wrapper pointing to a specific `ViewWidgetCommandAction` node inside a `ViewModelFeatureTestSuite`. [Coverage structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps#L42)
 
 ---
 
@@ -110,7 +104,7 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
    - Traverses all `ViewWidget` descendants of `viewModel` and creates a `WidgetCoverage` node per widget, indexed in `CoverageLookupInfo.widgetCoverageLookup`.
    - For each widget, collects all child `ViewWidgetFeature`s where `supported == true` into `WidgetFeatureCoverage` nodes (`featureCoverageLookup`) and all descendant `ViewWidgetCommand`s into `WidgetCommandCoverage` nodes (`commandCoverageLookup`).
 3. **`addCoverageFromTests`**:
-   - Retrieves all linked `ViewModelFeatureTestSuite`s via `ViewModel__BehaviorDescriptor.getLinkedTests(...)`.
+   - Calls `ViewModel.getLinkedTests()`, which searches the selected ViewModel’s own MPS model for tests linked to that ViewModel. The analyser includes matching `ViewModelFeatureTestSuite` nodes, including suites marked `ignore` for generation. A suite stored in another model falls outside this search. [Linked test lookup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1133)
    - Collects all `WidgetFeatureCheckValue` descendants and maps each via `WidgetFeatureCheckValue.getFeatureToCheck()` to its `WidgetFeatureCoverage`, appending a `CoverageCheckValueRef`.
    - Collects all `ViewWidgetCommandAction` descendants and maps each via `ViewWidgetCommandAction.getCommand()` to its `WidgetCommandCoverage`, appending a `CoverageCommandActionRef`.
 
@@ -121,16 +115,19 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
 | Feature Kind | `UNCOVERED` | `PARTIAL` | `WELL_COVERED` |
 |---|---|---|---|
 | Any feature with `0` refs | `"Feature is uncovered"` | — | — |
-| `CheckedFeature` | `0` refs | Missing at least one state (`checked`, `unchecked`, or `intermediate (null)` when `supportsTriState == true`) | All 2 (or 3 for tri-state) states covered |
+| `CheckedFeature` | `0` refs | Distinct-state count differs from the expected count | Exactly 2 distinct states for an ordinary checkbox, or 3 for tri-state. The expected states are checked, unchecked and, for tri-state, intermediate (`null`). |
 | `VisibilityFeature` | `0` refs | Only `visible` or only `invisible` covered | Both `visible` and `invisible` covered |
 | `EnabledFeature` | `0` refs | Only `enabled` or only `disabled` covered | Both `enabled` and `disabled` covered |
-| `TextFeature`, `ToolTipFeature`, `TextColorFeature`, `ImageSourceFeature`, `SelectedEntryFeature`, single-row `SelectedRowFeature` | `0` refs or no non-null values (`"No values"`) | Only `1` distinct value covered (`"Should cover at least 2 different values, but only covered: '...'"`) | `>= 2` distinct values covered |
-| `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, multi-row `SelectedRowFeature` | `0` refs (`>= 2` distinct counts with empty/null entries yields `"No values"`) | `<= 1` distinct item/row count (`"Missing coverage of different count"` — including a single `0`-count check), or `< 2` distinct entry/row-handle values | `>= 2` distinct counts **and** `>= 2` distinct entry/row-handle values |
+| `TextFeature`, `ToolTipFeature`, `TextColorFeature`, `ImageSourceFeature`, `SelectedEntryFeature`, single-row `SelectedRowFeature` | `0` refs, an empty value sequence, or a first distinct value of `null` | One distinct non-null value | At least 2 distinct values with a non-null first value |
+| `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, multi-row `SelectedRowFeature` | `0` refs, or the scalar “No values” rule after the count check passes | Only one distinct count, including zero, or the scalar rule finds only one distinct value | At least 2 distinct counts, and the pooled entry names or row handles pass the scalar value rule |
 | Other features | `0` refs | — | `"expected value range"` |
+
+For example, two checks expecting combo-box entries `[Open]` and `[Closed]` give **partial** coverage. Both expect one entry. Adding a check for `[]` makes the feature **well covered** because the checks now contain two distinct counts (zero and one) and two distinct names. [Feature coverage rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
 
 ### 3.3 Visible Lines of Code Metric (`VisualLinesOfCodeAnalyser`)
 
-`VisualLinesOfCodeAnalyser` computes VLLC for comparing projectional ViMoTest specifications against textual unit tests:
+`VisualLinesOfCodeAnalyser` computes Visible Lines of Code (VLLC) from the authored test model. The action above displays feature and command coverage. VLLC is available through two analyser methods.
+
 - `calculateVisibleLinesOfCodeForSuite(suite)`: `1` (suite) `+` sum of `calculateVisibleLinesOfCode(scenario)` for all `tests`.
 - `calculateVisibleLinesOfCode(scenario)`:
   - `1` (scenario)
@@ -138,6 +135,8 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
   - `+` `max(1, sum(context.getSemanticStatementCount()))`
   - `+` `max(1, count(actionsWithDescription))`
   - `+` `max(1, sum(assert.getSemanticStatementCount()))`
+
+The action and assertion totals span all When/Then groups in a scenario. Each of the three section minima applies once per scenario. Contexts and assertions count as one semantic statement by default. A `ViewWidgetAssertion` adds one for each `CheckRowBase` descendant of its check. For instance, a scenario with two data rows, one context, one action and a widget assertion containing three check rows contributes `1 + 2 + 1 + 1 + 4 = 9` VLLC. A suite containing only that scenario contributes 10. [VLLC calculation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L1733) · [Widget assertion statement count](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L7470)
 
 ### 3.4 Editor Visualization
 
@@ -152,7 +151,7 @@ Rather than measuring line coverage on generated Java/C++/C# code, `de.vimotest.
 
 ### 3.5 Typesystem, Generator & Plugin Integration
 
-- **Typesystem & Constraints**: `TypesystemDescriptor` is empty; `de.vimotest.coverage` defines no typesystem validation rules or constraints (reports are read-only derived ASTs in temporary models).
+- **Typesystem & Constraints**: The coverage language defines no typesystem validation rules or constraints. The analyser creates the report in an editable temporary model. [Coverage language models](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models)
 - **Generator**: `de.vimotest.coverage.generator.templates@generator` contains only an empty `main` `MappingConfiguration`—coverage reports are purely in-IDE analytical models and do not generate target code.
 - **Plugin Integration (`Coverage_ApplicationPlugin`)**:
   - Registers `GenerateViewModelCoverageAction_Action` (`"Analyse ViewModel Coverage"`) inside `GenerateViewModelCoverageActionGroup_ActionGroup`, inserted into MPS's `NodeActions_ActionGroup`.

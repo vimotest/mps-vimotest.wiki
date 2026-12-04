@@ -1,9 +1,10 @@
 # API Reference: `de.vimotest.viewmodel.testing`
 
-**Language ID (UUID)**: `716e8717-88c0-4280-8c16-b4d88567596f`  
-**Extended Languages**: `de.vimotest.viewmodel` (`ce7915b5-36b4-4478-a67c-f5a8a72ed4a0`), `de.vimotest.types` (`611ecc9e-0703-4ab9-a13c-fb396c607716`), `alfi`, `jetbrains.mps.lang.core`  
-**Language Version**: `1`  
-**Elements**: 97 concepts/interfaces, 1 enumeration
+**Extended Languages**: `de.vimotest.viewmodel`, `de.vimotest.types`
+
+**Language Version**: `1`
+
+**Elements**: 77 concepts, 20 interfaces and 1 enumeration. [Language descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/de.vimotest.viewmodel.testing.mpl#L222-L225) · [Structure model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps)
 
 ---
 
@@ -13,12 +14,12 @@
 
 1. **BDD Given–When–Then Executable Specifications**:
    - A `ViewModelFeatureTestSuite` targets a single `ViewModel` and organizes `ViewModelTestScenario` nodes.
-   - Each scenario declares optional `ScenarioDataTable` example rows (data-driven testing), one or more `GivenDescriptionWithContext` setup clauses (`ITestScenarioContext`), and one or more `ComposedWhenThenParts` blocks pairing `WhenDescriptionWithAction` (`ITestScenarioAction`) with `ThenDescriptionWithAssert` (`ITestScenarioAssertion`).
+   - A scenario has zero or more Given clauses and one or more When/Then groups. Each group generates an independent test case that repeats the scenario setup, builds the SUT, runs that group's actions and checks its assertions. An optional `ScenarioDataTable` repeats this for each example row. [Scenario structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps#L177-L210) · [Independent LoginView cases](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L15-L70)
    - Optional natural-language framing (`hasCustomSurroundingText`, `textBefore`, `textAfter` on `TestDescriptionPart`) is combined with structural content descriptions (`toText()` / `contentToText()`) to derive readable test names and BDD helper operation names.
 
 2. **The `TestEnvironment` Bridge**:
    - Test suites decouple abstract test specifications from concrete SUT construction and external environment wiring via two generated ALFI classes per ViewModel (or per custom `testEnvironmentClassName`):
-     - **`TestEnvironment`** (abstract base class): defines `Init()`, `BuildSut()` (or `BuildSutViewController()` when controller/ViewModel separation is enabled), typed `Set<ContextType>(...)` methods for each `ITestScenarioContext` variant, and `get<Dependency>()` (or `Get<Dependency>()` when operation names are capitalized) accessors for `IReferenceableDependency` instances.
+     - **`TestEnvironment`** defines `Init()`, SUT construction, context setters and dependency accessors. The signatures depend on the modeled setup. For example, an XML element uses `SetXmlElementContext(String xml)`, a dependency stub uses a parameterless hook, and `EmptyContext` needs no setter. [XML environment](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/datadriven/DataDrivenViewModelTestEnvironment.java) · [Dependency environment](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/ViewDependencyViewModelTestEnvironment.java) · [Empty-context helper](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L83-L87)
      - **`TestEnvironmentImpl`** (concrete implementation stub): extends `TestEnvironment` with overridable concrete implementations used by `BeforeTest` in the generated test suite.
    - When `GenerationConfigHelper.separateControllerViewModel(...)` is active, the generated test suite manages both `sutViewController` and `sutViewModel` (via `RetrieveViewModel` calling `testEnvironment.GetViewModel()`).
 
@@ -179,16 +180,16 @@ flowchart TD
   - **Properties**: `testEnvironmentClassName : string`, `ignore : boolean`
   - **Children**: `tests : ViewModelTestScenario [0..*]`
   - **References**: `targetViewModel -> ViewModel [1]`
-  - **Intent**: Root node representing a test suite bound to a `targetViewModel`. Provides `ViewWidget`, `ICommand`, and `AbstractParameterizedCommand` scoping from the target `ViewModel`. Derives the effective `TestEnvironment` class name (either `testEnvironmentClassName` if set, or `<ViewModel.name>TestEnvironment`) and `TestEnvironmentImpl` (`<EffectiveName>Impl`). Can be marked `ignore = true` to skip/disable tests during generation.
+  - **Intent**: Binds a suite to its target ViewModel and scopes widget and command references. The environment defaults to `<ViewModel.name>TestEnvironment`. Set `testEnvironmentClassName` to override that name. The implementation uses the effective name plus `Impl`. Preprocessing removes a suite marked `ignore` before generating test cases. [Environment naming](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L666-L728) · [Ignore handling](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates@generator.mps#L819-L872)
 
 - **`ViewModelTestScenario`**
   - **Properties**: *(inherits `name : string` from `INamedConcept`)*
   - **Children**: `dataTable : ScenarioDataTable [0..1]`, `contextWithDescription : GivenDescriptionWithContext [0..*]`, `whenThenDescriptions : ComposedWhenThenParts [1..*]`
-  - **Intent**: Named BDD scenario within a `ViewModelFeatureTestSuite`. Initializes with one empty `GivenDescriptionWithContext`. Qualified name (`getFqName`) is `<SuiteFqName>.<ScenarioName>`. Supports one or more `ComposedWhenThenParts` (multi-step scenarios generate indexed test cases `[0]`, `[1]`, ... when short test names are enabled) and optional data-driven execution via `dataTable`.
+  - **Intent**: Named BDD scenario with optional Given setup. The constructor inserts a Given wrapper that the author can remove. In a suite, `getFqName()` returns `<SuiteFqName>.<ScenarioName>`. With short names enabled, multiple groups get zero-based suffixes, as in the Java methods `test_Load_View_on_empty_context_0_()` and `test_Load_View_on_empty_context_1_()`. [Scenario behavior](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L16036-L16115) · [Generated names](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L15-L38)
 
 - **`ComposedWhenThenParts`**
   - **Children**: `actionsWithDescription : WhenDescriptionWithAction [0..*]`, `assertsWithDescription : ThenDescriptionWithAssert [0..*]`
-  - **Intent**: Pairs a sequence of `When` actions with a sequence of `Then` assertions. Upon creation, initializes one `WhenDescriptionWithAction` and one `ThenDescriptionWithAssert`.
+  - **Intent**: Groups ordered When actions followed by ordered Then assertions into one case. A new group starts with a When wrapper and a Then wrapper. Either list may be empty. [Group structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps#L1102-L1121)
 
 - **`TestDescriptionPart`** *(abstract)*
   - **Properties**: `hasCustomSurroundingText : boolean`, `textBefore : string`, `textAfter : string`
@@ -222,15 +223,17 @@ flowchart TD
 
 - **`ScenarioExamplePlaceholderAttribute`**
   - **References**: `exampleTableColumnHeader -> StringValue [1]`
-  - **Intent**: `PropertyAttribute` attached to any property inside a `ViewModelTestScenario` that has a `ScenarioDataTable`. Binds that property to a column in `dataTable.headersRow`; `DataDrivenPlaceholderReplacer.replacePlaceholders(...)` is defined in `de.vimotest.viewmodel.testing.generator.utils` for substituting placeholder values, though it is not yet wired into `reduce_ViewModelTestScenario`.
+  - **Intent**: Binds a modeled property to a column in `dataTable.headersRow`. During preprocessing, `DataDrivenPlaceholderReplacer.replacePlaceholders(...)` copies each Given and When/Then group and sets marked properties from the corresponding cells in the current example row. [Expansion and substitution](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates@generator.mps#L356-L449) · [Property replacement](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.utils.mps#L4629-L4748)
 
 #### Enumeration: `DataTableGenerationMode`
 
 | Literal | Presentation | Default | Description |
 |---|---|---|---|
 | `MultiLineString` | `multiLineString` | Yes | Serializes `DataTableContext` as pipe-delimited Markdown/Gherkin lines (`\| a \| b \|`). |
-| `XML` | `xml` | No | Serializes `DataTableContext` as `<Data><DataRow><Header>val</Header>...</DataRow></Data>`. |
-| `JSON` | `json` | No | Serializes `DataTableContext` as a JSON array of objects (`[ { Header:"val", ... } ]`). |
+| `XML` | `xml` | No | Emits `Data` and `DataRow` elements with one child per column. The generated fixture also contains the pipe-delimited row as text in `DataRow`. |
+| `JSON` | `json` | No | Emits an array of objects with unquoted column names, e.g. `[ { id:"0", name:"A" } ]`. A strict JSON parser requires quoted keys. |
+
+These settings control the string passed to a Given fixture setter. To generate a case per row, use the scenario's `ScenarioDataTable`. [Generated fixture strings and setters](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataTableContext_ViewTests_Test.java) · [Generated example-row cases](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java#L18-L34)
 
 ---
 
@@ -268,7 +271,7 @@ flowchart TD
 - **`ContextReference`**
   - **Short Description**: `reference a context to reuse`
   - **References**: `ref -> ITestScenarioContext [1]`
-  - **Intent**: Reuses an existing `ITestScenarioContext` from the same scenario, another scenario in the same suite, or another `ViewModelFeatureTestSuite` targeting the same `ViewModel` (`referencesOtherTestSuite()`). Delegates `getTestContextType()`, `getEffectiveContextName()`, `name`, and `customTestContextTypeName` to `ref`. Cross-suite references are materialized during generator pre-processing (`script_resolveCrossSuiteContextReferences`).
+  - **Intent**: Reuses a concrete context in the same suite or another suite in the same MPS model targeting the same ViewModel. A local reference uses its target directly. For a cross-suite target, the testing generator copies that target into the consuming suite once and points any further references in that suite to the local copy. [Suite lookup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L731-L771) · [Reference scope](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.constraints.mps#L1150-L1237) · [Cross-suite copy](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.templates@generator.mps#L15333-L15566)
 
 - **`DataTableContext`**
   - **Properties**: `generationMode : DataTableGenerationMode`
@@ -287,7 +290,7 @@ flowchart TD
 - **`DependencyStubContext`**
   - **Children**: `stubValues : DependencyStubValues [0..*]`
   - **References**: `targetDependency -> IReferenceableDependency [1]`, `targetOperation -> IOperation [1]`
-  - **Intent**: Configures stubbed return values (`OperationResult`) on a dependency operation for the scenario. Scopes `IReferenceableDependency` and `IOperation` to operations of the target `ViewModel`'s dependencies that define at least one `OperationResult`.
+  - **Intent**: Models desired results for a dependency operation. The generated Java suite invokes a parameterless environment hook, `SetDependencyStubContext()` by default. Application test setup supplies the stub behavior. [Modeled operation and values](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps#L1760-L1811) · [Generated hook and call](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/ViewDependencyViewModelTests_Test.java#L37-L47)
 
 - **`DependencyStubValues`**
   - **Children**: `value : Expression [0..1]`
@@ -474,7 +477,8 @@ flowchart TD
   - **Properties**: `atLeastCount : integer` (default `1`), `atMostCount : integer` (default `1`), `isExpectRange : boolean`, `expectedIndex : integer`, `isSpecificIndex : boolean`
   - **Children**: `expectedValues : DependencyCallArgumentExpectation [0..*]`
   - **References**: `targetDependency -> IReferenceableDependency [1]`, `targetOperation -> IOperation [1]`
-  - **Intent**: Verifies invocations recorded by the generated Dependency Spy (`supportsSpying == true` on `IReferenceableDependency`). Supports exact call counts (`atLeastCount == atMostCount`), count ranges (`isExpectRange = true`), or inspecting a specific invocation index (`isSpecificIndex = true`, `expectedIndex`) along with expected argument values.
+  - **Intent**: Checks calls recorded by a dependency spy. A scenario can assert the total count, an inclusive count range, or arguments at a specific call index. An omitted expected argument matches any value.
+  - **Generated Java limitation.** In the checked-in sample, the all-calls argument loop starts at zero and accesses `get(callInfoIndex - 1)`. The indexed example reads the third call with `get(3 - 1)` but its guard requires more than three calls. These cases can fail with the expected call history. [Generated dependency assertions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/VerifyDependencyCallViewModelTests_Test.java#L50-L81)
 - **`DependencyCallArgumentExpectation`**
   - **Children**: `expectedValue : Expression [0..1]` (omitted = "any" / wildcard via `isAny()`)
   - **References**: `actualParameter -> OperationParameter [1]`
@@ -545,7 +549,7 @@ flowchart TD
    - `DependencyCallAssertion`, `DependencyOperationCallAction`, `ParameterizedCommandCallAction`, `SequenceValuesExpression`: restrict ALFI expressions via `AlfiExpressionScopingHelper.isSupportedExpressionConcept` (subconcepts of `LiteralExpression`, `SequenceValuesExpression`, `EmptySequenceExpression`, `EnumSymbolExpression`).
 4. **Count, Index & Reference Scoping**:
    - `DependencyCallAssertion`: enforces `atLeastCount >= 0` and `atMostCount >= 0` (plus `atMostCount >= atLeastCount` when `isExpectRange` is `false`), and dynamically returns `1` for both counts (and `false` for `isExpectRange`) when `isSpecificIndex` is `true` (or `atLeastCount` for `atMostCount` when `isExpectRange` is `false`).
-   - `ContextReference`: scopes `ref` to all non-reference `ITestScenarioContext` nodes across all `ViewModelFeatureTestSuite`s targeting the same `ViewModel`.
+   - `ContextReference` scopes `ref` to non-reference contexts in suites within the same model that target the same ViewModel.
    - `ScenarioExamplePlaceholderAttribute`: scopes `exampleTableColumnHeader` to the parent scenario's `dataTable.headersRow.values`.
    - `ListCheckRow`, `TableCheckRow`, `TreeCheckRow`: dynamically compute `indexRowHandle` as `SNodeOperations.getIndexInParent(node)`.
 
@@ -587,16 +591,7 @@ flowchart TD
 
 ### 4.4 ALFI Code Generation Pipeline
 
-The generator (`75b45ab1-ab60-4e56-9499-3ebb61ad3411`) executes strictly together with `de.vimotest.viewmodel.generator` and transforms tests into **ALFI** (which downstream generators lower to **Java / JUnit**, **C++**, or **C#**):
-
-1. **Pre-processing (`script_resolveCrossSuiteContextReferences`)**: Resolves `ContextReference`s pointing to contexts in other `ViewModelFeatureTestSuite`s.
-2. **Test Suite Generation (`map_ViewModelFeatureTestSuite`)**:
-   - Emits an ALFI `@TestSuite` class named `<ViewModel>_<Suite>_Tests` (or `<SuiteName>` if ending in `Test`/`Tests`, or `CustomTypeNameBinding`).
-   - Declares `sut` (or `sutViewModel` + `sutViewController`), `testEnvironment`, a `@BeforeTest` `BeforeTest()` method (`testEnvironment = new TestEnvironmentImpl(); testEnvironment.Init();`), `BuildSut()`, optional `RetrieveViewModel()`, test case methods (`@TestCase` via `reduce_ViewModelTestScenario`), and helper `given_*` / `when_*` / `then_*` methods deduplicated per suite by `TestPartNodeEqualityOptimizer`.
-   - When `ScenarioDataTable` is present, `reduce_ViewModelTestScenario` generates empty `String[] <Col>ExampleValues` sequences and a `for (exampleIndex in 1..N)` loop (with upper bound `dataTable.headersRow.values.count`) calling `reduce_ComposedWhenThenParts_steps` (`DataDrivenPlaceholderReplacer` is present in `generator.utils` but is not currently invoked by the templates).
-3. **`TestEnvironment` & `TestEnvironmentImpl` (`root_mapping_TestEnvironment`, `root_mapping_TestEnvironmentImpl`)**:
-   - `TestEnvironmentGenerationHelper` ensures only one pair of `TestEnvironment` / `TestEnvironmentImpl` classes is generated per unique `getEffectiveTestEnvironmentName()`.
-   - Exposes `Init()`, `BuildSut()` (or `BuildSutViewController()`), `Set<ContextType>(...)` for every distinct context type/name (`DataTableContextSerializer` for tables, `MultiLineStringLiteralExpressionTransformationHelper` for multi-line strings), and `get<Dependency>()` / `Get<Dependency>()` getters.
-4. **Dependency Spies (`map_ViewModelDependency`) & External Files (`map_XmlFileContext`)**:
-   - Generates `<Dependency>Spy` ALFI classes for dependencies with `supportsSpying = true`, recording invocations as `<Operation>CallInfo` records (holding `<parameter>Value` attributes for `OperationParameter`s) in `<operation>CallInfos` collections for `DependencyCallAssertion` verification.
-   - Emits standalone `XmlFile` artifacts when `XmlFileContext.generateAsFile == true`.
+1. **Preprocess the scenarios.** The standard generation plan first applies `de.vimotest.generation.preprocessing`. It drops ignored suites, creates a suite for each scenario with an examples table and copies the scenario once per data row. It substitutes the row's values in the Given clauses and When/Then groups, then removes the original table-bearing scenarios and empty suites. The checked-in data-driven example generates two ordinary Java test methods, one each for Max and Alice. [Generation plan](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.genplan/models/de.vimotest.genplan.vimotestToAlfi@genplan.mps#L34-L69) · [Row expansion](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates@generator.mps#L355-L570) · [Removal scripts](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates@generator.mps#L697-L872) · [Generated tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java#L18-L34)
+2. **Generate the test suite.** The testing generator makes cross-suite contexts local and lowers tests to ALFI alongside the ViewModel mappings. A suite's `CustomTypeNameBinding` takes precedence. Otherwise a name ending in `test` or `tests` (case-insensitive) becomes the class name after conversion to a valid identifier. Other names use `<ViewModel>_<Suite>_Tests`. The Java backend gives its test class the additional `_Test` suffix. [Suite naming](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.utils.mps#L863-L1032) · [Java class](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L12-L17)
+3. **Generate one case per When/Then group.** Each case gets a newly initialized environment, runs the shared Given setup, builds the SUT, runs the group's actions and checks its assertions. The suite can reuse identical Given, When and Then helpers. With a separate controller, `BuildSut()` obtains the controller from `BuildSutViewController()` and `RetrieveViewModel()` calls `GetViewModel()` after the actions. [LoginView case bodies](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L15-L88) · [Split-controller case](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/SeparateViewModelController_ViewTests_Test.java#L8-L35)
+4. **Generate supporting types and fixtures.** Suites sharing an effective environment name use one abstract environment and implementation scaffold. Dependencies with `supportsSpying` can generate a spy that records arguments in `<Operation>CallInfos` collections. An `XmlFileContext` marked `generateAsFile` emits a file and passes its name to the environment. [Environment generation key](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.utils.mps#L3132-L3200) · [Generated logger spy](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/LoggerSpy.java#L17-L78) · [Inline and external XML](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/XmlFileContext_ViewTests_Test.java#L35-L43)

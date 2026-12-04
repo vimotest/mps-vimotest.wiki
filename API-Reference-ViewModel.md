@@ -1,43 +1,46 @@
 # `de.vimotest.viewmodel` API Reference
 
-**Language ID / Purpose:** `de.vimotest.viewmodel` is the core ViMoTest domain language for specifying UI-framework-independent ViewModels, widgets, widget features, user/system commands, injected dependencies, and code-generation configuration. It lowers via MPS generators to **ALFI** (`alfi`), which in turn targets C++, Java, and C#.
-
-> **Schema Note:** Across `de.vimotest.viewmodel`, MPS `shortDescription` metadata is currently unset (`—`) on all 92 concepts/interfaces and 2 enumerations; the **Intent / Purpose** column and descriptions below are derived directly from structure definitions, behavior descriptors, constraints, editor layouts, and generator templates.
+A ViMoTest `ViewModel` declares the state a view exposes, the commands a user or system can invoke, and the collaborators those commands can use. The generator produces an ALFI model for Java, C++ or C#. Application code supplies the command behavior. For example, the generated login API exposes `loginButtonClicked()` with an empty body. [Generated Java ViewModel](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L30-L40)
 
 ---
 
 ## 1. Design Intent & Architecture
 
 ### 1.1 MVVM Abstraction & UI-Framework Independence
-`de.vimotest.viewmodel` models the **presentation state and command surface** of a UI screen without tying it to Qt, WPF, Swing, WinForms, or any specific UI toolkit:
-- **`ViewModel`** separates state (`ViewModelStateSection` containing `ViewWidget`s and `FieldStructContent` data fields) from actions (`ViewModelCommandSection` containing `LoadCommand` and `GenericViewModelCommand`s, plus per-widget `ViewWidgetCommand`s nested directly inside widgets).
-- Widgets expose orthogonal **`ViewWidgetFeature`** capabilities (`TextFeature`, `EnabledFeature`, `VisibilityFeature`, `CheckedFeature`, `ToolTipFeature`, `TextColorFeature`, `ImageSourceFeature`, `SelectedRowFeature`, `SelectedEntryFeature`, `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`), each with a `supported` flag and optional `inherentSupport` / `ignoreInherentSupport` defaults.
-- Lowering targets **ALFI** (`alfi.ClassDefinition`, `alfi.DataTypeDefinition`, `alfi.EnumerationDefinition`, `alfi.OperationDefinition`, `alfi.AttributeDefinition`), keeping ViewModels portable across C++, Java, and C#.
 
-### 1.2 ViewModel vs. Controller Separation & Generation Configuration
-Code generation shape is governed per-model by a `GenerationConfig` root (or cross-model `GenerationConfigRef`, max 1 effective config per model checked by `GenerationConfigHelper.getGenerationConfig`):
+The state section contains widgets and typed fields. The command section owns load and generic commands. A widget owns its interaction commands, which the editor also displays in the command section. A supported feature exposes observable state. For example, `TextBoxWidget` inherently supports its text, while the login button explicitly enables its enabled-state feature. The generated API exposes `getUsernameTextBoxText()` and `getIsLoginButtonEnabled()`. [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L231) · [Generated getters](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L6-L29)
 
-| Flag (`GenerationConfig`) | Effect in `de.vimotest.viewmodel.generator` |
+### 1.2 Generation configuration
+
+A model can define one `GenerationConfig` root or reuse a configuration through one `GenerationConfigRef` root. The helper looks in the current model for these roots and follows the reference. The model checks report duplicates. With no configuration, the eight Boolean switches are off. [Configuration lookup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L9399-L9687) · [Model checks](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.typesystem.mps)
+
+| Flag | Generated effect when enabled |
 |---|---|
-| `separateControllerViewModel` | `false`: commands live on `<ViewModel>` (`ViewModel_ClassDefinition`), which is registered as `IReferenceableDependency_ClassDefinition`. `true`: `<ViewModel>` holds state/getters only, and a separate `<ViewModel>Controller` (`ViewModel_ViewController_ClassDefinition`) owns all commands and registers as `IReferenceableDependency_ClassDefinition`. Also enables `CustomTypeNameBinding` / `CustomFileNameBinding` on `ViewModelCommandSection`. |
-| `generateAbstractViewModel` | Sets `isAbstract = true` on `ViewModel_ClassDefinition`, `IRowBasedViewWidget_ClassDefinition`, `ICommand_OperationDefinition`, and feature/custom-feature getter `OperationDefinition`s (`reduce_ViewWidgetFeature`, `reduce_CustomFeature`); suppresses private backing `AttributeDefinition`s and getter return bodies (including `reduce_FieldStructContent_toProperty`, whose `getField` operation remains non-abstract). |
-| `useParameterObjects` | When enabled, parameterized `ICommand` operations generate an `alfi.DataTypeDefinition` (`<OperationName>Parameters` via `ICommand_ParameterObject_DataTypeDefinition`) and take a single `parameters` input parameter instead of flat arguments. |
-| `capitalizeOperationNames` | Capitalizes generated operation and getter names (`Get...` vs `get...`, `LoadViewModel` vs `loadViewModel`). |
-| `generateTableUpdatingProperties` | Generates a boolean `UpdatingRowsFlagCustomFeature` (`is<WidgetPrefix>UpdatingRowsFlag` + getter) on `IRowBasedViewWidget`s inside the ViewModel. |
-| `generateRowsAsReferenceLists` | Flag exposed via `GenerationConfigHelper.generateRowsAsReferenceLists` for row list generation semantics. |
-| `generateRecordAsEncapsulatedClass` | `false`: lowers `RecordType` (`root_mapping_RecordType_DataType`) and `ComboBoxEntriesFeature` entry records (`root_mapping_ComboBoxEntriesFeature_Record_DataType`) to `alfi.DataTypeDefinition` with public fields and no getters. `true`: lowers `RecordType` (`root_mapping_RecordType_Class`) to `alfi.ClassDefinition` with private fields and public getter operations, and `ComboBoxEntriesFeature` (`root_mapping_ComboBoxEntriesFeature_Record_Class`) to `alfi.ClassDefinition` with `Value`/`DisplayValue` fields (no getters). |
-| `generateShortTestCaseNames` | Flag exposed via `GenerationConfigHelper.generateShortTestCaseNames` for downstream test generation. |
+| `separateControllerViewModel` | Keeps state and getters on the ViewModel and moves all commands to an abstract controller. Its default name appends `Controller` to the ViewModel name. The command section accepts custom type and file names. References to this ViewModel as a dependency resolve to the controller. With the switch off, the ViewModel owns both state and commands. |
+| `generateAbstractViewModel` | Makes the ViewModel, generated row classes, commands and feature getters abstract. Omits feature backing fields and getter bodies. The separate typed-field reduction also omits its getter body but does not set that getter's abstract flag. |
+| `useParameterObjects` | Groups a command's inputs into one `parameters` argument. The default type name is the capitalized operation name followed by `Parameters`. In the sandbox a custom binding gives the generated signature `loadViewModel(LoadViewParams parameters)`. [Parameter-object example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/parameterObject/ParameterObjectCommand_ViewModel.java#L11-L33) |
+| `capitalizeOperationNames` | Capitalizes generated command and getter names, for example `LoadViewModel` and `Get…`. The usual unbound names begin with lowercase `load` and `get`. |
+| `generateTableUpdatingProperties` | Adds a Boolean updating flag for each row-based widget to the enclosing ViewModel. The default field name is `is<WidgetPrefix>UpdatingRowsFlag`. [Updating flag template](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps#L3221-L3268) |
+| `generateRowsAsReferenceLists` | Marks the local `actualRows` variable as a reference when a generated test reads rows for an assertion. The switch is consumed by the testing generator. [Row assertion template](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.templates%40generator.mps#L9214-L9265) |
+| `generateRecordAsEncapsulatedClass` | Generates a class with private fields and getters for a `RecordType`. Combo-box entry records also become classes, with value and display-value fields. Their class template generates no getters. With the switch off, both use ALFI data types. [Generated record](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/recordAsClass/MyRecordObject.java) · [Model generator](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps) |
+| `generateShortTestCaseNames` | Builds the test operation name from the scenario name. When the scenario has multiple When/Then blocks, the generator appends the zero-based block index before converting the name to an identifier. [Naming rule](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/generator/templates/de.vimotest.viewmodel.testing.generator.utils.mps#L390-L478) · [Generated login tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L17-L38) |
 
-### 1.3 Dependency Injection (`IReferenceableDependency`)
-`ViewModel` dependencies are declared in `ViewModel.dependencySection` (`DependencySection`) using `IDependencySectionContent` elements:
-- **`StandardDependency`** (inline in `DependencySection` or centralized in a `DependencyRegistry` root): defines an injected service/collaborator interface (`<<interface>>` stereotype in ALFI via `map_ViewModelDependency`) with `DependencyOperation` methods (0..* `OperationParameter`s and 0..* `OperationResult`s; >1 result generates a `<OpName>Result` `alfi.DataTypeDefinition`).
-- **`ViewCallbackDependency`** (at most 1 per `DependencySection`): models the callback interface from the ViewModel/Controller back to its View; its `name` is auto-derived by stripping `"Model"` if the enclosing `ViewModel.name` ends with `"ViewModel"` (e.g., `LoginViewModel` -> `LoginView`).
-- **`ViewModel` as `IReferenceableDependency`**: `ViewModel` itself implements `IReferenceableDependency`. Other ViewModels (excluding self) can inject either the ViewModel class (`separateControllerViewModel = false`) or its Controller (`separateControllerViewModel = true`) via `DependencyRef`.
-- **`IReferenceableDependency.supportsSpying`**: marks whether test doubles/spies are supported for that dependency.
+In the split-controller sample the model explicitly names the generated types `MyViewModel` and `MyViewController`. The former exposes `getIsMyFlagCheckBoxChecked()`. The latter declares `loadViewModel()` and `myFlagCheckBoxChecked(isChecked)`. [Source bindings](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.separateViewModelController.mps#L88-L113) · [ViewModel](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/MyViewModel.alf) · [Controller](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/MyViewController.alf)
+
+### 1.3 Dependencies and callbacks
+
+The optional `DependencySection` declares collaborators used by a ViewModel. Application or test-environment code wires them to the implementation.
+
+- An inline or registered **`StandardDependency`** defines an interface. Each operation takes zero or more inputs. Zero results yield a void operation, one yields the declared result type, and the template creates a nested `<OperationName>Result` data type for multiple results. [Dependency generator](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps#L5245-L5615)
+- A **`ViewCallbackDependency`** describes calls back to the view. A section accepts one. Its name follows the enclosing ViewModel, dropping the final `Model`. The generated `ViewDependencyView` interface includes `Refresh()` and `ConfirmDeletion()`. [Callback interface](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/ViewDependencyView.java)
+- A **`DependencyRef`** selects a definition from a dependency registry or another ViewModel in the current or imported models. To share an inline service definition, move it to a registry. [Reference scope](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L1314-L1417)
+- **`supportsSpying`** enables a generated spy for the dependency. In the sandbox the test environment exposes `MessageBus getMessageBus()` and `LoggerSpy getLogger()`. Its `BuildSut()` hook is where a test adapter can connect those objects to the system under test. [Environment contract](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/SimpleDependency_ViewModelTestEnvironment.java#L6-L11) · [Generated adapter scaffold](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/SimpleDependency_ViewModelTestEnvironmentImpl.java#L6-L22)
 
 ---
 
 ## 2. Concept Hierarchy Diagram
+
+Arrows point from a supertype to a subtype. The diagram shows selected relationships. The tables below include each declaration's direct supertypes.
 
 ```mermaid
 flowchart TD
@@ -219,7 +222,7 @@ flowchart TD
 
 ## 3. Complete Concept, Interface & Enumeration Reference
 
-All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel` are documented below, grouped by `virtualPackage` / architectural role. *(Column `Short Desc.` is `—` for all entries as none are defined in structure metadata.)*
+The structure declares 69 concepts, 23 interfaces and two enumerations. The tables give each declaration's exact alias and direct supertypes. Properties, children and references are listed below each group. [Language structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps)
 
 ### 3.1 Root ViewModel & Sections (`viewmodel`, `viewmodel.commands`, `viewmodel.empty`, `viewmodel.util`)
 
@@ -230,9 +233,10 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `ViewModelCommandSection` | concept | `viewmodel.commands` | `commands` | `BaseConcept` | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName` | Container for top-level ViewModel commands (`LoadCommand`, `GenericViewModelCommand`). Supports custom controller class/file names when `separateControllerViewModel` is enabled. |
 | `IViewModelCommandSectionContent` | interface | `viewmodel.commands` | *none* | *none* | *none* | Marker interface for elements allowed inside `ViewModelCommandSection.contents`. |
 | `EmptyCommandSectionContent` | concept | `viewmodel.empty` | *none* | `BaseConcept` | `IViewModelCommandSectionContent` | Blank-line placeholder inside `ViewModelCommandSection` for projectional editing ergonomics. |
-| `ILinkedViewModelTest` | interface | `viewmodel.util` | *none* | *none* | *none* | Implemented by test suites/scenarios in downstream languages so `ViewModel` can display and navigate to linked tests in the editor. |
+| `ILinkedViewModelTest` | interface | `viewmodel.util` | *none* | *none* | *none* | Implemented by `ViewModelFeatureTestSuite` in the testing language so a ViewModel can link to its test suites in the editor. |
 
 **Children, References & Properties (Group 3.1):**
+
 - **`ViewModel`**
   - Properties: `baseName : string` (`name` is computed via constraint from `baseName`; see §4.2)
   - Children: `commandSection -> ViewModelCommandSection [1]`, `stateSection -> ViewModelStateSection [1]`, `dependencySection -> DependencySection [0..1]` *(plus inherited `traceabilityLinks -> TraceabilityLink [0..*]`)*
@@ -253,7 +257,7 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `SubComponentViewWidget` | abstract concept | `widgets.util` | *none* | `ViewWidget` | *none* | Base for widgets nested inside another composite widget (`RadioButtonWidget`, `TableColumnWidget`, `TreeColumnWidget`); controls parent-name prefixing during generation. |
 | `IViewWidgetComposite` | interface | `widgets.util` | *none* | *none* | *none* | Implemented by widgets containing child `ViewWidget`s (`TableViewWidget`, `TreeViewWidget`, `RadioButtonGroupWidget`) so `reduce_ViewWidget` flattens/emits child widget properties. |
 
-- **`ViewWidget`**, **`SubComponentViewWidget`**: no own properties, children, or references (inherit `name` via `IValidViMoIdentifier`). **`IViewWidgetComposite`**: marker interface with no own members or superinterfaces.
+- **`ViewWidget`**, **`SubComponentViewWidget`**: no own properties, children, or references (inherit `name` via `IValidViMoIdentifier`). **`IViewWidgetComposite`** declares the behavior method `getChildWidgets()` and contributes no structural fields.
 
 #### 3.2.2 Standard, CheckBox & Image Widgets (`widgets.standard`, `widgets.checkbox`, `widgets.image`)
 
@@ -270,7 +274,10 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `ClosedImageSet` | concept | `widgets.image` | `closed set of images` | `BaseConcept` | `INamedConcept` | Named subset of `ImageDefinitionRef`s constraining allowed images for an `ImageWidget`. |
 | `IDefinesImageSourceScope` | interface | `widgets.image` | *none* | *none* | *none* | Implemented by widgets/containers that scope `ImageDefinitionRef` choices via `getClosedImageSet()`. |
 
+A new textbox, checkbox or button starts with its fill-text, check or click command respectively. The optional child cardinality means an author can remove that command. [Widget constructors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
+
 **Members (Group 3.2.2):**
+
 - **`LabelWidget`**: children `textFeature -> TextFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `toolTipFeature -> ToolTipFeature [1]`, `textColorFeature -> TextColorFeature [1]`.
 - **`TextBoxWidget`**: children `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `fillTextCommand -> FillTextCommand [0..1]`.
 - **`ButtonWidget`**: children `textFeature -> TextFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `clickCommand -> ClickCommand [0..1]`.
@@ -291,15 +298,18 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `RadioButtonGroupWidget` | concept | `widgets.choices` | `radio button group` | `ViewWidget` | `IViewWidgetComposite`, `IProvideChoiceEntries`, `ICustomizableTypeInfo`, `IEnumDefinition` | Group of mutually exclusive `RadioButtonWidget`s; generates `<VM><Widget>Option` enum when `isFixedEnumeration = true`. |
 | `RadioButtonWidget` | concept | `widgets.choices` | `radio button` | `SubComponentViewWidget` | `IChoiceEntry` | Individual radio button option inside a `RadioButtonGroupWidget`. |
 | `IProvideChoiceEntries` | interface | `widgets.choices` | *none* | *none* | *none* | Unified interface for widgets supplying selectable `IChoiceEntry` items (`ComboBoxWidget`, `RadioButtonGroupWidget`). |
-| `IChoiceEntry` | interface | `widgets.choices` | *none* | *none* | `INamedConcept` | Represents a selectable choice entry (`ComboBoxEntry`, `RadioButtonWidget`). |
+| `IChoiceEntry` | interface | `widgets.choices` | *none* | `INamedConcept` | *none* | Represents a selectable choice entry (`ComboBoxEntry`, `RadioButtonWidget`). |
 | `IProvideComboBoxConfig` | interface | `widgets.choices` | *none* | *none* | *none* | Implemented by `ComboBoxEntriesFeature` to expose combo box enumeration/display-value configuration. |
 
+A new combo box starts with a select-entry command. A new radio-button group starts with `isFixedEnumeration` enabled. [Widget behavior](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
+
 **Members (Group 3.2.3):**
+
 - **`ComboBoxWidget`**: children `comboBoxEntriesFeature -> ComboBoxEntriesFeature [1]`, `selectedEntryFeature -> SelectedEntryFeature [1]`, `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `fillTextCommand -> FillTextCommand [0..1]`.
 - **`ComboBoxEntry`**: property `value : string`.
 - **`RadioButtonGroupWidget`**: property `isFixedEnumeration : boolean`; children `selectedEntryFeature -> SelectedEntryFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `radioButtonWidgets -> RadioButtonWidget [0..*]`.
 - **`RadioButtonWidget`**: children `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`.
-- **`IProvideChoiceEntries`**, **`IChoiceEntry`**, **`IProvideComboBoxConfig`**: no own properties/children/references.
+- **`IProvideChoiceEntries`** exposes `getChoiceEntries()`. **`IProvideComboBoxConfig`** exposes `isFixedEnumeration()` and `hasSeparateDisplayValue()`. These interfaces and **`IChoiceEntry`** contribute no structural fields.
 
 #### 3.2.4 Structured Row & Column Widgets (`widgets.structures`, `widgets.structures.row`, `widgets.structures.column`)
 
@@ -308,23 +318,24 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `ListViewWidget` | concept | `widgets.structures` | `list view` | `ViewWidget` | `IRowBasedViewWidget` | Single-column row-based list widget; generates `<VM><List>Row` class. |
 | `TableViewWidget` | concept | `widgets.structures` | `table view` | `ViewWidget` | `IRowBasedViewWidget`, `IViewWidgetComposite` | Multi-column row-based table widget with `TableColumnWidget` children; generates `<VM><Table>Row` class. |
 | `TreeViewWidget` | concept | `widgets.structures` | `tree view` | `ViewWidget` | `IRowBasedViewWidget`, `IViewWidgetComposite` | Hierarchical multi-column tree widget with `TreeColumnWidget` children and depth/parent row-level encoding. |
-| `IRowBasedViewWidget` | interface | `widgets.structures.row` | *none* | *none* | `INamedConcept` | Common interface for row-based widgets (`ListViewWidget`, `TableViewWidget`, `TreeViewWidget`); carries extra typed row fields (`additionalFields`). |
-| `ITableRow` | interface | `widgets.structures.row` | *none* | *none* | *none* | Marker interface for table/list row instances (used in test/runtime layers). |
-| `ITreeRow` | interface | `widgets.structures.row` | *none* | *none* | `ITableRow` | Marker interface extending `ITableRow` for tree row instances. |
+| `IRowBasedViewWidget` | interface | `widgets.structures.row` | *none* | `INamedConcept` | *none* | Common interface for row-based widgets (`ListViewWidget`, `TableViewWidget`, `TreeViewWidget`); carries extra typed row fields (`additionalFields`). |
+| `ITableRow` | interface | `widgets.structures.row` | *none* | *none* | *none* | Supplies the cell widgets of a row through `getCellWidgets()`. |
+| `ITreeRow` | interface | `widgets.structures.row` | *none* | `ITableRow` | *none* | Extends `ITableRow` with `getTreeRowDepth()`. |
 | `ITableColumn` | interface | `widgets.structures.column` | *none* | *none* | *none* | Common interface for table/tree/list columns defining a column `header`. |
 | `ColumnDefinition` | concept | `widgets.structures.column` | `column` | `BaseConcept` | `ITableColumn` | Column cell widget definition used directly in `ListViewWidget.columnFeature` (and legacy `columnDefinitions_old` / `columnsFeature_old`). |
 | `TableColumnWidget` | concept | `widgets.structures.column` | `table column` | `SubComponentViewWidget` | `ITableColumn` | Named column widget for `TableViewWidget` with header `textFeature`, `visibilityFeature`, `enabledFeature`, and cell `widgetType`. |
 | `TreeColumnWidget` | concept | `widgets.structures.column` | `tree column` | `TableColumnWidget` | *none* | Specialized column widget for `TreeViewWidget` inheriting all `TableColumnWidget` children/features. |
 
 **Members (Group 3.2.4):**
+
 - **`IRowBasedViewWidget`**: children `additionalFields -> FieldStructContent [0..*]`.
 - **`ITableColumn`**: property `header : string`.
 - **`ColumnDefinition`**: children `widgetType -> ViewWidget [1]`.
 - **`ListViewWidget`**: children `widgetListRowsFeature -> WidgetListRowsFeature [1]`, `columnFeature -> ColumnDefinition [1]`, `selectedRowFeature -> SelectedRowFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectRowCommand -> SelectRowCommand [0..1]`.
 - **`TableViewWidget`**: children `widgetTableRowsFeature -> WidgetTableRowsFeature [1]`, `tableColumnWidgets -> TableColumnWidget [0..*]`, `columnDefinitions_old -> ColumnDefinition [0..*]` *(deprecated)*, `selectedRowFeature -> SelectedRowFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectRowCommand -> SelectRowCommand [0..1]`.
 - **`TreeViewWidget`**: children `widgetTreeRowsFeature -> WidgetTreeRowsFeature [1]`, `treeColumnWidgets -> TreeColumnWidget [0..*]`, `columnsFeature_old -> ColumnDefinition [0..*]` *(deprecated)*, `selectedRowFeature -> SelectedRowFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectRowCommand -> SelectRowCommand [0..1]`.
-- **`TableColumnWidget`** & **`TreeColumnWidget`**: children `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `widgetType -> ViewWidget [1]`.
-- **`ITableRow`**, **`ITreeRow`**: no own properties/children/references.
+- **`TableColumnWidget`** declares the following children, which `TreeColumnWidget` inherits: `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `widgetType -> ViewWidget [1]`.
+- **`ITableRow`** and **`ITreeRow`** declare behavior methods only. **`IRowBasedViewWidget`** also exposes `getRowBasedFeature()` and `getFirstLabelColumn()`.
 
 ---
 
@@ -347,16 +358,17 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `WidgetListRowsFeature` | concept | `features` | `widget rows` | `ViewWidgetFeature` | `IRowBasedFeature`, `ICanHaveMultipleValues` | Row collection feature (`List<<VM><Widget>Row>`) for `ListViewWidget`. |
 | `WidgetTableRowsFeature` | concept | `features` | `widget rows` | `ViewWidgetFeature` | `IRowBasedFeature`, `ICanHaveMultipleValues` | Row collection feature (`List<<VM><Widget>Row>`) for `TableViewWidget`. |
 | `WidgetTreeRowsFeature` | concept | `features` | `widget rows` | `ViewWidgetFeature` | `IRowBasedFeature`, `ICanHaveMultipleValues` | Row collection feature (`List<<VM><Widget>Row>`) for `TreeViewWidget`, including tree hierarchy representation (`treeRowLevelFeature`). |
-| `IRowBasedFeature` | interface | `features.rowbased` | *none* | *none* | `ICustomizableTypeInfo` | Shared contract for row-based features managing row handles and optional updating flags. |
+| `IRowBasedFeature` | interface | `features.rowbased` | *none* | `ICustomizableTypeInfo` | *none* | Shared contract for row-based features managing row handles and optional updating flags. |
 | `IHasRowHandle` | interface | `features.rowbased` | *none* | *none* | *none* | Contract for nodes carrying either numeric (`indexRowHandle`) or string (`stringRowHandle`) row handle values. |
 | `RowHandleValue` | concept | `features.rowbased` | `rowhandle` | `BaseConcept` | `IHasRowHandle` | Concrete node storing a row handle value. |
 | `CustomFeature` | abstract concept | `widgets.util` | *none* | `FeatureBase` | *none* | Base for auxiliary generated properties attached to widgets or row classes (`RowHandleCustomFeature`, `UpdatingRowsFlagCustomFeature`, `TreeRowLevelCustomFeature`). |
 | `RowHandleCustomFeature` | concept | `features.custom` | `row handle` | `CustomFeature` | *none* | Generates `RowIndex : Integer` or `RowHandle : String` on `<VM><Widget>Row` classes (skipped when `FirstLabelColumn`). |
-| `UpdatingRowsFlagCustomFeature` | concept | `features.custom` | `updating rows flag` | `CustomFeature` | *none* | Generates `isUpdating<Widget>Rows : Boolean` on the ViewModel when `generateTableUpdatingProperties = true`. |
+| `UpdatingRowsFlagCustomFeature` | concept | `features.custom` | `updating rows flag` | `CustomFeature` | *none* | Generates `is<WidgetPrefix>UpdatingRowsFlag : Boolean` on the ViewModel when `generateTableUpdatingProperties = true`. |
 | `TreeRowLevelCustomFeature` | concept | `features.custom` | `tree row level` | `CustomFeature` | *none* | Generates `RowDepth : Integer` (`ByDepth`), `ParentRowIndex : Integer`, or `ParentRowHandle : String` (`ByParentRowHandle`) on tree row classes. |
 
 **Members (Group 3.3):**
-- **`ViewWidgetFeature`**: properties `supported : boolean`, `inherentSupport : boolean`, `ignoreInherentSupport : boolean`.
+
+- **`ViewWidgetFeature`** has Boolean properties `supported`, `inherentSupport` and `ignoreInherentSupport`. The widget determines inherent support. While it applies, `supported` reads as true. The **Ignore Inherent Feature Support** intention makes the stored support flag effective. [Support constraints](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L365-L430)
 - **`CheckedFeature`**: properties `defaultIsChecked : NullableBoolean`, `supportsTriState : boolean`.
 - **`TextFeature`**: property `old_defaultText : string` *(deprecated)*; child `defaultText -> SingleOrMultiLineString [1]`.
 - **`ToolTipFeature`**: property `old_defaultToolTipText : string` *(deprecated)*; child `defaultToolTipText -> SingleOrMultiLineString [1]`.
@@ -378,25 +390,26 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 
 | Concept / Interface | Kind | `virtualPackage` | Alias | Extends | Implements | Intent / Purpose |
 |---|---|---|---|---|---|---|
-| `IOperation` | interface | `core` | *none* | *none* | `INamedConcept` | Common interface for callable operations (`ICommand`, `DependencyOperation`) scoping `OperationParameter` and `OperationResult`. |
+| `IOperation` | interface | `core` | *none* | `INamedConcept` | *none* | Common interface for callable operations (`ICommand`, `DependencyOperation`) scoping `OperationParameter` and `OperationResult`. |
 | `OperationParameter` | concept | `core` | `parameter` | `FieldStructContent` | *none* | Typed input parameter on `AbstractParameterizedCommand` or `DependencyOperation` (must appear inside an `IOperation`). |
 | `OperationResult` | concept | `core` | `result` | `FieldStructContent` | *none* | Typed return value slot on `DependencyOperation` (forbidden under `AbstractParameterizedCommand`; `name` fixed to `"_operationResult"`). |
-| `ICommand` | interface | `viewmodel.commands` | *none* | *none* | `IOperation`, `IViewModelCommandSectionContent`, `ICanHaveCustomTypeName` | Unified command interface across top-level ViewModel commands and widget commands. |
+| `ICommand` | interface | `viewmodel.commands` | *none* | `IOperation`, `IViewModelCommandSectionContent`, `ICanHaveCustomTypeName` | *none* | Unified command interface across top-level ViewModel commands and widget commands. |
 | `AbstractParameterizedCommand` | abstract concept | `commands.base` | *none* | `AbstractNamedStructType` | `ICommand` | Base for ViewModel/Controller commands supporting typed `OperationParameter`s and optional `*Parameters` parameter objects. |
 | `GenericViewModelCommand` | concept | `commands.base` | `generic command` | `AbstractParameterizedCommand` | *none* | User-defined ViewModel/Controller command with arbitrary parameters (`contents: OperationParameter[*]`). |
 | `LoadCommand` | concept | `commands` | `load view model` | `AbstractParameterizedCommand` | *none* | Standard initialization command (`name = "LoadViewModel"`, auto-added to `ViewModelCommandSection` on creation). |
 | `ViewWidgetCommand` | abstract concept | `commands.base` | *none* | `BaseConcept` | `ICommand`, `ICanHaveCustomOperationName` | Base for user-interaction commands nested on `ViewWidget`s. |
-| `CheckCommand` | concept | `commands` | `check` | `ViewWidgetCommand` | *none* | Toggles/sets a `CheckBoxWidget` (`CheckedFeature`), generating `<Widget>Checked(isChecked)`. |
-| `ClickCommand` | concept | `commands` | `click` | `ViewWidgetCommand` | *none* | Clicks a `ButtonWidget`, generating `<Widget>Clicked()`. |
-| `FillTextCommand` | concept | `commands` | `fill text` | `ViewWidgetCommand` | *none* | Fills text on `TextBoxWidget` or editable `ComboBoxWidget` (`TextFeature`), generating `<Widget>TextFilled(text)`. |
-| `SelectRowCommand` | concept | `commands` | `select row` | `ViewWidgetCommand` | *none* | Selects a row on `ListViewWidget`, `TableViewWidget`, or `TreeViewWidget` (`SelectedRowFeature`), generating `<Widget>RowSelected(rowHandle / rowIndex)`. |
-| `SelectEntryCommand` | concept | `commands` | `select entry` | `ViewWidgetCommand` | *none* | Selects an entry on `ComboBoxWidget` or `RadioButtonGroupWidget` (`SelectedEntryFeature`), generating `<Widget>EntrySelected(entryOption / entryName)`. |
+| `CheckCommand` | concept | `commands` | `check` | `ViewWidgetCommand` | *none* | Declares the input for a change to checkbox state (`CheckedFeature`), generating `<Widget>Checked(isChecked)`. |
+| `ClickCommand` | concept | `commands` | `click` | `ViewWidgetCommand` | *none* | Declares a button-click command, generating `<Widget>Clicked()`. |
+| `FillTextCommand` | concept | `commands` | `fill text` | `ViewWidgetCommand` | *none* | Declares text input on `TextBoxWidget` or editable `ComboBoxWidget` (`TextFeature`), generating `<Widget>TextFilled(text)`. |
+| `SelectRowCommand` | concept | `commands` | `select row` | `ViewWidgetCommand` | *none* | Declares a selection command on a list, table or tree. The argument is a row handle or index. Multi-selection uses `rowHandles` or `rowIndices`. [Generated signatures](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/commands/SelectRowCommand_ViewModel.java#L73-L88) |
+| `SelectEntryCommand` | concept | `commands` | `select entry` | `ViewWidgetCommand` | *none* | Declares a selection command on `ComboBoxWidget` or `RadioButtonGroupWidget` (`SelectedEntryFeature`), generating `<Widget>EntrySelected(entryOption / entryName)`. |
 
 **Members (Group 3.4):**
+
 - **`AbstractParameterizedCommand`** (`GenericViewModelCommand`, `LoadCommand`): property `hasParameters : boolean`; inherits `contents -> IStructContent [0..*]` from `AbstractStructType` (constrained to `OperationParameter` or `EmptyStructContent`).
 - **`ViewWidgetCommand`** (`CheckCommand`, `ClickCommand`, `FillTextCommand`, `SelectRowCommand`, `SelectEntryCommand`): property `generateNoRowHandleParameter : boolean` (suppresses the `rowHandle`/`rowIndex` parameter on column-nested widget commands when row-level invocation is not desired).
 - **`OperationParameter`**, **`OperationResult`**: inherit `typeName` and `name` from `FieldStructContent` (`TypedElementDefinition`).
-- **`IOperation`**, **`ICommand`**: no own members.
+- **`IOperation`** exposes `getDefinedParameters()` and `getDefinedResults()` through behavior. `ICommand` supplies no results. Its `hasParameters()` determines eligibility for a generated parameter object.
 
 ---
 
@@ -406,22 +419,23 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 |---|---|---|---|---|---|---|
 | `DependencyRegistry` | concept (rootable) | `dependencies` | `dependency registry` | `BaseConcept` | `IValidViMoIdentifier` | Root catalog of shared `IDependencyDefinition`s reusable across multiple ViewModels via `DependencyRef` (dropped during ALFI generation after its dependencies are mapped). |
 | `DependencySection` | concept | `dependencies` | `dependencies` | `BaseConcept` | *none* | Optional section inside `ViewModel` holding inline `IDependencyDefinition`s and/or `DependencyRef`s. |
-| `IDependencySectionContent` | interface | `dependencies` | *none* | *none* | *none* | Marker interface for children of `DependencySection.contents`. |
-| `IReferenceableDependency` | interface | `dependencies` | *none* | *none* | `INamedConcept`, `ICustomizableTypeInfo` | Targetable by `DependencyRef`: implemented by `IDependencyDefinition` (`StandardDependency`, `ViewCallbackDependency`) and `ViewModel`. |
-| `IDependencyDefinition` | interface | `dependencies` | *none* | *none* | `IValidViMoIdentifier`, `IDependencySectionContent`, `IReferenceableDependency` | Contract for declared dependency interfaces containing `DependencyOperation` methods; mapped to ALFI `<<interface>>` classes. |
+| `IDependencySectionContent` | interface | `dependencies` | *none* | *none* | *none* | Common type for dependency-section entries. `getDependency()` resolves an entry to its target. |
+| `IReferenceableDependency` | interface | `dependencies` | *none* | `INamedConcept`, `ICustomizableTypeInfo` | *none* | Targetable by `DependencyRef`: implemented by `IDependencyDefinition` (`StandardDependency`, `ViewCallbackDependency`) and `ViewModel`. |
+| `IDependencyDefinition` | interface | `dependencies` | *none* | `IValidViMoIdentifier`, `IDependencySectionContent`, `IReferenceableDependency` | *none* | Contract for declared dependency interfaces containing `DependencyOperation` methods; mapped to ALFI `<<interface>>` classes. |
 | `StandardDependency` | concept | `dependencies` | `dependency` | `BaseConcept` | `IDependencyDefinition` | General service/repository/API dependency interface (`dependency Foo { ... }`). |
 | `ViewCallbackDependency` | concept | `dependencies.view` | `view callback` | `BaseConcept` | `IDependencyDefinition` | View callback interface emitted from ViewModel/Controller back to the UI View (max 1 per `DependencySection`; auto-named `<X>View`). |
-| `DependencyRef` | concept | `dependencies` | *none* | `BaseConcept` | `IDependencySectionContent` | Injects an `IReferenceableDependency` from any `DependencyRegistry` or sibling `ViewModel` into `DependencySection`. |
+| `DependencyRef` | concept | `dependencies` | *none* | `BaseConcept` | `IDependencySectionContent` | Names a collaborator in the dependency section. The reference targets a registered dependency or another visible ViewModel. |
 | `DependencyOperation` | concept | `dependencies` | `dependency operation` | `BaseConcept` | `IOperation` | Operation signature on an `IDependencyDefinition` with `parameters` and `result`s. |
 
 **Members (Group 3.5):**
+
 - **`DependencyRegistry`**: children `dependencies -> IDependencyDefinition [0..*]`.
 - **`DependencySection`**: children `contents -> IDependencySectionContent [0..*]`.
 - **`IReferenceableDependency`**: property `supportsSpying : boolean`.
 - **`IDependencyDefinition`** (`StandardDependency`, `ViewCallbackDependency`): children `operations -> DependencyOperation [0..*]`.
 - **`DependencyRef`**: reference `ref -> IReferenceableDependency [1]`.
 - **`DependencyOperation`**: children `parameters -> OperationParameter [0..*]`, `result -> OperationResult [0..*]`.
-- **`IDependencySectionContent`**: no own members.
+- **`IDependencySectionContent`** contributes no structural fields. Its behavior includes `getDependency()` and `isInRegistry()`.
 
 ---
 
@@ -443,6 +457,7 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 | `ProjectConfig` | concept (rootable) | `core.traceability` | `project config` | `BaseConcept` | *none* | Root configuration defining `issueTrackerUrlPattern` for `TraceabilityLink` browser navigation. |
 
 **Members (Group 3.6):**
+
 - **`GenerationConfig`**: properties `capitalizeOperationNames : boolean`, `useParameterObjects : boolean`, `separateControllerViewModel : boolean`, `generateAbstractViewModel : boolean`, `generateTableUpdatingProperties : boolean`, `generateRowsAsReferenceLists : boolean`, `generateRecordAsEncapsulatedClass : boolean`, `generateShortTestCaseNames : boolean`.
 - **`GenerationConfigRef`**: reference `ref -> GenerationConfig [1]`.
 - **`CustomPropertyNameBinding`**: properties `customFieldName : string`, `customGetterName : string`.
@@ -457,9 +472,11 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 
 ### 3.7 Enumerations (`RowHandleKind`, `TreeRowLevelKind`)
 
+The enum declaration and the initial value assigned to a new model node can differ. [Row-handle constructor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L9279-L9301) · [Row-based feature constructor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L10540-L10563)
+
 | Enumeration | `virtualPackage` | Default Literal | Literals (`name` -> `presentation`) | Usage |
 |---|---|---|---|---|
-| `RowHandleKind` | `features.rowbased` | `IndexRowHandle` | `IndexRowHandle` (`"index row handle"`), `StringRowHandle` (`"string row handle"`), `FirstLabelColumn` (`"use first label column as row handle"`) | Configures how rows in `ListViewWidget`, `TableViewWidget`, and `TreeViewWidget` are identified in generated row classes (`RowIndex: Integer` vs `RowHandle: String` vs omitted when using first `LabelWidget` column) and `SelectRowCommand` parameters. |
+| `RowHandleKind` | `features.rowbased` | `IndexRowHandle` | `IndexRowHandle` (`"index row handle"`), `StringRowHandle` (`"string row handle"`), `FirstLabelColumn` (`"use first label column as row handle"`) | New row-based features and row-handle nodes initialize to `StringRowHandle`. The selected kind configures how rows in `ListViewWidget`, `TableViewWidget`, and `TreeViewWidget` are identified in generated row classes (`RowIndex: Integer` vs `RowHandle: String` vs omitted when using first `LabelWidget` column) and `SelectRowCommand` parameters. |
 | `TreeRowLevelKind` | `features.rowbased` | `ByDepth` | `ByDepth` (`"numeric depth"`), `ByParentRowHandle` (`"parent row handle"`) | Configures how `TreeViewWidget` hierarchy is encoded on generated row classes (`RowDepth: Integer` vs `ParentRowIndex: Integer` / `ParentRowHandle: String`). |
 
 ---
@@ -467,34 +484,23 @@ All **92 concepts/interfaces** and **2 enumerations** in `de.vimotest.viewmodel`
 ## 4. Projectional Editor Syntax, Rules & Code Generation
 
 ### 4.1 Projectional Editor Syntax
-In the MPS projectional editor, a `ViewModel` renders as structured keyword-and-brace sections with live UI widget previews (`ViewWidget_Rendering_EC`) and auto-appended `View` / `Model` suffix tokens when `baseName` does not already end with them, plus clickable links to `ILinkedViewModelTest`s (widget commands and full feature details are configured in `ViewWidget_Inspector_EC`):
 
-```text
-viewmodel LoginViewModel {
-  state {
-    textbox Username           // [live textbox preview]
-    checkbox RememberMe        // [live checkbox preview]
-    button Submit              // [live button preview]
-    string errorMessage
-  }
+In the Login example the editor labels the state section **widgets** because it contains only widgets. Empty placeholder rows also qualify. Adding a typed data field changes that heading to **state**, the concept alias. Selecting a widget opens its inspector, where the model author can configure its supported features and commands. [State and command editors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.editor.mps#L1248-L1453)
 
-  commands {
-    load view model command LoadViewModel
-    generic command command resetForm
-  }
+The **commands** section projects the following entries. The widget names in that list identify the widget that owns the command. The sample also links to its test suite from the ViewModel header. [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L236) · [Generated Java operations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
 
-  dependencies
-    dependency AuthService {
-      operation authenticate(string username, string password) → bool
-    }
-    view callback LoginView {
-      operation closeDialog() →
-    }
-    ref SharedLogger
-}
-```
+| Command shown in MPS | Stored on | Generated Java operation |
+|---|---|---|
+| `load view model command LoadViewModel` | ViewModel command section | `loadViewModel()` |
+| `fill text command Username` | `Username` textbox | `usernameTextBoxTextFilled(String text)` |
+| `fill text command Password` | `Password` textbox | `passwordTextBoxTextFilled(String text)` |
+| `check command ShowPassword` | `ShowPassword` checkbox | `showPasswordCheckBoxChecked(Boolean isChecked)` |
+| `click command Login` | `Login` button | `loginButtonClicked()` |
 
-Key editor details:
+The widget previews help edit the specification. A generated test can invoke a text-fill operation and then inspect a getter to check the application's response. The Java scaffold supplies the method signature and leaves its body empty. [Login test](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L17-L38) · [Command bodies](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
+
+Other editor forms include the following.
+
 - **`StandardDependency`**: `dependency <name> { <operations...> }`
 - **`DependencyRef`**: `ref <target>`
 - **`ProjectConfig`**: `project config\n  issue tracker URL: <issueTrackerUrlPattern> use $requirementId as placeholder`
@@ -503,27 +509,31 @@ Key editor details:
 - **Bindings**: `@customPropertyName fieldName='<customFieldName>', getterName='<customGetterName>'` (`CustomPropertyNameBinding`) and `@customOperationName '<customName>'` (`CustomOperationNameBinding`) rendered directly above the attributed node.
 
 ### 4.2 Key Constraints & Reference Scopes
-- **Auto-computed `ViewModel.name`** (`ViewModel_Constraints`): if `baseName` ends with `"ViewModel"` -> `baseName`; if `"View"` -> `baseName + "Model"`; otherwise `baseName + "ViewModel"`.
+
+- **Computed ViewModel name.** An empty `baseName` stays empty. `Login`, `LoginView` and `LoginViewModel` all yield `LoginViewModel`. [Name constraint](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps)
 - **Auto-computed `ViewCallbackDependency.name` & Uniqueness** (`ViewCallbackDependency_Constraints`): strips trailing `"Model"` if `ViewModel.name.endsWith("ViewModel")` (producing `<X>View`); `canBeChild` allows at most one `ViewCallbackDependency` per `DependencySection`.
 - **Dependency Reference Scope** (`DependencyRef_Constraints`): resolves across all `DependencyRegistry.dependencies` and all other `ViewModel` roots (excluding the enclosing `ViewModel` itself) in the model and imported models.
 - **ViewModel Member Scopes** (`ViewModel__BehaviorDescriptor.getScope`): scopes `ViewWidget` references to `stateSection.contents` and `AbstractParameterizedCommand` references to `commandSection.contents`.
 - **Containment & Command Parameter/Result Guards**:
-  - `ViewWidget_Constraints`: `ViewWidget` may only live inside a `ViewModelStateSection`.
-  - `AbstractParameterizedCommand_Constraints`: `contents` may only contain `OperationParameter` or `EmptyStructContent` (default concrete concept: `GenericViewModelCommand`).
+  - `ViewWidget_Constraints`: the parent or one of its ancestors must be a `ViewModelStateSection`. This admits nested column widgets and radio buttons as well as top-level widgets.
+  - `AbstractParameterizedCommand` substitutes `GenericViewModelCommand` as its default concrete concept. Its `contents` link accepts operation parameters and empty struct placeholders.
   - `OperationParameter_Constraints`: must have an `IOperation` ancestor.
-  - `OperationResult_Constraints`: must have an `IOperation` ancestor and is forbidden under `AbstractParameterizedCommand`; its `name` is fixed to `"_operationResult"`.
+  - `OperationResult` requires an `IOperation` ancestor and rejects an `AbstractParameterizedCommand` as its direct parent. Its computed `name` is `_operationResult`.
 - **Widget & Feature Consistency**:
   - `ComboBoxWidget_Constraints`: when `isFixedEnumeration = true`, `textFeature.supported` must be `false` and `fillTextCommand` cannot be attached.
-  - `SelectedEntryFeature_Constraints`: `defaultSelectedEntry` scope comes from `IProvideChoiceEntries.getChoiceEntries()`.
+  - `SelectedEntryFeature_Constraints`: the parent supplies the `defaultSelectedEntry` scope through `getChoiceEntries()`. The reference itself declares `ComboBoxEntry` as its target type.
   - `IRowBasedFeature_Constraints`: `rowHandleKind` delegates read/write directly to `rowHandleFeature.kind`.
   - `ImageDefinitionRef_Constraints`: if an enclosing `IDefinesImageSourceScope` returns a `ClosedImageSet`, `image` scope is restricted to that set; otherwise `ModelPlusImportedScope`.
   - `SingleOrMultiLineString_Constraints`: toggling `isMultiLine` converts `singleLineValue` line breaks into `jetbrains.mps.lang.text.Text` `Line`/`Word` nodes and vice versa.
-  - `TraceabilityLink_Constraints`: substitutes `$requirementId` into `ProjectConfig.issueTrackerUrlPattern` when `requirementUrl` is queried.
+  - `TraceabilityLink_Constraints`: uses the first `ProjectConfig` in the current or imported models. With a nonempty pattern and requirement ID, it substitutes the ID for `$requirementId`. Otherwise the URL is empty.
 
 ### 4.3 Typesystem Checks & Quick Fixes
-- `check_ViewModel_NonTypesystemRule`: errors `"ViewModel names must be unique"` on duplicate `ViewModel.name` in the model.
-- `check_GenericViewModelCommand_NonTypesystemRule`: errors `"Command names must be unique"` within a `ViewModelCommandSection`.
-- `check_IDependency_NonTypesystemRule` & `check_DependencyOperation_NonTypesystemRule`: errors `"Duplicate name '<name>'"` for duplicate sibling dependencies or dependency operations.
+
+The [model checks](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.typesystem.mps) report the following diagnostics.
+
+- `check_ViewModel_NonTypesystemRule`: errors `"ViewModel names must be unique"` when `getFqName()` matches another ViewModel in the same model.
+- `check_GenericViewModelCommand_NonTypesystemRule`: errors `"Command names must be unique"` for duplicate generic-command names in the enclosing ViewModel.
+- `check_IDependency_NonTypesystemRule` & `check_DependencyOperation_NonTypesystemRule`: errors `"Duplicate name '<name>'"` for two dependency definitions with the same name and dependency namespace in the current or imported models. For operations, only sibling `DependencyOperation` names are compared.
 - `check_ViewWidget_NonTypesystemRule`: warns `"Name should not end with '<suffix>' inherently defined by the widget type"` if a widget's `name` duplicates its type suffix (e.g., naming a `ButtonWidget` `"SaveButton"`).
 - `check_ViewWidgetCommand_NonTypesystemRule`: errors `"Command <Cmd> needs supported feature: <Feature>"` if a command's target feature has `supported == false`.
 - `check_RadioButtonGroupWidget_NonTypesystemRule`: errors `"Can only define custom EnumToString operation info, if isFixedEnumeration is set"`.
@@ -532,19 +542,21 @@ Key editor details:
 - `check_GenerationConfigRef_NonTypesystemRule` & `check_NameBindingConfig_NonTypesystemRule`: error `"Only one GenerationConfig is supported per model"` when multiple `GenerationConfig` / `GenerationConfigRef` roots exist in a model.
 
 ### 4.4 Intentions
+
 1. **`AddAllImagesFromFolderIntention`** (`ImageDefinitionRegistry`): batch-imports images from a selected folder into `images`.
 2. **`IgnoreInherentFeatureSupport`** (`ViewWidgetFeature`): sets `ignoreInherentSupport = true` (one-way, applicable when `inherentSupport == true && !ignoreInherentSupport`) to allow disabling an inherently supported feature.
 3. **`MoveStandardDependencyToRegistryIntention`** (`StandardDependency`): extracts an inline `StandardDependency` into a `DependencyRegistry` and replaces it with a `DependencyRef`.
 4. **`OpenTraceabilityLinkInBrowser_Intention`** (`TraceabilityLink`): opens `requirementUrl` in the system browser.
 5. **`ToggleCustomOperationNameBinding`** (`ICanHaveCustomOperationName`): attaches/removes `@customOperationName` (`CustomOperationNameBinding`).
-6. **`ToggleCustomPropertyNameBinding`** (`ICanHaveCustomPropertyName`): attaches/removes `@customFieldName`/`@customGetterName` (`CustomPropertyNameBinding`).
+6. **`ToggleCustomPropertyNameBinding`** (`ICanHaveCustomPropertyName`): adds or removes the `@customPropertyName` binding, which can supply a field name, a getter name, or both.
 
 ### 4.5 ALFI Code Generation & Preprocessing Role
-1. **Preprocessing (`de.vimotest.generation.preprocessing`)**: runs *before* main generation on `de.vimotest.viewmodel.testing` models to drop ignored `ViewModelFeatureTestSuite` roots (`ignore == true`) and expand data-driven `ViewModelTestScenario`s (those with `dataTable`) into standalone test suites/scenarios, deleting the original data-driven templates before ViewModel-to-ALFI lowering.
-2. **Main Lowering (`de.vimotest.viewmodel.generator`)** -> targets `alfi` & `jetbrains.mps.lang.core`:
+
+1. **The test preprocessor** removes ignored suites and expands a data-driven scenario into a suite with one scenario per data row. It removes the original scenario before lowering. [Preprocessing generator](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates%40generator.mps)
+2. **The ViewModel generator** maps the following elements to ALFI. [Generator mappings](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps#L787-L981)
    - `ViewModel` -> `alfi.ClassDefinition` (`ViewModel_ClassDefinition`) + optional `alfi.ClassDefinition` `<Name>Controller` (`ViewModel_ViewController_ClassDefinition` when `separateControllerViewModel = true`).
-   - `ViewWidgetFeature` -> private field + getter `OperationDefinition` (field and getter body omitted when `generateAbstractViewModel = true`), with multiplicity `[0..1]` if `hasOptionalValue()` (e.g., `CheckedFeature` with `supportsTriState = true`) or `[0..*]` if `hasMultipleValues()`.
-   - `IRowBasedViewWidget` -> `alfi.ClassDefinition` `<VM><Widget>Row` (`root_mapping_WidgetRow`), including flattened column widget features, `additionalFields`, `RowHandleCustomFeature` (`RowIndex`/`RowHandle` unless `FirstLabelColumn`), and `TreeRowLevelCustomFeature` (`RowDepth`/`ParentRowIndex`/`ParentRowHandle`).
+   - A supported `ViewWidgetFeature` -> private field + getter `OperationDefinition` (field and getter body omitted when `generateAbstractViewModel = true`), with multiplicity `[0..1]` if `hasOptionalValue()` (e.g., `CheckedFeature` with `supportsTriState = true`) or `[0..*]` if `hasMultipleValues()`.
+   - `IRowBasedViewWidget` -> `alfi.ClassDefinition` `<VM><Widget>Row` (`root_mapping_WidgetRow`), including flattened column widget features, `additionalFields`, `RowHandleCustomFeature` (`RowIndex`/`RowHandle` unless `FirstLabelColumn`), and for trees, `TreeRowLevelCustomFeature` (`RowDepth`/`ParentRowIndex`/`ParentRowHandle`).
    - `ComboBoxWidget` / `RadioButtonGroupWidget` (`isFixedEnumeration = true`) -> `alfi.EnumerationDefinition` (`<VM><Widget>Option`).
    - `ComboBoxEntriesFeature` (`hasSeparateDisplayValue = true`) -> `<VM><Combo>Entry` `DataTypeDefinition` or `ClassDefinition` (`generateRecordAsEncapsulatedClass = true`, without getters) with `Value` (enum or `String`, overridable via `customSeparateLogicalValueName`) and `DisplayValue` (`String`, overridable via `customSeparateDisplayValueName`).
    - `IDependencyDefinition` (`StandardDependency`, `ViewCallbackDependency`) -> `alfi.ClassDefinition` with `<<interface>>` stereotype (`map_ViewModelDependency`), plus `<Op>Result` `DataTypeDefinition` for multi-result `DependencyOperation`s.
