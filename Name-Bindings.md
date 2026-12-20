@@ -93,8 +93,6 @@ classDiagram
 | `ICanHaveCustomPropertyName` | `de.vimotest.viewmodel` | nothing (marker) | always applicable | none |
 | `ICanHaveCustomOperationName` | `de.vimotest.viewmodel` | nothing (marker) | always applicable | none |
 
-There is no `ICanHaveCustomFieldName` interface; field and getter names are covered by `ICanHaveCustomPropertyName`.
-
 The `is...Supported()` methods are enforced in three places: the `canBeChild` constraints of **Custom Type Name Binding** and **Custom File Name Binding** (the parent must report support), the `isApplicable` of the toggle intentions, and the generator conditions that read the file-name attribute. For example, a **Custom Type Name Binding** on a `ComboBoxWidget` without a fixed enumeration is rejected by the constraint, because no enum is generated for it.
 
 ### 2.3 Namespace resolution (`ICanHaveCustomNamespace`)
