@@ -26,13 +26,13 @@ A node can carry any number of links.
 
 ## Editor
 
-The links are edited in the **Inspector** of the ViewModel, test suite or scenario, not in the main editor. The shared editor component `IHasTraceabilityLinks_EC` shows the heading `tracability links:` (spelled this way in the editor) followed by a vertical list of links. Each link renders as:
+The links are edited in the **Inspector** of the ViewModel, test suite or scenario, not in the main editor. The Inspector shows the heading `tracability links:` (spelled this way in the editor) followed by a vertical list of links. Each link renders as:
 
 ```
 requirement ID: <requirementId> --> <requirementUrl>
 ```
 
-The `--> <URL>` part is shown only when a URL could be computed. The URL is rendered as an MPS URL cell in dark-gray italics. The intention **Open in Browser** (`OpenTraceabilityLinkInBrowser_Intention`, Alt+Enter on the link) opens it in the system browser. It is offered only when the URL is non-empty.
+The `--> <URL>` part is shown only when a URL could be computed. The URL is rendered as an MPS URL cell in dark-gray italics. The intention **Open in Browser** (Alt+Enter on the link) opens it in the system browser. It is offered only when the URL is non-empty.
 
 The project config root renders as:
 
@@ -43,7 +43,7 @@ project config
 
 ## URL computation
 
-`requirementUrl` is a computed property (`TraceabilityLink_Constraints`, getter without setter):
+`requirementUrl` is a computed, read-only property:
 
 1. Take the **first** `ProjectConfig` root found in the link's model and its imported models.
 2. If both `issueTrackerUrlPattern` and `requirementId` are non-empty, the URL is the pattern with every `$requirementId` replaced by the ID.
@@ -71,7 +71,7 @@ tracability links:
 
 ## Generated code
 
-None of the ViMoTest generators (ViewModel, testing, preprocessing) reference `TraceabilityLink`, `traceabilityLinks`, `requirementId` or `ProjectConfig`. Requirement IDs and URLs do not appear in generated ViewModels, test classes, comments or annotations. For the login example, the generated `LoginViewModelTests_Test.java` contains no reference to issue 7. Traceability exists only in the model, where it is shown in the Inspector and can be opened in the browser.
+The ViMoTest generators (ViewModel, testing, preprocessing) ignore traceability links and project configs. Requirement IDs and URLs do not appear in generated ViewModels, test classes, comments or annotations. For the login example, the generated `LoginViewModelTests_Test.java` contains no reference to issue 7. Traceability exists only in the model, where it is shown in the Inspector and can be opened in the browser.
 
 ## See also
 

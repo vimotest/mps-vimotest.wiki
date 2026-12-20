@@ -4,7 +4,13 @@
 
 > **Guide:** [Type System](Type-System) explains when to use typed fields instead of widgets, and shows each type with sandbox examples, generated code and test values. This page is the lookup table.
 
-> **Schema Note:** Across `de.vimotest.types`, MPS `shortDescription` metadata is unset (`—`) on all 35 concepts/interfaces and 1 enumeration; the **Intent / Purpose** and behavior descriptions below are derived directly from structure definitions, behavior descriptors, constraints, typesystem rules, editors, and generator templates.
+**Contents**
+
+- [1. Design Intent](#1-design-intent)
+- [2. Complete Concept, Interface & Enumeration Reference](#2-complete-concept-interface--enumeration-reference)
+- [3. Editor Syntax, Constraints, Typesystem & Intentions](#3-editor-syntax-constraints-typesystem--intentions)
+- [4. Lowering Behavior: `de.vimotest.types` -> ALFI -> Java / C++ / C#](#4-lowering-behavior-devimotesttypes---alfi---java--c--c)
+- [5. Preprocessing Summary (`de.vimotest.generation.preprocessing`)](#5-preprocessing-summary-devimotestgenerationpreprocessing)
 
 ---
 
@@ -23,7 +29,7 @@
 
 ## 2. Complete Concept, Interface & Enumeration Reference
 
-All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are documented below. [Structure declarations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps#L110)
+`de.vimotest.types` declares **35 concepts and interfaces** and **1 enumeration**. [Structure declarations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps#L110)
 
 ### 2.1 Core Struct & Field Abstractions (`struct`, `struct.types`, root)
 

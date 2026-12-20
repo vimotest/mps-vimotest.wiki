@@ -1,6 +1,6 @@
 # Sample: Task Manager (`de.vimotest.examples.taskmanager`)
 
-Task Manager shows how a ViMoTest model becomes a Java contract, a set of JUnit tests, and a JavaFX desktop application. The tests exercise the same hand-written ViewModel that powers the application. This walkthrough uses the samples repository configured for MPS 2026.2 and ViMoTest 2026.2.0. [Sample build configuration](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/build.gradle)
+This walkthrough is for developers who want to see a complete ViMoTest round trip in Java: a model becomes a Java contract, a set of JUnit tests, and a JavaFX desktop application, and the tests exercise the same hand-written ViewModel that powers the application. The samples repository is configured for MPS 2026.2 and downloads the ViMoTest release `2026.2.0` (`mps-vimotest.zip`); the release tag is independent of the plugin version stored in the plugin descriptor ([Build and Headless Generation](Build-and-Headless-Generation#build-model-devimotestbuild)). [Sample build configuration](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/build.gradle)
 
 The MPS solution contains `TaskListViewModel`, the priority images, the generation settings, and three test suites. The `taskmanager` Gradle project combines the generated abstract ViewModel and row classes, test environment contract, and JUnit tests with the hand-written application. [Task Manager model](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/models/de.vimotest.examples.taskview.mps) · [JavaFX build](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/build.gradle)
 
@@ -11,7 +11,7 @@ The MPS solution contains `TaskListViewModel`, the priority images, the generati
 ### MPS Solution Configuration (`de.vimotest.examples.taskmanager.msd`)
 
 * **Module**: `de.vimotest.examples.taskmanager`
-* **Generator Plan**: The solution selects `de.vimotest.genplan.vimotestToJava@genplan` for Java generation. [Solution descriptor](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/de.vimotest.examples.taskmanager.msd#L8-L13)
+* **Generation plan**: The solution's generator facet selects `ViMoTestToJavaGenPlan` (model `de.vimotest.genplan.vimotestToJava@genplan`) for Java generation ([Devkits and GenPlans](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model)). [Solution descriptor](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/solutions/de.vimotest.examples.taskmanager/de.vimotest.examples.taskmanager.msd#L8-L13)
 * **Generation Configuration** (in `de.vimotest.examples.taskview.mps`):
   * `generateAbstractViewModel = true`: Generates `TaskListViewModel` and `TaskListViewModelTasksRow` as abstract Java classes with hand-written subclasses (`TaskListViewModelImpl`, `TaskListViewModelTasksRowImpl`) in the JavaFX project.
 
@@ -181,14 +181,16 @@ public abstract class TaskListViewModelTestEnvironment {
 *(MPS also generates a stub `TaskListViewModelTestEnvironmentImpl.java` in `source_gen/`, which is excluded when copying into `taskmanager` so the application's real test environment implementation is used.)*
 
 ### `TaskListViewModel_ComplexTests_Test.java` (excerpt)
+The full method name lists every Given, When and Then step (`..._then_Tasks_has_3_rows_and_selected_row_handle_2_and_AddNewTask_is_enabled_and_DeleteTask_is_enabled`); see [Naming of generated tests](ViewModel-Test-Scenario-DSL#naming-of-generated-tests).
+
 ```java
 public class TaskListViewModel_ComplexTests_Test {
   private TaskListViewModel sut;
   private TaskListViewModelTestEnvironment testEnvironment;
-  private String sampleTasks = "[ { id:\"0\", name:\"Exercise\", priority:\"low\", dueDate:\"2024/01/04\" },\n  { id:\"1\", name:\"Taxes\", priority:\"high\", dueDate:\"2023/12/31\" } ]";
+  private String sampleTasks = "[ { id:\"0\", name:\"Exercise\", ... },\n  { id:\"1\", name:\"Taxes\", ... } ]";
 
   @Test
-  public void test_Load_Tasks_and_Add_New_given_sampleTasks_when_LoadViewModel_and_click_AddNewTask_then_Tasks_has_3_rows_and_selected_row_handle_2_and_AddNewTask_is_enabled_and_DeleteTask_is_enabled() throws Exception {
+  public void test_Load_Tasks_and_Add_New_given_sampleTasks_when_LoadViewModel_..._DeleteTask_is_enabled() throws Exception {
     this.given_sampleTasks();
     this.BuildSut();
     this.when_LoadViewModel();
@@ -213,7 +215,7 @@ public class TaskListViewModel_ComplexTests_Test {
 
 ![JavaFX Task Manager after clicking Create Task, with the third row selected](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/task-manager-javafx.png)
 
-The desktop application starts with its own two demo tasks. Clicking *Create Task* invokes the same `addNewTaskButtonClicked()` method used by the generated scenario. The JavaFX table also displays the row ID. [JavaFX bindings](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/MainApp.java)
+The desktop application starts with its own two demo tasks. Clicking *Create Task* invokes the same `addNewTaskButtonClicked()` method used by the generated scenario. The JavaFX table also displays the row ID. The same integration pattern for C++ and C# is described in [Integrating Generated Code](Integrating-Generated-Code). [JavaFX bindings](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/src/main/java/de/vimotest/examples/taskview/MainApp.java)
 
 ### Gradle Sync (`taskmanager/build.gradle`)
 

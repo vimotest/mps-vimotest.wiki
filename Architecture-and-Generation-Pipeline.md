@@ -1,6 +1,22 @@
 # Architecture and Generation Pipeline
 
-ViMoTest generates ViewModel contracts and Given–When–Then tests from JetBrains MPS models. The same model can target Java, C++ and C# because ViMoTest translates its widget and testing concepts into ALFI before selecting a backend. The sandbox selects all three targets. The Task Manager sample selects Java and supplies a handwritten implementation of the generated contract. [Devkits and generation plans](Devkits-and-GenPlans) · [Task Manager example](Sample-TaskManager)
+This page explains how ViMoTest is put together and what happens between a model and the generated Java, C++ and C# code. It is for users who want to understand where generated code comes from and for language engineers who extend ViMoTest; the details of each part are on the linked topic pages.
+
+## Overview: three building blocks on JetBrains MPS
+
+![ViMoTest architecture: the ViewModel Description DSL (A) and the Test Scenario DSL (B) are transformed by the ViMoTest-to-ALFI rules (C) into Java, C# and C++](https://github.com/user-attachments/assets/f418aa76-8be1-445e-a27b-91cdce53f472)
+
+ViMoTest is a family of languages for the JetBrains MPS language workbench ([JetBrains MPS Platform](JetBrains-MPS-Platform)). MPS edits the abstract syntax tree directly through projectional editors instead of parsing text. This allows notations such as widget lists with feature markers or table-like row assertions, and it allows language composition: other languages can be embedded in ViMoTest models, for example a custom Given context ([Extension Points](Extension-Points)).
+
+The architecture has three parts:
+
+| Part | Language | What it covers |
+|---|---|---|
+| **A** ViewModel Description DSL | `de.vimotest.viewmodel` (+ `de.vimotest.types`) | The API of a ViewModel, the system under test: **view widgets** as framework-independent abstractions of GUI controls (checkbox, label, table, ...), their **features** (state such as visibility, text or rows; a checkbox supports `Checked` inherently, other features are switched on per widget), **commands** (widget commands such as check, fill text or select row, plus load and generic commands with own parameters) and **dependencies** (standard dependencies, view callbacks and other ViewModels, for example in master-detail designs). See [ViewModel Description DSL](ViewModel-Description-DSL). |
+| **B** Test Scenario DSL | `de.vimotest.viewmodel.testing` | Feature test suites with Given–When–Then scenarios. **Given** sets up the context: empty, simple string, data path, XML element or XML file, data table (serialized as text, JSON or XML), context reference and dependency stub ([Test Contexts (Given)](Test-Contexts-Given)). **When** calls widget commands, ViewModel commands or dependency operations with concrete values ([Test Actions (When)](Test-Actions-When)). **Then** checks widget state, rows, fields and dependency calls; irrelevant columns and cells can be ignored to keep scenarios short ([Test Assertions (Then)](Test-Assertions-Then)). |
+| **C** ViMoTest-to-ALFI transformation | generators of `de.vimotest.generation.preprocessing`, `de.vimotest.viewmodel`, `de.vimotest.viewmodel.testing` | Translates A and B into ALFI, an intermediate language based on UML ALF. Separate ALFI backends then produce Java, C++ and C#, so ViMoTest's own rules do not depend on the target language. The rest of this page describes this pipeline. |
+
+CI generates the sandbox for all three targets and compiles the result; it does not run the generated tests ([Build and Headless Generation](Build-and-Headless-Generation#compiling-the-generated-sandbox-code)). The sandbox selects all three targets. The Task Manager sample selects Java and supplies a hand-written implementation of the generated contract. [Devkits and generation plans](Devkits-and-GenPlans) · [Task Manager example](Sample-TaskManager)
 
 ## 1. From a scenario to generated code
 
@@ -76,64 +92,36 @@ flowchart LR
 
 ## 3. IDE Plugin (`de.vimotest.plugin`) and Language IDE Extensions
 
-The plugin actions use the existing MPS model, node and refactoring menus. The testing editor also handles gestures on individual cells. For example, clicking a checkbox expectation or pressing Backspace on it cycles to the next value. [Checkbox cell actions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.editor.mps#L5472-L5504) When MPS creates a widget from a named sample node, the ViewModel node factory copies that name onto the new widget. [Widget node factory](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.actions.mps#L74)
+Besides the generators, ViMoTest contributes IDE actions, intentions, refactorings and editor gestures. This section lists where they come from; the full catalogs are on the topic pages.
 
 ### 3.1 `de.vimotest.plugin` (Widget Meta-DSL Tooling)
 
-The widget catalog’s model menu offers **Generate Widgets** and **Check Widgets**. These are language-development actions. `de.vimotest.plugin` is not packaged into the IDE plugin, so they are only available when the `mps-vimotest` repository is open in MPS. Generation writes MPS language concepts and their editor support into the ViewModel and testing languages. [Actions and model-menu registration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L594-L868)
+The widget catalog's model menu offers **Generate Widgets** and **Check Widgets** (action group `ViMoTestActions_ActionGroup`). They are language-development actions: `de.vimotest.plugin` is not packaged into the IDE plugin, so they are only available when the `mps-vimotest` repository is open in MPS. **Generate Widgets** runs six meta-node generators (`WidgetFeatureGenerator`, `WidgetGenerator`, `TestWidgetSupportGenerator`, `TestWidgetFeatureSupportGenerator`, `CommandGenerator`, `HelperClassesGenerator`) that write concepts and editor support into `de.vimotest.viewmodel` and `de.vimotest.viewmodel.testing`. **Check Widgets** runs `WidgetChecker.check()` on the model `de.vimotest.widgetdsl.widgets`. [Actions and model-menu registration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L594-L868)
 
-| Component | Type | Behavior |
-|---|---|---|
-| `ViMoTestActions_ActionGroup` | Action group | Adds **Generate Widgets** and **Check Widgets** at the model menu’s Make insertion point. The generation action sets `regenerate` to `false`, so its generators look up existing roots before creating missing declarations. The exception is `HelperClassesGenerator`, which always deletes and rebuilds the two concept mapping helpers. See [Widget Meta-DSL](Widget-Meta-DSL) for every generated root and the generated-versus-manual split. [Generator setup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L3604) |
-| `GenerateWidgets_Action` | Action (`"Generate Widgets"`) | Runs 6 meta-node generators (`MetaNodeGeneratorBase` / `TargetModelsOperatorBase` subclasses) against `de.vimotest.viewmodel` and `de.vimotest.viewmodel.testing` (`structure`, `editor`, `constraints`, `behavior` models):<br/>1. `WidgetFeatureGenerator`<br/>2. `WidgetGenerator`<br/>3. `TestWidgetSupportGenerator`<br/>4. `TestWidgetFeatureSupportGenerator`<br/>5. `CommandGenerator`<br/>6. `HelperClassesGenerator` |
-| `CheckWidgets_Action` | Action (`"Check Widgets"`) | Enabled only on the model `de.vimotest.widgetdsl.widgets`. Executes `WidgetChecker.check()`, which verifies by name that the concepts in `viewmodel` / `viewmodel.testing` match the catalog. Every check and message: [Widget Checker](Language-Tests-and-Widget-Checker#widget-checker). |
+Details: [Widget Meta-DSL](Widget-Meta-DSL) (every generated root, generated versus manual parts) · [Widget Checker](Language-Tests-and-Widget-Checker#widget-checker) · [Known Issues](Known-Issues#meta-dsl-plugin-generate-widgets).
 
 ### 3.2 Coverage Analysis & UI (`de.vimotest.coverage`)
 
-`Coverage_ApplicationPlugin` registers `GenerateViewModelCoverageActionGroup_ActionGroup` into `NodeActions_ActionGroup`, providing:
-
-- **`GenerateViewModelCoverageAction_Action` (`"Analyse ViewModel Coverage"`)**:
-  - Applicable to any `de.vimotest.viewmodel.structure.ViewModel` node.
-  - Invokes `ViewModelCoverageAnalyser.analyse(viewModel)` in a repository write action, creating an editable temporary model (`TemporaryModels.getInstance().createEditable(...)`) populated with a `ViewModelCoverageAnalysisResult` root node, and opens it in the MPS editor via `EditorNavigator.open(...)`.
-  - Collects widget features marked as supported and the widget commands. The analyser looks for linked feature suites in the ViewModel’s own MPS model and records references to their feature checks and command actions. This report reads the scenario definitions directly, including checks in ignored suites. [Suite lookup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1133) · [Coverage collection](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L1431)
-- **Coverage Projectional Editor & Semantics**:
-  - The report groups entries by widget. Feature entries display a colored badge and a summary from `WidgetFeatureCoverage.getCoverageInfo()`. [Coverage editors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.editor.mps#L381)
-    - `WELL_COVERED` gives a dark green “covered by” badge. Examples include checks for both visible and invisible states, or two distinct text values. Combo-box entries need at least two different entry counts **and** two different entry names. List, table and tree rows use the same rule with row handles. [Quantity and value rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
-    - `PARTIAL` gives an orange “partially covered” badge. Its summary identifies the missing state, value variation or count variation.
-    - `UNCOVERED` gives a red “not covered” badge when there are no check references. A string-value check can also receive this status when there are no values or its first distinct value is null.
-  - A command has two states. Its badge is red until the analyser finds a command action for it, then turns green. [Coverage rules and editor examples](API-Reference-Coverage)
-- **`VisualLinesOfCodeAnalyser`**:
-  - Computes **Visible Lines of Code (VLLC)** from the authored test model. It counts headers and example rows, then adds Given statements, When actions and Then assertions, with a minimum of one for each section of a scenario. [Metric and worked example](API-Reference-Coverage#33-visible-lines-of-code-metric-visuallinesofcodeanalyser)
+The node action **Analyse ViewModel Coverage** (registered by `Coverage_ApplicationPlugin`) is available on every ViewModel. It collects the supported widget features and the widget commands, finds the feature checks and command actions of the linked test suites in the same model, and opens the result as a `ViewModelCoverageAnalysisResult` in a temporary model. The report marks each feature as well covered, partially covered or not covered and each command as covered or not. The language also contains the metric **Visible Lines of Code** (`VisualLinesOfCodeAnalyser`). Rules, report and examples: [Coverage Analysis](Coverage-Analysis) · [API Reference: Coverage](API-Reference-Coverage).
 
 ### 3.3 Testing Refactoring & Editor Intentions
 
-- **Testing Plugin Action (`de.vimotest.viewmodel.testing`)**:
-  - `Testing_ApplicationPlugin` inserts `ViMoTestTestingActionGroup_ActionGroup` into `jetbrains.mps.ide.platform.actions.NodeRefactoring_ActionGroup`.
-  - **Delete Widget** accepts one or more widgets in a writable model. The refactoring searches for uses before deleting the selection. In editable models it removes assertions on a deleted widget, including the enclosing Then step when it owns the assertion. For a table or tree column, it also removes the column-check metadata and the associated cell and column checks. [Refactoring action](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.plugin.mps#L170) · [Cleanup rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.refactorings.mps#L219)
-- **Editor Intentions**:
-  - **`de.vimotest.viewmodel`** (6 intentions): `ToggleCustomOperationNameBinding`, `ToggleCustomPropertyNameBinding`, `AddAllImagesFromFolderIntention`, `MoveStandardDependencyToRegistryIntention`, `OpenTraceabilityLinkInBrowser_Intention`, `IgnoreInherentFeatureSupport`.
-  - **`de.vimotest.viewmodel.testing`** (19 intentions): test suite creation/splitting (`CreateTestForViewModel_Intention`, `AddNewTestSuite_Intention`, `SplitIntoNewTestSuite_Intention`, `MoveIntoOtherTestSuite_Intention`), scenario/data-table management (`ViewModelTestScenario_addRemoveDataTable`, `AddRemoveScenarioExamplePlaceholder_Intention`, `IDataTable_DeleteColumn_Intention`, `DataTableRow_DeleteRow_Intention`, `DataTableRow_CloneRow_Intention`), table check row manipulation (`DuplicateTableCheckRow_Intention`, `DeleteTableCheckRow_Intention`, `MoveUpTableCheckRow_Intention`, `MoveDownTableCheckRow_Intention`), sequence conversions (`ConvertSequenceValuesToEmptySequence_Intention`, `ConvertEmptySequenceToSequenceValues_Intention`), `ITestScenarioContext_AddExplicitName`, `ComposedWhenThenParts_AddNext_Intention`, and ignore toggles (`WidgetCellCheck_ToggleIgnoreCellCheck_Intention`, `ColumnCheckInfo_ToggleIgnoreColumn_Intention`).
-  - **`de.vimotest.types`** (4 intentions): `ToggleCustomTypeNameBinding`, `ToggleCustomFileNameBinding`, `IViMoFieldType_MakeList_Intention`, `IViMoFieldType_MakeOptional_Intention`.
+- **Delete Widget** (`de.vimotest.viewmodel.testing`, inserted into the MPS refactoring menu) deletes widgets and removes the assertions, column checks and cell checks that refer to them in editable models.
+- **Intentions**: 6 in `de.vimotest.viewmodel`, 19 in `de.vimotest.viewmodel.testing` and 4 in `de.vimotest.types`, for example toggling name bindings, moving a dependency into a registry, creating or splitting test suites, managing data tables and table check rows, and opening a traceability link in the browser.
+- **Editor gestures**: for example, clicking a checkbox expectation or pressing Backspace on it cycles to the next value.
+
+Full catalog with menu texts, quick fixes and model checks: [Editor Usability and Checks](Editor-Usability-and-Checks).
 
 ---
 
 ## 4. Language Test Suite (`de.vimotest.mpstest`)
 
-The `de.vimotest.mpstest` solution contains five test roots in four MPS test models (six JUnit 5 test methods). Gradle’s `mpsTest` launches them inside MPS with the repository project open. Test cases, what each verifies and how to run them: [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker).
-
-| Model | Test Class | What It Verifies |
-|---|---|---|
-| `de.vimotest.mpstest.editor@tests` | `ViewWidgetAssertionTest_Test` | Completion in an empty Then section offers three choices; the preselected one belongs to the widget `MyLabel`. |
-| `de.vimotest.mpstest.modelchecks@tests` | `SandboxModelCheckerTests_Test` | Every model of `de.vimotest.sandbox` passes the MPS model checker without errors or warnings. |
-| `de.vimotest.mpstest.node@tests` | `Typesystem_GenericCommandParameterTests_Test`, `Typesystem_ViewWidgetCommandTests_Test` | Argument type and count errors on command calls; a widget command requires its feature to be supported. |
-| `de.vimotest.mpstest.widgetchecks@tests` | `WidgetCheckerTests_Test` | The widget catalog and the language concepts are consistent (`WidgetChecker.check()` returns `true`). |
+The solution `de.vimotest.mpstest` contains five test roots in four MPS test models (six JUnit 5 test methods): editor completion, model checks of the whole sandbox, typesystem rules on command calls, and the consistency of the widget catalog with the languages. Gradle's `mpsTest` runs them inside MPS. Test cases and how to run them: [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker).
 
 ---
 
 ## 5. Build, Packaging, and CI (`de.vimotest.build` & Gradle/GitHub Actions)
 
-ViMoTest requires MPS 2026.2 (`build.gradle` selects `2026.2.1`) and the ALFI, CppBaseLanguage and CsBaseLanguage plugins `2026.2.0`. Gradle (`prepareMps`) downloads MPS, the JetBrains Runtime and these plugins into `build/mps-bundle`; `mpsBuild` runs the Ant script `build.xml`, which MPS generates from the build model `de.vimotest.build`. Its `generate` target generates all modules headlessly, including the sandbox, and its `build` target compiles them and assembles the installable plugin `build/artifacts/mps-vimotest/mps-vimotest.zip` (plugin id `de.vimotest`, version `2025.3.2`) plus an internal `tests/` folder. `mpsTest` runs the language tests. `packageGeneratedCode` extracts the generated sandbox code into `build/code-gen/sandbox/`, where `buildJavaSandboxProject` (Gradle `assemble`), `buildCppSandboxProject` (CMake, library `sandbox_lib` and GoogleTest executable `sandbox_tests`) and `buildCsharpSandboxProject` (`dotnet build Sandbox.sln`) compile it.
+ViMoTest requires MPS 2026.2 (`build.gradle` selects `2026.2.1`) and the ALFI, CppBaseLanguage and CsBaseLanguage plugins `2026.2.0`. Gradle downloads them, then runs the Ant script generated from the build model `de.vimotest.build`: its `generate` target generates all modules headlessly, including the sandbox, and its `build` target assembles the installable plugin `mps-vimotest.zip` (plugin id `de.vimotest`, version `2025.3.2`; this plugin version is maintained in the build model and is independent of the MPS version). GitHub Actions run this chain on pushes to `main`, `feature/**`, `bugfix/**` and `demo/**` and on release tags, and then compile the generated sandbox code with Gradle, CMake and `dotnet`.
 
-The workflow `workflow-build.yaml` runs exactly this chain on every push to `main`, `feature/**`, `bugfix/**` and `demo/**` (`github-actions-integration.yaml`) and on release tags `*.*.*` (`github-actions-release.yaml`, which creates a draft prerelease with `mps-vimotest.zip` and `vimotest-plugins-all.zip`). `github-actions-mps-bundle.yaml` builds standalone MPS bundles with ViMoTest preinstalled for `windows-x64`, `osx-x64`, `osx-aarch64` and `linux-x64`.
-
-Details: [Build and Headless Generation](Build-and-Headless-Generation) (build model, Ant targets, artifact layout, all Gradle tasks, sandbox build scripts, CI jobs) · [What the IDE plugin contains](Devkits-and-GenPlans#what-the-ide-plugin-contains).
+Details: [Build and Headless Generation](Build-and-Headless-Generation) (build model, Ant targets, artifact layout, Gradle tasks, sandbox build scripts, CI jobs) · [What the IDE plugin contains](Devkits-and-GenPlans#what-the-ide-plugin-contains) · [Integrating Generated Code](Integrating-Generated-Code).

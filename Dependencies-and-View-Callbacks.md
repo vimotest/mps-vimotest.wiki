@@ -85,7 +85,7 @@ classDiagram
 | `IDependencyDefinition` | – | A declared dependency interface with `operations : DependencyOperation [0..*]`. Implemented by `StandardDependency` and `ViewCallbackDependency`. |
 | **Standard Dependency** (`StandardDependency`) | `dependency` | The general-purpose collaborator: a service, repository, logger, message bus. |
 | **View Callback** (`ViewCallbackDependency`) | `view callback` | The ViewModel's callback interface into its View. See [View callbacks](#view-callbacks). |
-| **Dependency Operation** (`DependencyOperation`) | `operation` | A method of a dependency with any number of `parameters` and `result`s. Implements `IOperation`, see [Commands and Operations](Commands-and-Operations#ioperation-the-common-operation-contract). |
+| **Dependency Operation** (`DependencyOperation`) | `dependency operation` (editor keyword `operation`) | A method of a dependency with any number of `parameters` and `result`s. Implements `IOperation`, see [Commands and Operations](Commands-and-Operations#ioperation-the-common-operation-contract). |
 | **Dependency Section** (`DependencySection`) | `dependencies` | Optional section of a ViewModel (`dependencySection [0..1]`) holding inline definitions and references. |
 | **Dependency Registry** (`DependencyRegistry`) | `dependency registry` | Root concept that holds definitions shared by several ViewModels. |
 | **Dependency Reference** (`DependencyRef`) | `ref` | Section entry that uses a registry definition or another ViewModel. |
@@ -140,7 +140,7 @@ dependency registry SimpleDependencies {
 }
 ```
 
-A ViewModel uses a registry definition with `ref Logger`. The intention **Move To \<registry\>** (`MoveStandardDependencyToRegistryIntention`) is offered on an inline definition. It is offered once for each registry in the same model and once as **Move To \<NewRegistry\>**, which creates a registry root named `NewRegistry`. The intention moves the definition into the registry and replaces it with a `ref` in the section.
+A ViewModel uses a registry definition with `ref Logger`. The intention **Move To \<registry\>** is offered on an inline definition. It is offered once for each registry in the same model and once as **Move To \<NewRegistry\>**, which creates a registry root named `NewRegistry`. The intention moves the definition into the registry and replaces it with a `ref` in the section.
 
 A ViewModel can also be a dependency: `ref SimpleDependency_ViewModel` in `ViewModelDependency_ViewModel` declares that ViewModel as a collaborator. Its operations are the Load and generic commands of its command section.
 
@@ -148,12 +148,12 @@ A ViewModel can also be a dependency: `ref SimpleDependency_ViewModel` in `ViewM
 
 | Rule | Behavior (source) |
 |---|---|
-| What a `ref` can see | Every definition in every `DependencyRegistry` root and every `ViewModel` root, in the current model and its imported models. The enclosing ViewModel is excluded. (`DependencyRef_Constraints`) |
+| What a `ref` can see | Every definition in every `DependencyRegistry` root and every `ViewModel` root, in the current model and its imported models. The enclosing ViewModel is excluded. |
 | What a `ref` cannot see | Definitions declared inline in another ViewModel's dependency section. To share an inline definition, move it to a registry. |
-| Where definitions live | `StandardDependency` and `ViewCallbackDependency` can be children of a `DependencySection` or a `DependencyRegistry`. |
-| One view callback per section | `canBeChild` allows at most one `ViewCallbackDependency` per `DependencySection` (`ViewCallbackDependency_Constraints`). |
-| Dependency namespace | A definition inside a registry without its own virtual package takes the registry's virtual package. Otherwise it takes its own `namespace`, else the namespace of an enclosing namespace-bearing node, else its virtual package or that of its root (`IDependencyDefinition.getDependencyNamespace`, `ICanHaveCustomNamespace.getEffectiveNamespace`). |
-| Unique names | Two definitions with the same name and the same dependency namespace, anywhere in the model and its imports, are an error (`Duplicate name '<name>'`, `check_IDependency_NonTypesystemRule`). |
+| Where definitions live | A `StandardDependency` can be a child of a `DependencySection` or a `DependencyRegistry`. A `ViewCallbackDependency` belongs in a ViewModel's dependency section: the editor also accepts it in a registry, but its name is computed from the enclosing ViewModel, and a registry has none, so the name cannot be computed there. |
+| One view callback per section | At most one `ViewCallbackDependency` per `DependencySection`. |
+| Dependency namespace | A definition inside a registry without its own virtual package takes the registry's virtual package. Otherwise it takes its own `namespace`, else the namespace of an enclosing namespace-bearing node, else its virtual package or that of its root. |
+| Unique names | Two definitions with the same name and the same dependency namespace, anywhere in the model and its imports, are an error (`Duplicate name '<name>'`). |
 
 The sandbox packages `dependencies` and `dependencies.subscope` use these rules. `RepeatUsageDependency_ViewModel` (virtual package `dependencies.subscope`) defines its own inline `MessageBus`, so the model contains two `MessageBus` definitions. They are legal because their namespaces differ. The ViewModel also references the shared `Logger` from the parent package:
 
@@ -201,7 +201,7 @@ dependencies
 
 ### Interfaces (ViewModel generator, auto-generated)
 
-Every `IDependencyDefinition` becomes an ALFI class with the `<<interface>>` stereotype (`map_ViewModelDependency`), named after the definition or its `CustomTypeNameBinding`. A `DependencyOperation` with several results additionally gets a data type `<CapitalizedOperationName>Result`. The registry root itself is dropped after its definitions are mapped.
+Every `IDependencyDefinition` becomes an ALFI class with the `<<interface>>` stereotype, named after the definition or its `CustomTypeNameBinding`. A `DependencyOperation` with several results additionally gets a data type `<CapitalizedOperationName>Result`. The registry root itself is dropped after its definitions are mapped.
 
 `source_gen/de/vimotest/sandbox/dependencies/Logger.*`:
 
@@ -260,7 +260,7 @@ In C++ the getters return `std::shared_ptr<…>`. `MessageBus` is returned as it
 
 ### Call tracking (spies)
 
-The Inspector checkbox **supports call tracking (spy)** sets `supportsSpying` on a Standard Dependency, a View Callback or a ViewModel. For such a dependency the test generator emits `<Name>Spy` (rule `root_mapping_DependencySpy`, condition `supportsSpying`). The spy:
+The Inspector checkbox **supports call tracking (spy)** sets `supportsSpying` on a Standard Dependency, a View Callback or a ViewModel. For such a dependency the test generator emits `<Name>Spy`. The spy:
 
 - implements the interface (for a ViewModel dependency, extends the ViewModel class);
 - has `setWrapped(<Name>)`, an optional real implementation that every call is forwarded to;
@@ -291,7 +291,7 @@ public class LoggerSpy implements Logger {
 
 In C++, `LoggerSpy : public Logger` uses nested `struct LogCallInfo`, `std::vector<LogCallInfo> LogCallInfos` and a `std::shared_ptr<Logger> wrapped`. The test environment getter returns the spy type, so generated `verify called` assertions can read the call lists. For example, the scenario `then verify called Logger.Log ( string message == "my log" ) [3..6 times]` checks `spy.LogCallInfos.size()` and each `messageValue`. See [Test Assertions (Then)](Test-Assertions-Then).
 
-For a spied ViewModel dependency (`SimpleDependency_ViewModel`, `supportsSpying` set), the spy records the command under its modeled name: `SimpleDependency_ViewModelSpy` declares `LoadViewModel(String Path)`, while the ViewModel method is `loadViewModel(String Path)`.
+For a spied ViewModel dependency (`SimpleDependency_ViewModel`, `supportsSpying` set), the spy records the command under its modeled name: `SimpleDependency_ViewModelSpy` declares `LoadViewModel(String Path)`, while the ViewModel method is `loadViewModel(String Path)`. The spy method therefore does not override the ViewModel method in Java, C++ or C#. In the sandbox suite `ViewModelDependency_ViewModelTests`, the generated When step of the dependency call calls `loadViewModel("MyPath")` on the spy, which runs the inherited ViewModel method and adds nothing to `LoadViewModelCallInfos`; the generated `verify called` reads that list. This is a current limitation, see [Known Issues](Known-Issues).
 
 ### Calling, stubbing and verifying in tests
 

@@ -13,7 +13,7 @@ This page is the overview: structure, naming, and what is generated. The buildin
 | Then: widget checks, field assertions, call verification | [Test Assertions (Then)](Test-Assertions-Then), [Pattern Language](Pattern-Language) |
 | Example tables (one scenario, many rows) | [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios) |
 | Adding your own contexts, actions, assertions | [Extension Points](Extension-Points) |
-| Full concept list | [Testing API](API-Reference-Testing) |
+| Full concept list | [API Reference: Testing](API-Reference-Testing) |
 
 ## Structure of a test suite
 
@@ -85,7 +85,7 @@ Each wrapper has three properties from `TestDescriptionPart`: `hasCustomSurround
 - the long test case names (when short names are off),
 - the scenario comment above each C++ and C# test case.
 
-Concretely: a When clause `click Login` with `textBefore = "the user tries to"` produces the text `the user tries to click Login`, so its helper is named `when_the_user_tries_to_click_Login`. The sandbox models contain no clause with custom surrounding text; the naming follows from `TestScenarioGeneratorNameHelper.getWhenOperationName`, which converts `"when " + toText()` into a valid identifier.
+Concretely: a When clause `click Login` with `textBefore = "the user tries to"` produces the text `the user tries to click Login`, so its helper is named `when_the_user_tries_to_click_Login`: the generator converts `"when " + toText()` into a valid identifier.
 
 ### Automatic "and" chaining
 
@@ -228,7 +228,7 @@ TEST_F(LoginViewModelTests, Load_View_on_empty_context_0_)
 }
 ```
 
-**Helper reuse.** Given, When and Then helpers are generated once per suite for structurally equal clauses (`TestPartNodeEqualityOptimizer`), so `when_LoadViewModel()` above is shared by all five cases. When two different clauses would get the same helper name, a sequence number is appended (`given_baseContext`, `given_baseContext_1`).
+**Helper reuse.** Given, When and Then helpers are generated once per suite for structurally equal clauses, so `when_LoadViewModel()` above is shared by all five cases. When two different clauses would get the same helper name, a sequence number is appended (`given_baseContext`, `given_baseContext_1`).
 
 ### Naming of generated tests
 
@@ -310,5 +310,5 @@ public void when_uncheck_MyFlag() {
 
 - [Test Contexts (Given)](Test-Contexts-Given) · [Test Actions (When)](Test-Actions-When) · [Test Assertions (Then)](Test-Assertions-Then)
 - [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios) · [Extension Points](Extension-Points)
-- [Generation Config](Generation-Config) · [Name Bindings](Name-Bindings) · [Testing API](API-Reference-Testing)
+- [Generation Config](Generation-Config) · [Name Bindings](Name-Bindings) · [API Reference: Testing](API-Reference-Testing)
 - [Sample Sandbox and GenConfigs](Sample-Sandbox-and-GenConfigs) · [Sample TaskManager](Sample-TaskManager)

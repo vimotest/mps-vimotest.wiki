@@ -4,6 +4,16 @@ ViMoTest offers two independent ways to put tabular data into a test scenario. A
 
 All concepts live in language `de.vimotest.viewmodel.testing`, virtual packages `test.datadriven` (scenario data table, placeholders) and `test.context.datatable` (rows, data table context, shared interface).
 
+**Contents**
+
+- [1. Concepts at a glance](#1-concepts-at-a-glance)
+- [2. Scenario Data Table: one scenario, many rows](#2-scenario-data-table-one-scenario-many-rows)
+- [3. Data Table Context: a whole table as one Given](#3-data-table-context-a-whole-table-as-one-given)
+- [4. Choosing between the options](#4-choosing-between-the-options)
+- [5. Editing, checks and intentions](#5-editing-checks-and-intentions)
+- [6. Sandbox examples](#6-sandbox-examples)
+- [See also](#see-also)
+
 ## 1. Concepts at a glance
 
 | Editor presentation | Concept | Virtual package | Role |
@@ -13,7 +23,7 @@ All concepts live in language `de.vimotest.viewmodel.testing`, virtual packages 
 | Given `name = <table>` (alias `data table context`) | `DataTableContext` (implements `ITestScenarioContext`, `IDataTable`) | `test.context.datatable` | Given clause; property `generationMode : DataTableGenerationMode`. |
 | a table line (alias `data table row`) | `DataTableRow` | `test.context.datatable` | Child `values : StringValue [1..n]` (from `de.vimotest.types`). Used as header row and as data row by both tables. |
 | — | `IDataTable` (interface) | `test.context.datatable` | Common contract `getHeadersRow()` / `getRows()`; used by the table editor model, the column check and the column/row intentions. |
-| — | `DataPlaceholder` | `test.datadriven` | Empty concept without properties or children; it has no instances in the project and is not used by the generator. |
+| — | `DataPlaceholder` | `test.datadriven` | Empty concept without properties or children; the generators do not use it. |
 
 Both table concepts have the same shape: `headersRow : DataTableRow [1]` and `rows : DataTableRow [1..n]`. **Every cell is a string** (`StringValue.value`). Neither table has column types, so there is no type check for cell content (see [§5](#5-editing-checks-and-intentions)).
 
@@ -71,7 +81,7 @@ The value stored under a placeholder (in the sandbox e.g. `42` for `age`, `Descr
 
 ### 2.2 How it is generated: expansion before code generation
 
-Data-driven scenarios are not generated as parameterized tests of the target test framework. They are **expanded in a model-to-model preprocessing step** (`de.vimotest.generation.preprocessing`, run first by the ViMoTest generation plan, see [Devkits-and-GenPlans](Devkits-and-GenPlans)) into ordinary scenarios, which the normal testing generator then turns into ordinary test methods.
+Data-driven scenarios are not generated as parameterized tests of the target test framework. They are **expanded in a model-to-model preprocessing step** (`de.vimotest.generation.preprocessing`, the first step of `ViMoTestToAlfiGenPlan`, which every ViMoTest plan includes; see [Devkits-and-GenPlans](Devkits-and-GenPlans)) into ordinary scenarios, which the normal testing generator then turns into ordinary test methods.
 
 For every scenario with a `dataTable` (each scenario is processed once per generation session):
 
@@ -144,14 +154,14 @@ public class DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Test
 
 Helpers with identical content are shared between rows; helpers that differ get a numeric suffix (`when_LoadViewModel`, `when_LoadViewModel_1`). The C++ (GoogleTest `TEST_F`) and C# (MSTest `[TestMethod]`) suites `datadriven/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests.{cpp,cs}` contain the same two cases, without the `test_` prefix, e.g. `DataDrivenTable_Max_22_Max_22_Max_is_22_years_old_given_Person_name_Max_age_22_and_ITestScenarioContext_when_LoadViewModel_then_Result_has_1_rows`.
 
-> **Known quirk: the extra `ITestScenarioContext` Given.** The preprocessing template (`root_DataDrivenViewModelTestScenario`) contains, besides the looped copy of the original Given clauses, a second static Given clause with an empty abstract `ITestScenarioContext`. It is copied into every expanded scenario. As a result every data-driven test calls `given_ITestScenarioContext()`, the test name contains `..._and_ITestScenarioContext_...`, and the Test Environment gets an extra abstract method `SetITestScenarioContext()` (Java/C#: `void SetITestScenarioContext()`, C++: `virtual void SetITestScenarioContext() = 0;`). Implement it as an empty method in your Test Environment.
+> **Current limitation: the extra `ITestScenarioContext` Given.** Every expanded scenario currently gets an additional empty Given, so each data-driven test calls `given_ITestScenarioContext()`, its name contains `..._and_ITestScenarioContext_...`, and the Test Environment gets the abstract method `SetITestScenarioContext()`. Implement that method as an empty method; see [Known Issues](Known-Issues).
 
 ### 2.3 Test case names
 
 Test case names are built from the **expanded** scenario name, so the row cells always appear in them:
 
 - **Default (long) names:** `<scenario name>_given <Given texts> when <When texts> then <Then texts>`, converted to a valid identifier (spaces and invalid characters become `_`, `__` collapses to `_`). Java prefixes `test_`. Example above.
-- **[`generateShortTestCaseNames`](Generation-Config)** in the model's Generation Config: only the scenario name is used, plus ` [<group index>]` if the scenario has two or more When/Then groups. For the sandbox table this rule gives `DataDrivenTable_Max_22_Max_22_Max_is_22_years_old` (Java: `test_DataDrivenTable_Max_22_Max_22_Max_is_22_years_old`); with two groups the suffixes `_0_` and `_1_` are appended. The checked-in sandbox model does not enable short names, so this output is not part of `source_gen`.
+- **[`generateShortTestCaseNames`](Generation-Config)** in the model's Generation Config: only the scenario name is used, plus ` [<group index>]` if the scenario has two or more When/Then groups. For the sandbox table this rule gives `DataDrivenTable_Max_22_Max_22_Max_is_22_years_old` (Java: `test_DataDrivenTable_Max_22_Max_22_Max_is_22_years_old`); with two groups the suffixes `_0_` and `_1_` are appended.
 
 Because every cell is concatenated into the name, prefer short cell values or put a short identifying column first; long free-text cells (like `Description`) produce long method names.
 
@@ -227,7 +237,7 @@ std::string dataTableToJson = R"([ { id:"0", name:"A" } ])";
 private string dataTableToJson = @"[ { id:""0"", name:""A"" } ]";
 ```
 
-The resulting **runtime value is the same string in all three targets.** Note that the JSON value is not strict JSON (unquoted keys); a strict parser rejects it, a lenient one (e.g. Gson as used in the [Task Manager sample](Sample-TaskManager)) accepts it. The XML value is well-formed, but cell element texts carry trailing whitespace and every `<DataRow>` carries the extra pipe-format text, so trim element texts and ignore the `DataRow` text content.
+The resulting **runtime value is the same string in all three targets.** Note that the JSON value is not strict JSON (unquoted keys); a strict parser rejects it, a lenient one (e.g. Gson as used in the [Task Manager sample](Sample-TaskManager)) accepts it. The XML value is well-formed, but cell element texts currently carry trailing whitespace and every `<DataRow>` carries the extra pipe-format text, so trim element texts and ignore the `DataRow` text content (see [Known Issues](Known-Issues)).
 
 ### 3.3 What is generated into the Test Environment
 
@@ -287,7 +297,7 @@ There is no check on cell content or type and none that a placeholder's column i
 
 The VLLC metric of [Coverage-Analysis](Coverage-Analysis) counts each row of a scenario data table as one visible line.
 
-## 6. Sandbox evidence
+## 6. Sandbox examples
 
 All data table usages in the project are in model `de.vimotest.sandbox` (module `de.vimotest.sandbox`):
 

@@ -139,7 +139,7 @@ Labels, images and radio buttons offer no command. Each widget holds at most one
 
 **Required features.** The checker reports `Command <CommandConcept> needs supported feature: <FeatureConcept>` when the feature a command operates on is switched off, for example a Fill Text command on a combo box without text support. A fixed-enumeration combo box (`isFixedEnumeration = true`) cannot hold a Fill Text command. See [Widgets and Sub-Components](Widgets-and-Sub-Components).
 
-**Row-based commands.** A widget command inside a column of a list, table or tree (`isRowBased()`: it has an `ITableColumn` ancestor) is shown with the `rowbased` prefix. The generated method receives the row as a leading parameter (`rowIndex` or `rowHandle`, depending on the row-handle kind of the enclosing widget, see [Row and Tree Widgets](Row-and-Tree-Widgets)). The Inspector property `@generateNoRowHandleParameter` removes that parameter. The flag can only be set when the enclosing row-based widget supports the selected-row feature. The method then works on the selected row. Its value reads as `false` in every other case.
+**Row-based commands.** A widget command inside a column of a list, table or tree (`isRowBased()`: it has an `ITableColumn` ancestor) is shown with the `rowbased` prefix. The generated method receives the row as a leading parameter `rowIndex : Integer`. This holds for every row-handle kind: a widget with string row handles still gets `rowIndex`, for example `buttonsButtonClicked(Integer rowIndex)` in `ListViews_ViewModel`, whose `MyButtons` rows have a `String` row handle. This is a current limitation (see [Known Issues](Known-Issues) and [Row and Tree Widgets](Row-and-Tree-Widgets)). The Inspector property `@generateNoRowHandleParameter` removes that parameter. The flag can only be set when the enclosing row-based widget supports the selected-row feature. The method then works on the selected row. Its value reads as `false` in every other case.
 
 Sandbox model `de.vimotest.sandbox`, root `SelectEntryCommand_ViewModel`:
 
@@ -212,11 +212,11 @@ virtual void loadViewModel();
 virtual void loadViewWithName(std::string Name);
 ```
 
-In a test, a Load command is invoked with `call command LoadViewModel` or `call command LoadViewWithName("Name")` (sandbox suite `LoadCommand_ViewTests`).
+In a test, a Load command is invoked with `call command LoadViewModel` or `call command LoadViewWithName("Name")` (sandbox suite `LoadCommand_ViewTests`). The string `load view` belongs to the deprecated test action `LoadCommandAction` and to the `Load` entry of the widget catalog, not to this concept; see [API Reference: Widgets](API-Reference-Widgets#commands-commanddefinition).
 
 ## Generic ViewModel commands
 
-A **generic command** (`GenericViewModelCommand`, alias `generic command`) is any other domain action with a free name and an arbitrary list of typed parameters, for example `Save`, `Delete` or `ApplyFilter`. Parameter types are the field types of the [Type System](Type-System): primitives, `list<>`, `set<>`, `map<>`, `optional<>`, enums and records. Generic commands have no results (`OperationResult` is not allowed below an `AbstractParameterizedCommand`). Their names must be unique within the ViewModel (`Command names must be unique`). `GenericViewModelCommand` is also the default concrete concept for `AbstractParameterizedCommand`.
+A **generic command** (`GenericViewModelCommand`, alias `generic command`) is any other domain action with a free name and an arbitrary list of typed parameters, for example `Save`, `Delete` or `ApplyFilter`. Parameter types are the field types of the [Type System](Type-System): primitives, `list<>`, `set<>`, `map<>`, `optional<>`, enums and records. Generic commands have no results (`OperationResult` is not allowed below an `AbstractParameterizedCommand`). Generic command names must be unique within the ViewModel (`Command names must be unique`). The check compares generic commands with each other only: two Load commands with the same name, or a Load and a generic command with the same name, are not reported. `GenericViewModelCommand` is also the default concrete concept for `AbstractParameterizedCommand`.
 
 Sandbox model `de.vimotest.sandbox`, root `GenericCommands_ViewModel`:
 
@@ -243,13 +243,9 @@ The test call is `call command MyCommand("Foo", false, ["A", "B"], →Value1)` (
 
 ## Effect of the generation config on commands
 
-The generated command methods are empty. The application implements them, for example in a subclass. Several [Generation Config](Generation-Config) switches change the generated shape:
+The generated command methods are empty. The application implements them, for example in a subclass. Three [Generation Config](Generation-Config) switches change the generated shape: `capitalizeOperationNames` (upper-case first letter, for example `OkButtonClicked`), `useParameterObjects` (one parameter object per command) and `separateControllerViewModel` (commands move to an abstract controller class). The [switch reference](Generation-Config#switch-reference) and its subsections give the rules and the sandbox output.
 
-| Switch | Effect on commands | Sandbox evidence |
-|---|---|---|
-| `capitalizeOperationNames` | The name helper capitalizes command names (`LoadViewModel`, `OkButtonClicked`). Without it, it decapitalizes them (`loadViewModel`). An `@customOperationName` is taken verbatim in both cases. | `ViewModelGeneratorNameHelper.getOperationName` / `getOperationNameForParameterizedCommand` |
-| `useParameterObjects` | Every command whose `hasParameters()` is true gets a nested parameter type and a single `parameters` argument. This always applies to Check, Fill Text, Select Entry and Select Row, never to Click, and to Load or generic commands only with **has parameters** set. The default type name is `<CapitalizedOperationName>Parameters`. The custom type name (`CustomTypeNameBinding`, shown as *Custom ParameterObject Type Name*) is offered only in this mode. | `generationConfig.parameterObject`: `loadViewModel(LoadViewParams parameters)`, `myFlagCheckBoxChecked(CheckParams parameters)`; C++ nested `struct LoadViewParams`, C# nested `public struct` |
-| `separateControllerViewModel` | All commands, widget commands included, move to an abstract controller class named `<ViewModel>Controller`. The command section then accepts a custom type name and a custom file name. | `generationConfig.separateViewModelController`: `MyViewController.loadViewModel()`, `MyViewController.myFlagCheckBoxChecked(Boolean isChecked)` |
+One rule matters when you model commands: `useParameterObjects` applies to **every** command, including a click command and a load or generic command without **has parameters**. Such a command gets an empty parameter type and a `parameters` argument, while the generated test calls it without an argument. This is a current limitation; see [Generation Config](Generation-Config#use-parameter-objects-for-command-parameters-useparameterobjects) and [Known Issues](Known-Issues).
 
 ## `IOperation`: the common operation contract
 

@@ -1,13 +1,15 @@
 # Metamodel quick index
 
-The seven ViMoTest language structure models declare the concepts, interfaces, and enumerations indexed below. The widget catalog at the end lists the standard widget definitions used by the DSL.
+This page is a lookup index for language users and language engineers: it lists every concept, interface and enumeration that the seven ViMoTest language structure models declare, with alias, super concept and virtual package. The widget catalog at the end lists the standard widget definitions of the Meta-DSL; the API reference pages explain each entry.
+
+**Jump to:** [Language summary](#language-summary) · [coverage](#devimotestcoverage-full-reference) · [generation.preprocessing](#devimotestgenerationpreprocessing-full-reference) · [mpswidgets](#devimotestmpswidgets-full-reference) · [types](#devimotesttypes-full-reference) · [viewmodel](#devimotestviewmodel-full-reference) · [viewmodel.testing](#devimotestviewmodeltesting-full-reference) · [widgetdsl](#devimotestwidgetdsl-full-reference) · [Standard widget catalog](#standard-widget-catalog-devimotestwidgetdslwidgets)
 
 ## Language Summary
 
 | Language | Concepts | Interfaces | Enums | Detailed Reference | Structure Model |
 |---|---:|---:|---:|---|---|
 | `de.vimotest.coverage` | 6 | 0 | 0 | [API-Reference-Coverage](API-Reference-Coverage) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps) |
-| `de.vimotest.generation.preprocessing` | 0 | 0 | 0 | [Architecture-and-Generation-Pipeline](Architecture-and-Generation-Pipeline) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/models/de.vimotest.generation.preprocessing.structure.mps) |
+| `de.vimotest.generation.preprocessing` | 0 | 0 | 0 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/models/de.vimotest.generation.preprocessing.structure.mps) |
 | `de.vimotest.mpswidgets` | 2 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps) |
 | `de.vimotest.types` | 24 | 11 | 1 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps) |
 | `de.vimotest.viewmodel` | 69 | 23 | 2 | [API-Reference-ViewModel](API-Reference-ViewModel) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps) |
@@ -27,9 +29,11 @@ The seven ViMoTest language structure models declare the concepts, interfaces, a
 | `WidgetCoverage` | concept | `widget coverage` | `BaseConcept` | — | `coverage` |
 | `WidgetFeatureCoverage` | concept | `feature coverage` | `BaseConcept` | — | `coverage` |
 
-## `de.vimotest.generation.preprocessing` ([Full Reference](Architecture-and-Generation-Pipeline))
+The repeated aliases are the values set in the language: both reference concepts carry `check value`, and both `WidgetCommandCoverage` and `WidgetFeatureCoverage` carry `feature coverage`. Nodes of these concepts are created by the **Analyse ViewModel Coverage** action ([Coverage Analysis](Coverage-Analysis)).
 
-This generator language preprocesses view model tests. Its structure model contains no declarations.
+## `de.vimotest.generation.preprocessing` ([Full Reference](API-Reference-Types))
+
+This generator language preprocesses view model tests. Its structure model contains no declarations. Where it runs in the generation plans: [Architecture and Generation Pipeline](Architecture-and-Generation-Pipeline#1-from-a-scenario-to-generated-code).
 
 ## `de.vimotest.mpswidgets` ([Full Reference](API-Reference-Widgets))
 
@@ -309,9 +313,9 @@ This generator language preprocesses view model tests. Its structure model conta
 
 ## Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)
 
-The catalog defines 10 top-level widgets. An asterisk marks a repeatable subcomponent. [Catalog source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps) · [Widget reference](API-Reference-Widgets)
+The catalog defines 10 top-level widgets. An asterisk marks a repeatable sub-component. [Catalog source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps) · [Widget reference](API-Reference-Widgets)
 
-| Widget | Short Name | Package | Features | Commands | Subcomponents |
+| Widget | Short Name | Package | Features | Commands | Sub-components |
 |---|---|---|---|---|---|
 | `CheckBox` | `checkbox` | `widgets.checkbox` | `Checked` *(inherent)*, `Text`, `Visibility`, `Enabled` | `Check` | — |
 | `Label` | `label` | `widgets.standard` | `Text` *(inherent)*, `Enabled`, `Visibility`, `ToolTip`, `TextColor` | — | — |

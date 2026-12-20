@@ -101,7 +101,7 @@ A multi-line value is emitted as a multi-line string literal.
 
 ## Data Path Context
 
-**data context path** (`DataPathContext`) passes a path or resource locator as a string. Property: `path`. The string is passed as a literal; no field is generated.
+A **data path context** (`DataPathContext`, alias `data context path`) passes a path or resource locator as a string. Property: `path`. The string is passed as a literal; no field is generated.
 
 Sandbox `DataPathContext_ViewTests`:
 
@@ -230,7 +230,7 @@ The external document is generated as `source_gen/de/vimotest/sandbox/XmlFile_Ex
 - **Scope:** every context in any suite **of the same model** that targets **the same ViewModel**, except other context references. The completion lists them by name and shows the scenario (and, for another suite, a shortened suite prefix) as description; give the target an explicit name.
 - **Editor:** `ref <name> =` followed by the referenced context rendered read-only.
 - **Behavior:** type, setter and effective name are those of the referenced context.
-- **Generation:** a reference within the same suite uses the target's field. For a target in another suite, a pre-processing script (`script_resolveCrossSuiteContextReferences`) copies the target into the consuming suite once and redirects all references in that suite to the copy, so the generated test class contains its own field.
+- **Generation:** a reference within the same suite uses the target's field. For a target in another suite, a preprocessing script copies the target into the consuming suite once and redirects all references in that suite to the copy, so the generated test class contains its own field.
 
 Sandbox `ContextReference_ViewTests` and `ContextReference_ViewTests_OtherSuite`:
 
@@ -316,4 +316,4 @@ public abstract class ViewDependencyViewModelTestEnvironment {
 - [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL) (structure, Test Environment, naming)
 - [Test Actions (When)](Test-Actions-When) · [Test Assertions (Then)](Test-Assertions-Then)
 - [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios) · [Dependencies and View Callbacks](Dependencies-and-View-Callbacks)
-- [Extension Points](Extension-Points#custom-given-context) (writing your own context) · [Testing API](API-Reference-Testing#32-given--contexts--dependency-stubs-testcontext)
+- [Extension Points](Extension-Points#custom-given-context) (writing your own context) · [API Reference: Testing](API-Reference-Testing#32-given--contexts--dependency-stubs-testcontext)

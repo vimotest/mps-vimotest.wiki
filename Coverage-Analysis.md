@@ -10,7 +10,9 @@ Coverage is measured on the **ViewModel description**, not on target code:
 |---|---|---|
 | A **widget** (`ViewWidget`, e.g. `button`, `checkbox`, `table view`, also table and tree columns) | – (container only) | **widget coverage** (`WidgetCoverage`) |
 | A **widget feature** (`ViewWidgetFeature`, e.g. `text`, `enabled`, `visibility`, `is checked`) whose `supported` flag is set | every **check value** (`WidgetFeatureCheckValue`) in a Then-assertion that checks this feature | **feature coverage** (`WidgetFeatureCoverage`) holding **check value** refs (`CoverageCheckValueRef`) |
-| A **widget command** (`ViewWidgetCommand`, e.g. `click`, `check`, `fill text`, `select entry`, `select row`) | every **widget command action** (`ViewWidgetCommandAction`: `click`, `check`, `fill text`, `select entry`, `select row`) in a When-step that invokes this command, including the action nested in a **row action** (`RowBasedViewWidgetCommandAction`) | **feature coverage** (`WidgetCommandCoverage`, the alias is the same as for features) holding refs (`CoverageCommandActionRef`) |
+| A **widget command** (`ViewWidgetCommand`, e.g. `click`, `check`, `fill text`, `select entry`, `select row`) | every **widget command action** (`ViewWidgetCommandAction`: `click`, `check`, `fill text`, `select entry`, `select row`) in a When-step that invokes this command, including the action nested in a **row action** (`RowBasedViewWidgetCommandAction`) | **feature coverage** (`WidgetCommandCoverage`) holding **check value** refs (`CoverageCommandActionRef`) |
+
+Two pairs of concepts share an alias in the language: `WidgetFeatureCoverage` and `WidgetCommandCoverage` are both **feature coverage**, and `CoverageCheckValueRef` and `CoverageCommandActionRef` are both **check value**. The aliases do not appear in the report, which labels the entries `feature:` and `command:` (section 4).
 
 A feature is not "covered" just because some check exists. ViMoTest also looks at the *values* that the checks expect. A `visibility` feature checked only for `is visible` is reported as partial, because no scenario shows the widget hidden. The rules are listed in [section 3.2](#32-status-rules-coverageinfo).
 
@@ -21,13 +23,13 @@ All coverage concepts live in the language `de.vimotest.coverage` (virtual folde
 1. In the MPS **Logical View**, right-click a **ViewModel** root (`ViewModel`).
 2. Choose **Analyse ViewModel Coverage**.
 
-The action (`GenerateViewModelCoverageAction`) is registered by the coverage language's application plugin (`Coverage_ApplicationPlugin`) in the action group `GenerateViewModelCoverageActionGroup`, which is inserted into MPS's node-actions popup (`NodeActions_ActionGroup`). It is enabled only when the selected node is a `ViewModel`; for any other node it is hidden.
+The action is contributed by the coverage language to MPS's node-actions popup. It is enabled only when the selected node is a `ViewModel`; for any other node it is hidden.
 
 What the action does:
 
-1. `ViewModelCoverageAnalyser.analyse(viewModel)` creates a **new temporary, editable model** (`TemporaryModels.createEditable`) in a temporary module. The temporary module depends on the ViewModel's module, the model imports the ViewModel's model and copies its devkits, so all references in the report resolve.
+1. It creates a **new temporary, editable model** in a temporary module. The temporary module depends on the ViewModel's module, the model imports the ViewModel's model and copies its devkits, so all references in the report resolve.
 2. It builds the report root (see [section 3](#3-how-the-report-is-computed)) and adds it as a root of that temporary model.
-3. The action opens the new root in an editor (`EditorNavigator.open`) and logs `Successfully generated coverage result for viewmodel <name>`.
+3. The action opens the new root in an editor and logs `Successfully generated coverage result for viewmodel <name>`.
 
 Consequences:
 
@@ -57,7 +59,6 @@ flowchart TD
 - Every `ViewWidget` **descendant** of the ViewModel gets one `WidgetCoverage`, including widgets nested in other widgets, such as table and tree columns.
 - For each widget, its **direct child** features whose `supported` property is `true` become `WidgetFeatureCoverage` entries. Unsupported features are left out entirely.
 - For each widget, every `ViewWidgetCommand` **descendant** becomes a `WidgetCommandCoverage` entry.
-- `CoverageLookupInfo` keeps three hash maps (widget → widget coverage, feature → feature coverage, command → command coverage) so the second phase can find the entry for a check value or action in constant time.
 
 **Evidence** (`addCoverageFromTests`):
 
@@ -79,7 +80,7 @@ flowchart TD
 | `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, `SelectedRowFeature` (multiple selection) | first the distinct **counts** of entries / rows / selected rows, then the pooled entry names or row handles | at least 2 distinct counts **and** at least 2 distinct pooled values | only 1 distinct count, or 1 distinct pooled value | `Missing coverage of different count` |
 | every other feature | – | any check value | – | `expected value range` |
 
-The value rules report *not covered* with `No values` when no value can be read or the first distinct value is `null`. Long single values are shortened in the summary by `BddNamingHelper.shortenIfNecessary`.
+The value rules report *not covered* with `No values` when no value can be read or the first distinct value is `null`. Long single values are shortened in the summary.
 
 Commands have no value rules: a `WidgetCommandCoverage` is covered as soon as one command action refers to it, and the editor prints the number of actions.
 
@@ -112,7 +113,7 @@ Status badges:
 
 ### Example
 
-The sandbox contains no saved coverage result, because results are created in temporary models. The listing below shows the report that the action builds for `Buttons_ViewModel` (`de.vimotest.sandbox`, virtual package `widgetassertions`). It was derived by applying the rules above to the sandbox model and the editor definition, so the exact spacing may differ.
+Coverage results live in temporary models, so the sandbox contains none. This example uses `Buttons_ViewModel` (`de.vimotest.sandbox`, virtual package `widgetassertions`).
 
 The ViewModel, as the editor shows it:
 
@@ -134,7 +135,7 @@ then Ok  Test  ⟶ is not enabled, is visible, shows text 'Test'
 then Ok  Test  ⟶ is enabled, is not visible, shows text 'Test'
 ```
 
-Resulting report:
+For this input, the report shows:
 
 ```
 coverage analysis for viewmodel Buttons_ViewModel

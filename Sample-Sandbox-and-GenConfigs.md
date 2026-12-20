@@ -1,92 +1,16 @@
-# Sample: Sandbox, LoginView & Generation Configurations
+# Sample: Sandbox & Generation Configurations
 
-Open the **de.vimotest.sandbox** solution in MPS. Start with **de.vimotest.examples.loginview** for a complete scenario, open **de.vimotest.sandbox** for individual features, or choose one of the four **de.vimotest.generationConfig** models to see how a setting changes the generated API. The six models contain 90 top-level roots: 4 in LoginView, 73 in the main sandbox and 13 in the configuration models. [Model directory](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models)
+This page is a guided tour of the sandbox solution `de.vimotest.sandbox` for users who look for a working example of a particular feature, and for integrators who want to see how a generation setting changes the generated API. Each section names the roots to open in MPS and the generated files to compare; the concepts themselves are explained on the linked topic pages.
 
-The solution selects the generation plan `de.vimotest.genplan.main@genplan`. Inspect the checked-in ALF, Java, C++ and C# output alongside the models to follow a scenario from its definition to the target code. [Solution descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/de.vimotest.sandbox.msd#L4-L13) · [Generated sandbox output](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest)
+The solution has six models with 90 top-level roots: `de.vimotest.examples.loginview` (4 roots, walkthrough on [Sample LoginView](Sample-LoginView)), the main model `de.vimotest.sandbox` (73 roots, [section 2](#2-main-sandbox-devimotestsandbox)) and four `de.vimotest.generationConfig.*` models (13 roots, [section 3](#3-generation-configuration-examples)). The solution's generator facet selects the generation plan `ViMoTestGenPlanMain`, so the checked-in `source_gen` folder contains ALF, Java, C++ and C# output for every model ([Devkits and GenPlans](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model)). How CI packages and compiles this output: [Build and Headless Generation](Build-and-Headless-Generation#compiling-the-generated-sandbox-code). [Model directory](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models) · [Generated sandbox output](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest)
+
+**Contents:** [1. LoginView](#1-loginview-example-devimotestexamplesloginview) · [2. Main sandbox](#2-main-sandbox-devimotestsandbox) ([2.0 Organisation](#20-how-the-sandbox-is-organised), [2.1 widgetassertions](#21-widgetassertions--widget-state-and-typed-fields), [2.2 commands](#22-commands--invoking-an-action), [2.3 context](#23-context--preparing-test-data), [2.4 datadriven](#24-datadriven-datadrivenviewmodel--datadriventests), [2.5 dependencies](#25-dependencies-dependenciescalls-and-dependenciessubscope), [2.6 bindings](#26-bindings-namebinding_viewmodel-filenamebinding_viewmodel-customtypeinfoenum)) · [3. Generation configuration examples](#3-generation-configuration-examples) ([3.1](#31-capitalizedgettersetternames), [3.2](#32-parameterobject), [3.3](#33-recordasclass), [3.4](#34-separateviewmodelcontroller))
 
 ---
 
 ## 1. LoginView Example (`de.vimotest.examples.loginview`)
 
-The `de.vimotest.examples.loginview.mps` model demonstrates a realistic login form ViewModel tested with empty and XML-backed prefilled contexts, traceability links, and short test method names. Its two content roots sit in the virtual package `de.vimotest.examples.loginview`. The `GenerationConfig` and `ProjectConfig` roots sit in `de.vimotest.examples.loginview.config`.
-
-How the editor shows the ViewModel (`LoginViewModel`):
-
-```
-viewmodel LoginViewModel with test LoginViewModelTests  {
-  widgets {
-    textbox Username  <empty>
-     T
-    textbox Password  <empty>
-     T
-    checkbox ShowPassword  ⟦1⟧
-     C
-    button Login   Login
-     E
-    label Error  <empty>
-     T  V
-  }
-
-  commands {
-    load view model command LoadViewModel
-    fill text command Username
-    fill text command Password
-    check command ShowPassword
-    click command Login
-  }
-  ...
-}
-```
-
-In depth: [Generation Config](Generation-Config) (`generateShortTestCaseNames`), [Traceability Links](Traceability-Links), [Test Contexts (Given)](Test-Contexts-Given) (XML element context). [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java)
-
-### Model Configuration
-
-* **`GenerationConfig`**: `generateShortTestCaseNames = true` — drops the whole given/when/then part from generated test method names, leaving the scenario name and a running index (e.g., `test_Load_View_on_empty_context_0_`).
-* **`ProjectConfig`**: `issueTrackerUrlPattern = "https://github.com/vimotest/mps-vimotest/issues/$requirementId"`.
-* **Traceability**: Scenario `Load View on empty context` links to `requirementId = "7"`.
-
-### Modeled ViewModel (`LoginViewModel`, `baseName = "LoginView"`)
-The ViewModel has a load command and five widgets. In the generated contract, each text box exposes its text, `ShowPassword` exposes its checked state, `Login` exposes its enabled state, and `Error` exposes its text and visibility. The prefilled context reaches the test environment through `SetXmlElementContext` before the suite builds the ViewModel. The generated Java empty-context helper has an empty body. [Login state and commands](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L234) · [Generated Java contract](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java)
-
-| Member | Widget or command | Generated Java operations |
-|---|---|---|
-| `LoadViewModel` | Load command | `loadViewModel()` |
-| `Username` | Text box | `getUsernameTextBoxText()`, `usernameTextBoxTextFilled(text)` |
-| `Password` | Text box | `getPasswordTextBoxText()`, `passwordTextBoxTextFilled(text)` |
-| `ShowPassword` | Check box | `getIsShowPasswordCheckBoxChecked()`, `showPasswordCheckBoxChecked(isChecked)` |
-| `Login` | Button with modeled text `Login` | `getIsLoginButtonEnabled()`, `loginButtonClicked()` |
-| `Error` | Label | `getErrorLabelText()`, `getIsErrorLabelVisible()` |
-
-### Modeled Test Scenarios (`LoginViewModelTests`)
-
-1. **`Load View on empty context`** (Given: `EmptyContext`, linked to requirement `7`):
-   * **Case 0**: `LoadViewModel` -> fill `"User"` in `Username` -> fill `"MyPass123"` in `Password` -> check `ShowPassword` => `Username` is `"User"`, `Password` is `"MyPass123"`, `Login` is enabled.
-   * **Case 1**: `LoadViewModel` -> fill `"User"` in `Username` -> clear `Password` => `Username` is `"User"`, `Password` is `""`, `Login` is disabled.
-2. **`Load View on Pre-filled User-Preferences`** (Given: `XmlElementContext` `prefilledValues`):
-   ```xml
-   <Prefs>
-     <User>Ada</User>
-     <Pw>Lovelace1</Pw>
-   </Prefs>
-   ```
-   * **Case 0**: `LoadViewModel` => `Username` is `"Ada"`, `Password` is `"******"` (masked), `Login` is enabled.
-   * **Case 1**: `LoadViewModel` -> check `ShowPassword` => `Username` is `"Ada"`, `Password` is `"Lovelace1"`, `ShowPassword` is checked, `Login` is enabled.
-   * **Case 2**: `LoadViewModel` -> fill `"lovelace"` in `Password` -> click `Login` => `Error` shows `"Needs uppercase letters"`.
-
-The five cases specify the expected behavior. Running them against an application requires a test environment that supplies its ViewModel. In the checked-in Java scaffold, `LoginViewModelTestEnvironmentImpl.BuildSut()` returns `null`. [Generated environment scaffold](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModelTestEnvironmentImpl.java)
-
-### Generated Outputs Across Java, C++, and C#
-
-| Artifact | Java (`JUnit 5` + `org.junit.Assert`) | C++ (`C++17` + `GoogleTest`) | C# (`MSTest`) |
-|---|---|---|---|
-| **ViewModel** | `LoginViewModel.java` (`Boolean`, `String`) | `LoginViewModel.h` / `.cpp` (`virtual` methods, `std::string`, `bool`, `namespace de::vimotest::examples::loginview`) | `LoginViewModel.cs` (`public virtual` methods, `string`, `bool`, `namespace de.vimotest.examples.loginview`) |
-| **TestEnvironment** | `LoginViewModelTestEnvironment.java` (`abstract class`, `SetEmptyContext()`, `SetXmlElementContext(String xml)`) | `LoginViewModelTestEnvironment.h` (`= 0`, `std::shared_ptr<LoginViewModel> BuildSut()`) | `LoginViewModelTestEnvironment.cs` (`abstract class`) |
-| **Test Suite** | `LoginViewModelTests_Test.java` (`@Test`, `@BeforeEach`, `Assert.assertEquals` / `assertTrue` / `assertFalse`) | `LoginViewModelTests.cpp` (`TEST_F`, raw string literal `R"(<Prefs>...)"`, `EXPECT_EQ` / `EXPECT_TRUE` / `EXPECT_FALSE`) | `LoginViewModelTests.cs` (`[TestClass]`, `[TestMethod]`, `[TestInitialize]`, verbatim string `@"<Prefs>..."`, `Assert.AreEqual` / `IsTrue` / `IsFalse`) |
-
-To follow one expectation across targets, open `then_Login_is_enabled`. All four outputs read `getIsLoginButtonEnabled()`. ALF expresses the check with `AssertTrueWithMessage`, Java uses `Assert.assertTrue`, C++ uses `EXPECT_TRUE`, and C# uses `Assert.IsTrue`. [ALF](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModelTests.alf#L205-L207) · [Java](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L115-L117) · [C++](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModelTests.cpp#L169-L172) · [C#](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModelTests.cs#L185-L188)
-
-The generator also writes separate CMake manifests for production and test files and three MSBuild manifests (`.sources.props`, `.tests.props` and `.all.props`). [Generated LoginView files](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview)
+A login form with text boxes, a checkbox, a button and an error label, tested with an empty and an XML element context, a traceability link and short test names. The complete walkthrough from the editor to the Java, C++ and C# output is on [Sample LoginView](Sample-LoginView).
 
 ---
 
@@ -109,23 +33,9 @@ In total the model holds 33 ViewModels, 34 feature test suites, 3 enums, 1 recor
 
 ### 2.0 How the sandbox is organised
 
-**Virtual packages.** Every root sets the MPS property `virtualPackage`, which groups roots into folders in the Logical View. For ViMoTest the virtual package also determines where code is generated and which package or namespace it gets, as this table of checked-in output shows:
+Each virtual package becomes its own package or namespace and output directory, so names such as `LoadViewModel` can repeat across examples; `Buttons_ViewModel` (`widgetassertions`), for example, generates `package de.vimotest.sandbox.widgetassertions;` in Java and `namespace widgetassertions` in C++ and C#. The rules are described in [ViewModel Description DSL](ViewModel-Description-DSL#virtual-packages-and-namespaces).
 
-| Root (virtual package) | Java | C++ | C# |
-|---|---|---|---|
-| `Buttons_ViewModel` (`widgetassertions`) | `package de.vimotest.sandbox.widgetassertions;` | `namespace widgetassertions` | `namespace widgetassertions` |
-| `VerifyDependencyCallViewModel` (`dependencies.calls`) | `package de.vimotest.sandbox.dependencies.calls;` | `namespace dependencies::calls` | `namespace dependencies.calls` |
-
-The Java package is the model name followed by the virtual package. C++ and C# use the virtual package alone, with `.` turned into nested namespaces. The files are written to the matching directories, for example `source_gen/de/vimotest/sandbox/dependencies/calls/`. The generated JUnit classes (`*_Test.java`) are the exception: they are placed in the model package `de.vimotest.sandbox` and import the ViewModel classes. The sandbox therefore uses one virtual package per feature area, so each area becomes its own namespace and output directory, and names such as `LoadViewModel` can repeat across examples without clashes. A root that sets an explicit **namespace** overrides the C++ namespace (see [2.6](#26-bindings-namebinding_viewmodel-filenamebinding_viewmodel-customtypeinfoenum)).
-
-**Linking tests and ViewModels.** A feature test suite names its ViewModel in its header (`feature test suite <name> for viewmodel <ViewModel>`, reference `targetViewModel`). The link works in both directions in the editor:
-
-- The ViewModel header lists every suite **in the same model** that targets it (`with test Buttons_ViewTests`). Each name is a navigable reference, and the icon after the list opens the first linked suite.
-- The suite header's icon opens the target ViewModel.
-- The intention **Create test for view model &lt;name&gt;** (on a ViewModel) creates an empty suite `<ViewModel name>Tests` and opens it. The suite goes into the virtual package of the most recently added linked suite. If there is none, it goes into a package matching `<ViewModel package>.?tests?`, or into the ViewModel's own package.
-- The suite's `targetViewModel` sets the scope: widget and command references in the suite resolve against that ViewModel, and dependency calls, stubs and `verify call` against its `dependencies` section.
-- The suite's test environment is named after the ViewModel (`<ViewModel name>TestEnvironment` plus `...Impl`) unless the suite sets `testEnvironmentClassName`. Suites targeting the same ViewModel therefore share one environment. `ContextReference_ViewTests` and `ContextReference_ViewTests_OtherSuite` both use `ContextReference_ViewModelTestEnvironment`.
-- The same link drives [Coverage Analysis](Coverage-Analysis). Right-click a ViewModel in the Logical View and choose **Analyse ViewModel Coverage** to see which widget features and commands its linked suites exercise.
+Every ViewModel has at least one feature test suite that names it in its header; the ViewModel header lists the linked suites of the same model ([Link to test suites](ViewModel-Description-DSL#link-to-test-suites)). Suites that target the same ViewModel share one Test Environment, for example `ContextReference_ViewTests` and `ContextReference_ViewTests_OtherSuite` both use `ContextReference_ViewModelTestEnvironment`. The same link drives [Coverage Analysis](Coverage-Analysis): right-click a ViewModel and choose **Analyse ViewModel Coverage**.
 
 ```
 viewmodel Buttons_ViewModel with test Buttons_ViewTests  {
@@ -175,7 +85,7 @@ viewmodel Labels_ViewModel with test Labels_ViewTest  {
 }
 ```
 
-**Default values.** The text after a widget name (`test`, `Line1 / Line2`, `Info tooltip`, `StaticText`) is the feature's **default value**, such as `defaultText`, `defaultToolTipText`, `defaultColorCode`, `defaultIsChecked`, `defaultImage`, `defaultEntries` or `defaultSelectedEntry`. Defaults make the ViewModel description read like a mock-up of the view. They also feed the test editors: a button check without a text expectation shows the button's default text, as in `then Ok  Test  ⟶ ...` and `Login   Login   ⟶ is enabled`. For a **fixed-choice combo box** (`e-` in `ComboBoxes_ViewModel`), the default entries are the closed choice set. `MyOptionsWithFixedChoices` lists `Green`, `Yellow` and `Red`, which become the generated enum `ComboBoxes_ViewModelMyOptionsWithFixedChoicesOption` and the choices offered by `select entry`. Text and checked-state defaults do not initialize fields in the generated ViewModel. The generated `Labels_ViewModel` and `Buttons_ViewModel` classes contain neither `StaticText` nor `OK`, and `CheckCommand_ViewModel` does not initialize `MyCheckBox1` to `true` (`defaultIsChecked = TRUE`).
+The text after a widget name (`test`, `Line1 / Line2`, `Info tooltip`, `StaticText`) is the feature's default value; what defaults are for and why they do not initialize generated fields is explained in [ViewModel Description DSL](ViewModel-Description-DSL#default-values).
 
 In depth: [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets), [Test Assertions (Then)](Test-Assertions-Then), [Type System](Type-System) (fields and records).
 
@@ -328,9 +238,7 @@ viewmodel SimpleDependency_ViewModel with test SimpleDependency_ViewModelTests  
 }
 ```
 
-**Call tracking (mocking and verification).** A dependency, and also a whole ViewModel used as a dependency, can be marked **supports call tracking (spy)** (property `supportsSpying` of `IReferenceableDependency`). The checkbox is shown in the inspector of a `dependency`, a `view callback` and a `viewmodel`, not in the main editor. In the sandbox two roots set it: the registry dependency `Logger` in `SimpleDependencies` and the ViewModel `SimpleDependency_ViewModel`.
-
-For a spied dependency the generator emits an additional `<Name>Spy` class next to the dependency (`dependencies/LoggerSpy.{java,h,cpp,cs,alf}`, `dependencies/SimpleDependency_ViewModelSpy.*`). The spy implements or extends the original, records every call in a `<Operation>CallInfos` list with one `<Operation>CallInfo` per call, and forwards to an optional wrapped instance (`setWrapped`). The test environment then hands out the spy type, for example `public abstract SimpleDependency_ViewModelSpy getSimpleDependency_ViewModel();` in `ViewModelDependency_ViewModelTestEnvironment`. A **verify call** assertion (`DependencyCallAssertion`) reads these lists:
+`Logger` in `SimpleDependencies` and the ViewModel `SimpleDependency_ViewModel` support call tracking, so the generator emits `LoggerSpy` and `SimpleDependency_ViewModelSpy`; how spies record calls is described in [Dependencies and View Callbacks](Dependencies-and-View-Callbacks#call-tracking-spies). `VerifyDependencyCallViewModelTests` reads the recorded calls with `verify called`:
 
 ```
 feature test suite VerifyDependencyCallViewModelTests for viewmodel VerifyDependencyCallViewModel  {
@@ -352,16 +260,9 @@ feature test suite VerifyDependencyCallViewModelTests for viewmodel VerifyDepend
 }
 ```
 
-```java
-public void then_call_Logger_Log_any_() {
-  LoggerSpy spy = this.testEnvironment.getLogger();
-  Assert.assertEquals("Expected that Logger.Log was called exactly 1 times, but was " + Integer.toString(spy.LogCallInfos.size()), Integer.valueOf(1), Integer.valueOf(spy.LogCallInfos.size()));
-}
-```
+`ViewModelDependency_ViewModelTests` does the same for a ViewModel dependency, and `ViewDependencyViewModelTests` models a stub for a view callback. The generated verification and stub code has current limitations; see [Known Issues](Known-Issues#generated-tests).
 
-`ViewModelDependency_ViewModelTests` shows the same for a ViewModel dependency: `when call dependency SimpleDependency_ViewModel.LoadViewModel("MyPath")` drives the dependent ViewModel, and `then verify called SimpleDependency_ViewModel.LoadViewModel ( string Path == "MyPath" ) [1 time]` checks the recorded call. Stubbing return values of a view callback (`DependencyStubContext`) is shown in `ViewDependencyViewModelTests`.
-
-In depth: [Dependencies and View Callbacks](Dependencies-and-View-Callbacks), [Test Assertions (Then)](Test-Assertions-Then) (`verify call`).
+In depth: [Dependencies and View Callbacks](Dependencies-and-View-Callbacks), [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification).
 
 ### 2.6 `bindings` (`NameBinding_ViewModel`, `FileNameBinding_ViewModel`, `CustomTypeInfoEnum`)
 These three roots customize generated identifiers, namespaces and filenames. [Name and filename examples](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5238-L5389) · [Enum conversion binding](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L7157-L7174)
@@ -390,29 +291,20 @@ viewmodel NameBinding_ViewModel {
 }
 ```
 
-**Namespaces.** `ViewModel`, `ViewModelFeatureTestSuite`, `RecordType`, `EnumType`, the dependency concepts (`StandardDependency`, `ViewCallbackDependency`), `ComboBoxWidget`, `RadioButtonGroupWidget`, the row features and `EnumToStringOperationInfo` implement `ICanHaveCustomNamespace`. The inspector shows `virtual package:` and `namespace:` together. An empty namespace displays the placeholder `<virtualPackage>`, because the effective namespace (`getEffectiveNamespace`) falls back to an enclosing node's namespace and then to the virtual package. In the checked-in sandbox output the explicit namespace only reaches the C++ code:
-
-| Root | Setting | Java | C++ | C# | ALF |
-|---|---|---|---|---|---|
-| `NameBinding_ViewModel` | `namespace = mybindings`, virtual package `bindings` | `package de.vimotest.sandbox.bindings;` | `namespace mybindings` | `namespace bindings` | `namespace bindings ;` |
-| `CustomTypeInfoEnum` (enum-to-string info) | `namespace = customtypeinfo_namespace` | `package de.vimotest.sandbox.bindings.enumtostring;` | `namespace customtypeinfo_namespace` (`MyCustomTypeInfoEnumValuesFile.hpp`) | `namespace bindings.enumtostring` | `namespace bindings:: enumtostring ;` |
-
-In depth: [Name Bindings](Name-Bindings).
+In the checked-in output the explicit namespaces reach only the C++ code (`namespace mybindings`, `namespace customtypeinfo_namespace`); Java, C# and ALF keep the virtual package. Namespace resolution and all binding effects: [Name Bindings](Name-Bindings).
 
 ---
 
 ## 3. Generation Configuration Examples
 
-This section walks through the four example models. The complete list of `GenerationConfig` switches and their effects is in [Generation Config](Generation-Config). The configuration models set no virtual packages.
+Each of the four models switches on one `GenerationConfig` setting next to a small ViewModel, so its output can be compared with the default output of the main sandbox. What each switch does and how switches combine is described in [Generation Config](Generation-Config#switch-reference). The configuration models set no virtual packages; each contains a `GenerationConfig` root and a ViewModel, the parameter-object and record models add one test suite, the record model also defines its record type, and the split-controller model has two suites for the same ViewModel.
 
-Each dedicated model contains a `GenerationConfig` root and a ViewModel. The parameter-object and record models each add one test suite. The record model also defines its record type. The split-controller model has two suites for the same ViewModel.
-
-| Model | `GenerationConfig` Flag | Without this setting | Configured Behavior |
-|---|---|---|---|
-| `de.vimotest.generationConfig.capitalizedGetterSetterNames` | `capitalizeOperationNames = true` | `get...()` (`camelCase`) | `Get...()` (`PascalCase`) across Java, C++, C# |
-| `de.vimotest.generationConfig.parameterObject` | `useParameterObjects = true` | Individual command parameters | Nested parameter object class/struct per command (`LoadViewParams`, `CheckParams`) |
-| `de.vimotest.generationConfig.recordAsClass` | `generateRecordAsEncapsulatedClass = true` | Public fields + constructors (`MyAdditions` struct/class) | Encapsulated `class` with `private` fields and `get...()` accessors (`MyRecordObject`) |
-| `de.vimotest.generationConfig.separateViewModelController` | `separateControllerViewModel = true` | Combined ViewModel holding both state and commands | Separate classes for state (`MyViewModel`) and commands (`MyViewController`) |
+| Model | Switch | Compare |
+|---|---|---|
+| `de.vimotest.generationConfig.capitalizedGetterSetterNames` | `capitalizeOperationNames` | `CapitalizedGetterNames_ViewModel` with any default ViewModel, e.g. `LoginViewModel` |
+| `de.vimotest.generationConfig.parameterObject` | `useParameterObjects` | `ParameterObjectCommand_ViewModel` and its suite with `LoadCommand_ViewModel` / `CheckCommand_ViewModel` |
+| `de.vimotest.generationConfig.recordAsClass` | `generateRecordAsEncapsulatedClass` | `MyRecordObject` with the default record `MyAdditions` (`widgetassertions`) |
+| `de.vimotest.generationConfig.separateViewModelController` | `separateControllerViewModel` | `MyViewModel` + `MyViewController` and their Test Environment with any default ViewModel |
 
 ### 3.1 `capitalizedGetterSetterNames`
 
@@ -456,6 +348,8 @@ Models `RecordType MyRecordObject` (`Flag: Boolean`) used as field `Object` in `
 | **C#** | `public struct MyAdditions` with `public` fields + constructors | `public class MyRecordObject` with `private bool Flag;` and `public virtual bool getFlag()` |
 | **Test Assertion** | `actualMyAdditions.MyFlag` (direct field access) | `actualMyRecordObject.getFlag()` (getter invocation) |
 
+The C++ output of this model is generated but not compiled by the sandbox CMake project ([Known Issues](Known-Issues#c-output-of-recordasclass-is-not-compiled)).
+
 ### 3.4 `separateViewModelController`
 
 Models `SeparateViewModelController_ViewModel` with `CustomTypeNameBinding`: `"MyViewController"` on the `ViewModelCommandSection` and `"MyViewModel"` on the `ViewModel` itself, plus two test suites (`SeparateViewModelController_ViewTests` and `SeparateViewModelController_2_ViewTests`). Both suites load the controller and uncheck `MyFlag`. [Split-controller model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.separateViewModelController.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/SeparateViewModelController_ViewTests_Test.java)
@@ -480,34 +374,10 @@ Models `SeparateViewModelController_ViewModel` with `CustomTypeNameBinding`: `"M
   }
   ```
 
----
-
-## 4. Multi-Target Verification Scripts (`scripts/java`, `scripts/cpp`, `scripts/csharp`)
-
-After MPS builds the language and runs its checks, CI uploads the generated sources as the `vimotest-sandbox-code` artifact. Three downstream jobs download the artifact and build the target projects. [Workflow](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/.github/workflows/workflow-build.yaml)
-
-### Packaging (`packageGeneratedCode`)
-`packageGeneratedCode` reads `build/artifacts/mps-vimotest/tests/de.vimotest.sandbox-src.jar` and writes the following directories under `build/code-gen/sandbox/`. [Packaging script](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/package-generated-code.gradle)
-
-| Directory | Packaged contents |
-|---|---|
-| `java/` | The Java build script and generated `.java` files. Files containing `org.junit.jupiter` go under `src/test/java`. The other files stay under `src/main/java`. |
-| `cpp/` | `CMakeLists.txt` alongside the generated `.cpp`, `.h`, `.hpp` and `.cmake` files. |
-| `csharp/` | `Sandbox.csproj` and `Sandbox.sln` with the generated `.cs` files under `src/`. The SDK project picks up the sources from that directory. |
-| `alf/` | Readable `.alf` files with intermediate directories collapsed. |
-
-### Target Build Configurations
-
-| Target | Gradle task | What CI builds |
-|---|---|---|
-| **Java** | `buildJavaSandboxProject` | Gradle `assemble` compiles the main sources and produces the JAR. CI uses JDK 21 with Java 8 source compatibility. The generated test sources belong to the separate Gradle test source set, configured with Jupiter and Vintage 5.7.0 and Platform Launcher 1.7.0. [Gradle task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-java.gradle) · [Java project](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/java/build.gradle) |
-| **C++** | `buildCppSandboxProject` | CMake configures and builds the C++17 library `sandbox_lib` and the GoogleTest 1.17.0 executable `sandbox_tests`. The project includes the main sandbox, LoginView, parameter-object and split-controller sources and tests, plus the capitalization example’s sources. The record-as-class model is outside this CMake build. [CMake project](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/cpp/CMakeLists.txt) |
-| **C#** | `buildCsharpSandboxProject` | `dotnet build Sandbox.sln` compiles the generated classes and test suites together for .NET 9 with MSTest.TestFramework 3.6.0. [Gradle task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-csharp.gradle) · [C# project](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/csharp/Sandbox.csproj) |
-
-These target jobs stop after the builds. To see generated scenarios execute against an application, follow the [Task Manager walkthrough](Sample-TaskManager#running-the-sample).
-
 ## See also
 
+- [Sample LoginView](Sample-LoginView), [Sample Task Manager](Sample-TaskManager)
 - [Generation Config](Generation-Config), [Name Bindings](Name-Bindings), [Dependencies and View Callbacks](Dependencies-and-View-Callbacks)
 - [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios), [Test Assertions (Then)](Test-Assertions-Then), [Row and Tree Widgets](Row-and-Tree-Widgets)
-- [Coverage Analysis](Coverage-Analysis)
+- [Build and Headless Generation](Build-and-Headless-Generation): sandbox build scripts and CI
+- [Integrating Generated Code](Integrating-Generated-Code)

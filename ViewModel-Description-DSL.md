@@ -12,7 +12,7 @@ A ViMoTest **ViewModel** (`ViewModel`, language `de.vimotest.viewmodel`, virtual
 | State | `ViewModelStateSection` | `widgets` / `state` | [Widgets](Widgets-and-Sub-Components) and typed fields ([Type System](Type-System)) |
 | Commands | `ViewModelCommandSection` | `commands` | `load view model` and `generic command` entries, plus a projection of all widget commands ([Commands and Operations](Commands-and-Operations)) |
 | Dependencies | `DependencySection` (optional) | `dependencies` | `dependency`, `view callback`, `ref` entries ([Dependencies and View Callbacks](Dependencies-and-View-Callbacks)) |
-| Traceability | `TraceabilityLink` children | `trace id` | Requirement IDs ([Traceability Links](Traceability-Links)) |
+| Traceability | `TraceabilityLink` children | `trace id` | Requirement IDs, edited in the Inspector, not in the main editor ([Traceability Links](Traceability-Links)) |
 
 Properties of the `ViewModel` root:
 
@@ -21,7 +21,7 @@ Properties of the `ViewModel` root:
 | `baseName` | What you type. The effective `name` is computed: `Login`, `LoginView` and `LoginViewModel` all yield `LoginViewModel`; the sandbox root `TableViews_View` becomes `TableViews_ViewModel`. |
 | `namespace` | Optional custom namespace. Without it the root's virtual package is used (next section). |
 | `supportsSpying` | Only relevant when another ViewModel references this one as a dependency: a spy is generated for it ([Dependencies and View Callbacks](Dependencies-and-View-Callbacks)). |
-| `traceabilityLinks` | `trace id` entries linking the ViewModel to requirements. |
+| `traceabilityLinks` | `trace id` entries linking the ViewModel to requirements (Inspector only). |
 
 A new ViewModel starts with a `load view model command LoadViewModel` in its command section. The state section is labelled **widgets** while it holds only widgets; as soon as a typed field is added the label changes to **state** (compare `LoginViewModel` and `LowLevelFields_ViewModel` below). An absent dependency section is shown as `<no dependencySection>`.
 
@@ -133,7 +133,7 @@ What is generated from defaults: the generated state fields are **not** initiali
 
 Text-like values use the **single/multiline string** (`SingleOrMultiLineString`, virtual package `util.values`): either a single-line `singleLineValue` or, with `isMultiLine`, an embedded MPS text block (`jetbrains.mps.lang.text.Text`) whose lines are the value.
 
-- **Where:** as the default of the Text feature and the ToolTip feature in the ViewModel, and in the test language as the expected text (`TextCheckValue`), expected tooltip (`ToolTipCheckValue`) and the simple string context.
+- **Where:** as the default of the Text feature and the ToolTip feature in the ViewModel, and in the Test Scenario DSL as the expected text (`TextCheckValue`), expected tooltip (`ToolTipCheckValue`) and the simple string context.
 - **Which widgets allow multiline:** only **label** and **textbox** (`supportsMultiLineString()` returns `true`); button, checkbox and combo box text is always single-line. Outside a widget (e.g. in a test assertion) multiline is always allowed.
 - **Editing:** select the string and toggle `multiline:` in the Inspector (offered only where allowed). Toggling converts line breaks to text lines and back. Code completion on a single-line value proposes strings already used in sibling values of the same root. The checker requires an empty single-line value when multiline is set and warns `Richtext is not supported` for bold/italic/underlined/URL words (quick fix available).
 - **Editor rendering:** the lines are stacked, and the feature indicator gets a `*` (`T*`, `t*`):
@@ -164,7 +164,7 @@ then MultiLine  Expected Line 1   ⟶ shows text 'Expected Line 1|Expected Line 
 
 The state section contains widgets; each widget has a fixed set of optional **features** (observable state) and optional **commands**. A feature marked *inherent* is always supported unless the **Ignore Inherent Feature Support** intention is applied. Full reference with editor syntax, generated code and assertions: [Widgets and Sub-Components](Widgets-and-Sub-Components). Row identification and tree hierarchy for list/table/tree: [Row and Tree Widgets](Row-and-Tree-Widgets).
 
-| Widget | Keyword | Features (inherent in **bold**) | Commands | Sub-components |
+| Widget | Keyword | Features (inherent in **bold**) | Commands | Sub-Components |
 |---|---|---|---|---|
 | [Label](Widgets-and-Sub-Components#label) | `label` | **Text**, Enabled, Visibility, ToolTip, TextColor | – | – |
 | [TextBox](Widgets-and-Sub-Components#textbox) | `textbox` | **Text**, Visibility, Enabled | Fill Text | – |

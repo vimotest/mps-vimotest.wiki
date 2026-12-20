@@ -31,7 +31,7 @@ flowchart TD
 
 ## Choosing the pattern from the field type
 
-Setting `FieldPattern.field` runs `FieldPattern.initializeExpression`, which creates a default pattern for the field's type; the constraint `FieldPattern.canBeParent` then only allows that pattern concept in `expectedPattern`. `OptionalType` is unwrapped first, so `optional<bool>` behaves like `bool`.
+Choosing the field of a field pattern creates a default pattern for the field's type; afterwards only that pattern concept is allowed as `expectedPattern`. `OptionalType` is unwrapped first, so `optional<bool>` behaves like `bool`.
 
 | Field type | Default pattern created | Allowed pattern |
 |---|---|---|
@@ -48,7 +48,7 @@ Scopes:
 - **Field Assertion**: the fields of the target ViewModel's `state` section; inside a row check (`CheckRowBase.additionalFieldAssertions`) the named `additionalFields` of the row-based widget.
 - **Record Pattern**: the fields (`contents`) of the record type of the enclosing field; for a record pattern that is an item of a `ListPattern`, the record type of the list's element type.
 - **List Pattern items**: a `FieldPattern` cannot be a direct item. For a `list<T>` field the item concept follows `T`: `ExpressionPattern` for `bool`/`int`/`string`, `ListPattern` for collections, `RecordPattern` for records.
-- **Expression Pattern**: has no own constraints. Besides ALFI literals and `null`, the testing language contributes `enum value` (`EnumSymbolExpression`, editor `→ <symbol>`), `sequence values` (`SequenceValuesExpression`, `[ … ]`) and `empty sequence` (`EmptySequenceExpression`); intentions convert between the two sequence forms.
+- **Expression Pattern**: has no own constraints. Besides ALFI literals and `null`, the Test Scenario DSL contributes `enum value` (`EnumSymbolExpression`, editor `→ <symbol>`), `sequence values` (`SequenceValuesExpression`, `[ … ]`) and `empty sequence` (`EmptySequenceExpression`); intentions convert between the two sequence forms.
 
 ## Semantics
 
@@ -80,13 +80,13 @@ Sandbox `de.vimotest.sandbox`, root `LowLevelFields_ViewTests` (package `widgeta
 The BDD text of a field pattern is `<field> is <expression>`, which gives helper names such as `then_MyInt_is_42`. Generated C# (`widgetassertions/LowLevelFields_ViewTests.cs`):
 
 ```csharp
-Assert.AreEqual(42, this.sut.getMyInt(), "Expected field 'MyInt' has numeric value <42>, but it was <" + Convert.ToString(this.sut.getMyInt()) + ">");
+Assert.AreEqual(42, this.sut.getMyInt(), "Expected field 'MyInt' has numeric value <42>, but it was <" + ...);
 ...
 string actualMyOptBoolValue = (this.sut.getMyOptBool() == null) ? "null" : ((this.sut.getMyOptBool() == true) ? "true" : "false");
-Assert.AreEqual("null", actualMyOptBoolValue, "Expected field 'MyOptBool' has optional boolean value <null>, but it was <" + actualMyOptBoolValue + ">");
+Assert.AreEqual("null", actualMyOptBoolValue, "Expected field 'MyOptBool' has optional boolean value <null>, ...");
 ```
 
-Booleans generate `assertTrue`/`assertFalse` (`EXPECT_TRUE`/`EXPECT_FALSE`, `Assert.IsTrue`/`IsFalse`), strings an equality check. For `int` patterns, the checked-in Java output compares the getter with itself (`Assert.assertEquals(..., Integer.valueOf(this.sut.getMyInt()), this.sut.getMyInt())`); C++ and C# compare with the literal (see [Test Assertions (Then)](Test-Assertions-Then#what-a-failing-assertion-reports)).
+Booleans generate `assertTrue`/`assertFalse` (`EXPECT_TRUE`/`EXPECT_FALSE`, `Assert.IsTrue`/`IsFalse`), strings an equality check. Current limitation: for `int` patterns the generated Java compares the getter with itself, so the check always passes; C++ and C# compare with the literal (see [Known Issues](Known-Issues)).
 
 ### Lists and records
 
@@ -145,7 +145,7 @@ With the generation config option *generate records as encapsulated classes* ([G
 ```java
 public void then_Object_is_todo_recordpattern() {
   MyRecordObject actualMyRecordObject = this.sut.getObject();
-  Assert.assertTrue("Expected field 'Flag' has boolean value <true>, but it was <" + ((actualMyRecordObject.getFlag() ? "true" : "false")) + ">", actualMyRecordObject.getFlag());
+  Assert.assertTrue("Expected field 'Flag' has boolean value <true>, ...", actualMyRecordObject.getFlag());
 }
 ```
 ```cpp
@@ -175,11 +175,11 @@ row: row handle="0"
 Additional fields that have a presentation (marked `*` in the table header, e.g. `AdditionalElement*`, `AdditionalCustomElements*`) also appear as grid columns showing the presentation field values (`Foo Bar`), and a checking rule asks for a field assertion on each of them. `AdditionalElement == <ignore>` has an empty pattern and therefore generates nothing. Generated Java:
 
 ```java
-Assert.assertFalse("Expected field 'AdditionalBool' has boolean value <false>, but it was <" + ((row0.getAdditionalBool() ? "true" : "false")) + ">", row0.getAdditionalBool());
+Assert.assertFalse("Expected field 'AdditionalBool' has boolean value <false>, ...", row0.getAdditionalBool());
 List<MyAdditions> actualList_3 = row0.getAdditionalCustomElements();
 MyAdditions actualListItem_0 = actualList_3.get(1 - 1);
-Assert.assertFalse("Expected field 'MyFlag' has boolean value <false>, but it was <" + ((actualListItem_0.MyFlag ? "true" : "false")) + ">", actualListItem_0.MyFlag);
-Assert.assertEquals("Expected field 'MyName' has value <" + "Foo" + ">, but it was <" + actualListItem_0.MyName + ">", "Foo", actualListItem_0.MyName);
+Assert.assertFalse("Expected field 'MyFlag' has boolean value <false>, ...", actualListItem_0.MyFlag);
+Assert.assertEquals("Expected field 'MyName' has value ...", "Foo", actualListItem_0.MyName);
 ```
 
 ## Rules and limits
@@ -187,7 +187,7 @@ Assert.assertEquals("Expected field 'MyName' has value <" + "Foo" + ">, but it w
 - One `ExpressionPattern` per scalar field; the pattern concept is fixed by the field type (see the table above).
 - No size assertion for list patterns; assert the size of a widget list with the widget `has <n> rows` check instead, or list every element and accept that extra elements are not detected.
 - No unordered or "contains" matching; items are compared by position.
-- `set<>` and `map<>` fields accept a `ListPattern`, but the sandbox has no example of them, so their generated comparison is not documented here.
+- `set<>` and `map<>` fields accept a `ListPattern` as well.
 
 ## See also
 

@@ -152,6 +152,8 @@ Generated: a tri-state checkbox becomes an optional Boolean:
 | C++ | `std::optional<bool> getIsMyFlagTriStateCheckBoxChecked();` |
 | C# | `bool? isMyFlagTriStateCheckBoxChecked;` |
 
+Current limitation: the generated C# getter returns `this.isMyFlagTriStateCheckBoxChecked == true`, so an unset (`null`) state reads as `false`. See [Known Issues](Known-Issues).
+
 The check command generates `<prefix>CheckBoxChecked(in isChecked: Boolean)`. Assertion: `then MyFlagWithLabel ⟦1⟧ My Label  ⟶ is checked, is enabled, is visible, shows text 'My Label'`; for tri-state additionally `is mixed`.
 
 ## Image

@@ -1,6 +1,6 @@
 # Build and Headless Generation
 
-ViMoTest is built without an IDE: Gradle downloads MPS 2026.2.1 plus the ALFI, CppBaseLanguage and CsBaseLanguage plugins into `build/mps-bundle`, then drives the Ant script `build.xml` that MPS generates from the build model `de.vimotest.build`. The same Ant run generates every module headlessly, including the sandbox, whose generated Java, C++ and C# code is then compiled by ordinary Gradle, CMake and `dotnet` builds. This page describes the build model, the Gradle tasks, the headless generation, the packaging and the GitHub Actions workflows.
+This page is for contributors who build ViMoTest itself and for teams who want to generate their own models outside the IDE. ViMoTest is built without an IDE: Gradle downloads MPS 2026.2.1 plus the ALFI, CppBaseLanguage and CsBaseLanguage plugins into `build/mps-bundle`, then drives the Ant script `build.xml` that MPS generates from the build model `de.vimotest.build`. The same Ant run generates every module headlessly, including the sandbox, whose generated Java, C++ and C# code is then compiled by ordinary Gradle, CMake and `dotnet` builds. This page describes the build model, the Gradle tasks, the headless generation, the packaging, the sandbox build scripts and the GitHub Actions workflows. To pull generated code into your own application build, see [Integrating Generated Code](Integrating-Generated-Code).
 
 ## Overview
 
@@ -181,7 +181,11 @@ The same mechanism applies to your own models: a build model of your project lis
 
 ## Compiling the generated sandbox code
 
-`packageGeneratedCode` extracts `build/artifacts/mps-vimotest/tests/de.vimotest.sandbox-src.jar` into `build/code-gen/sandbox/` and merges in the hand-written build scripts from `solutions/de.vimotest.sandbox/scripts/`:
+After the MPS build, CI compiles the generated sandbox code once per target language. The hand-written build scripts for this live in `solutions/de.vimotest.sandbox/scripts/` (`java/`, `cpp/`, `csharp/`); they exist only in this one place.
+
+### Packaging (`packageGeneratedCode`)
+
+`packageGeneratedCode` ([script](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/package-generated-code.gradle)) extracts `build/artifacts/mps-vimotest/tests/de.vimotest.sandbox-src.jar` into `build/code-gen/sandbox/` and merges in the hand-written build scripts from `solutions/de.vimotest.sandbox/scripts/`:
 
 | Folder | Taken from the jar | Added from `scripts/` | Build task and command |
 |---|---|---|---|
@@ -190,13 +194,17 @@ The same mechanism applies to your own models: a build model of your project lis
 | `csharp/` | `*.cs` → `src/` | `Sandbox.sln`, `Sandbox.csproj` | `buildCsharpSandboxProject`: `dotnet build Sandbox.sln` |
 | `alf/` | `*.alf` (intermediate folders squashed) | – | none |
 
-Generated XML fixtures and C# `.props` fragments are not copied.
+Generated XML fixtures and C# `.props` fragments are not copied. Empty directories left over from the extraction are deleted.
+
+### Target projects
 
 The scripts define the targets:
 
-- **C++** (`CMakeLists.txt`, C++17): it `include`s the generated per-model `<model>.cmake` fragments, each of which sets `GENERATED_SOURCES`/`GENERATED_HEADERS`, and collects them into the library `sandbox_lib`; the `<model>.tests.cmake` fragments go into the executable `sandbox_tests`, linked against `sandbox_lib` and `gtest_main` (GoogleTest `v1.17.0` via `FetchContent`). The list is maintained by hand: it includes `de.vimotest.sandbox`, `de.vimotest.examples.loginview`, `generationConfig.capitalizedGetterSetterNames`, `.parameterObject` and `.separateViewModelController`; the test fragment of `capitalizedGetterSetterNames` is commented out (`# no tests`). `generationConfig.recordAsClass` has no `.cmake` fragment in `source_gen` and is not included, so its C++ files are copied but not compiled.
-- **Java** (`build.gradle`): plain `java` plugin, JUnit Jupiter 5.7.0 for tests. CI only runs `assemble`, i.e. compiles `src/main/java`; the generated tests are not compiled or executed there. (The MPS build itself already compiles the sandbox `source_gen`, tests included, in `java.compile.de.vimotest.sandbox`.)
-- **C#** (`Sandbox.csproj`): `net9.0`, `MSTest.TestFramework` 3.6.0, warnings `CS0162;CS8603;CS8618;CS0649` suppressed. `dotnet build` compiles sources and generated MSTest classes; tests are not run.
+- **C++** ([`CMakeLists.txt`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/cpp/CMakeLists.txt), C++17): it `include`s the generated per-model `<model>.cmake` fragments, each of which sets `GENERATED_SOURCES`/`GENERATED_HEADERS`, and collects them into the library `sandbox_lib`; the `<model>.tests.cmake` fragments go into the executable `sandbox_tests`, linked against `sandbox_lib` and `gtest_main` (GoogleTest `v1.17.0` via `FetchContent`). The list is maintained by hand: it includes `de.vimotest.sandbox`, `de.vimotest.examples.loginview`, `generationConfig.capitalizedGetterSetterNames`, `.parameterObject` and `.separateViewModelController`; the test fragment of `capitalizedGetterSetterNames` is commented out (`# no tests`), because that model has no test suite and MPS writes no `.tests.cmake` for it. `generationConfig.recordAsClass` does have both fragments in `source_gen` (`de.vimotest.generationConfig.recordAsClass.cmake` and `.tests.cmake`), but `CMakeLists.txt` does not include them, so its C++ files are copied but not compiled ([Known Issues](Known-Issues#c-output-of-recordasclass-is-not-compiled)). The only include directory is `de/vimotest/sandbox`, because generated files include headers of other virtual packages relative to the model's output root (for example `#include "dependencies/LoggerSpy.h"`).
+- **Java** ([`build.gradle`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/java/build.gradle)): plain `java` plugin, `sourceCompatibility = 1.8` (CI runs it on JDK 21). The test source set uses JUnit Jupiter and Vintage 5.7.0 and the Platform Launcher 1.7.0 (`useJUnitPlatform()`). CI only runs `assemble`, i.e. compiles `src/main/java`; the generated tests are not compiled or executed there. (The MPS build itself already compiles the sandbox `source_gen`, tests included, in `java.compile.de.vimotest.sandbox`.)
+- **C#** ([`Sandbox.csproj`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/csharp/Sandbox.csproj)): SDK-style project, `net9.0`, `ImplicitUsings` and `Nullable` enabled, `MSTest.TestFramework` 3.6.0, warnings `CS0162;CS8603;CS8618;CS0649` suppressed. The SDK picks up every `.cs` file below the project folder, so no file list is needed. `dotnet build Sandbox.sln` compiles sources and generated MSTest classes; tests are not run.
+
+The three target jobs stop after the builds, so CI shows that the generated code compiles, not that the scenarios pass ([Known Issues](Known-Issues#generated-sandbox-tests-are-not-executed-in-ci)). To see generated scenarios execute against an application, follow the [Task Manager walkthrough](Sample-TaskManager#running-the-sample).
 
 What the sandbox models contain and which output belongs to which model: [Sample Sandbox and GenConfigs](Sample-Sandbox-and-GenConfigs).
 
@@ -213,7 +221,7 @@ What the sandbox models contain and which output belongs to which model: [Sample
 `workflow-build.yaml` (all jobs on `ubuntu-latest`, JDK 21 Temurin):
 
 1. **`build`**: start `Xvfb :1`; `sh ./gradlew prepareMps`; `sh ./gradlew mpsClean`; `sh ./gradlew mpsBuild`; `sh ./gradlew mpsTest` (with `DISPLAY=:1`); upload `mps-vimotest.zip` as artifact `build-artifacts`; `sh ./gradlew packageGeneratedCode` and upload `build/code-gen` as `vimotest-sandbox-code`; unzip `mps-vimotest.zip` into `build/mps-bundle/dependencies`, zip every plugin folder there and upload the folder as `vimotest-plugins-all`.
-2. **`buildAndTestSandboxJavaCode`** (needs `build`): download `vimotest-sandbox-code`; `sh ./gradlew buildJavaSandboxProject`.
+2. **`buildAndTestSandboxJavaCode`** (needs `build`): download `vimotest-sandbox-code`; `sh ./gradlew buildJavaSandboxProject`. Despite the job name, this runs Gradle `assemble` only.
 3. **`buildCpp`** (needs `build`): CMake `3.29.x`, `CMAKE_PATH` set to it; `sh ./gradlew buildCppSandboxProject`.
 4. **`buildCsharp`** (needs `build`): .NET `9.0.x`; `sh ./gradlew buildCsharpSandboxProject`.
 
@@ -224,4 +232,6 @@ What the sandbox models contain and which output belongs to which model: [Sample
 - [Devkits and GenPlans](Devkits-and-GenPlans): which modules the plugin contains and which plan generates what
 - [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker): the tests `mpsTest` runs
 - [Sample Sandbox and GenConfigs](Sample-Sandbox-and-GenConfigs): the generated sandbox code
-- [Architecture and Generation Pipeline](Architecture-and-Generation-Pipeline)
+- [Integrating Generated Code](Integrating-Generated-Code): using the `.cmake` and `.props` fragments in your own build
+- [Known Issues](Known-Issues#build-and-ci): build and CI limitations
+- [Architecture and Generation Pipeline](Architecture-and-Generation-Pipeline): how the parts fit together

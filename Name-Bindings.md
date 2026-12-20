@@ -2,6 +2,16 @@
 
 Name bindings let you override the names that the ViMoTest generators derive from a model: class and type names, operation names, field and getter names, the C++ namespace and the C++ file base name. They exist so that generated ViewModels, row classes, enums, records, dependencies and test suites can match the naming conventions of an existing production code base. Bindings are node attributes (annotations) that you attach with intentions, plus a `namespace` property on selected concepts. This page describes the interfaces that enable them, the attributes, the precedence against the default naming rules, and what changes in the generated Java, C++ and C#.
 
+**Contents**
+
+- [1. Overview](#1-overview)
+- [2. Capability Interfaces](#2-capability-interfaces)
+- [3. Node Attributes](#3-node-attributes)
+- [4. What the Bindings Control](#4-what-the-bindings-control)
+- [5. Use Cases](#5-use-cases)
+- [6. Sandbox Examples (`de.vimotest.sandbox`, virtual package `bindings`)](#6-sandbox-examples-devimotestsandbox-virtual-package-bindings)
+- [See also](#see-also)
+
 ## 1. Overview
 
 There are two kinds of binding:
@@ -167,7 +177,8 @@ Because derived names start with the *ViewModel class name*, a **Custom Type Nam
 |---|---|
 | Field | `customFieldName` if not empty; else widget prefix + capitalized feature name, with an `is` prefix for boolean features and an `s` suffix for multi-row selection |
 | Getter | `customGetterName` if not empty (verbatim); else the getter derived from `customFieldName` if set; else the getter derived from the default field name. Derived getters are capitalized per `capitalizeOperationNames`. |
-| Setter | derived from the field name, so a `customFieldName` also renames the setter; `customGetterName` has no effect on it |
+
+ViMoTest generates no setters, so a property name binding affects only the field and its getter.
 
 The same rules apply to the custom row features (row handle, tree row level, updating-rows flag), whose default names have no widget prefix where the feature does not need one.
 
@@ -199,7 +210,7 @@ Precedence per target:
 |---|---|---|---|
 | Java | binding, else default (4.1/4.2) | `namespace` ignored; package = model name + virtual package | `<TypeName>.java`; `@customFileName` ignored |
 | C# | binding, else default | `namespace` ignored; namespace = virtual package | `<TypeName>.cs`; `@customFileName` ignored |
-| C++ | binding, else default | `namespace` (own, or inherited per 2.3), else virtual package | `<customBaseFileName>.h/.cpp` (`.hpp` for header-only enum-to-string), else type name; `#include`s of other generated files use the resulting file names |
+| C++ | binding, else default | `namespace` (own, or inherited per 2.3), else virtual package | `<customBaseFileName>.h/.cpp` (`.hpp` for header-only enum-to-string), else type name; the ALFI C++ backend derives each `#include` from the name of the referenced file, so other generated files include the custom name |
 | ALF (`.alf` text output) | binding, else default | virtual package (stereotypes are not printed) | type name |
 
 The GenerationConfig options that interact with bindings are `capitalizeOperationNames` (default names only), `useParameterObjects` (enables the type name binding on commands) and `separateControllerViewModel` (enables type and file name bindings on the `commands` section); see [Generation Config](Generation-Config).

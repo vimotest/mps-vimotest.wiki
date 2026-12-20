@@ -2,6 +2,17 @@
 
 The language `de.vimotest.types` defines the types available to ViMoTest: three primitives, the wrappers `optional<>`, `list<>`, `set<>` and `map<>`, and the user-defined **Enum Types** and **Record Types**. Widgets are the first-class way to model what a view shows. A typed field is the lower-level fallback for state that no widget describes, and it also types command parameters, dependency operations and the extra fields on rows. This page explains where types can be used, how each type is written, what it generates in ALFI, Java, C++ and C#, and how values of the type are written in test scenarios. The concept-by-concept lookup table is [API Reference: Types](API-Reference-Types).
 
+**Contents**
+
+- [Widgets first, typed fields as fallback](#widgets-first-typed-fields-as-fallback)
+- [Where types are used](#where-types-are-used)
+- [Built-in types](#built-in-types)
+- [Record Types](#record-types)
+- [Enums](#enums)
+- [Names, namespaces and custom type info](#names-namespaces-and-custom-type-info)
+- [Checks and editor support](#checks-and-editor-support)
+- [See also](#see-also)
+
 ## Widgets first, typed fields as fallback
 
 A ViewModel's `state` section holds two kinds of entries: widgets (`ViewWidget`) and **primitive fields** (`FieldStructContent`). Both implement `IStructContent`, so they share one list and one namespace.
@@ -78,7 +89,7 @@ The same declarations in the three targets (`LowLevelFields_ViewModel.java`, `.h
 
 ## Built-in types
 
-All built-in types live in virtual package `struct.types.builtin` and extend the abstract `BuiltInType` (which extends ALFI `SyntaxElement` and implements ALFI `TypeName` and `IViMoFieldType`). The ViewModel generator maps them to ALFI type names in the template switch `switch_BuiltInType` (`de.vimotest.viewmodel.generator`, virtual folder `types`).
+The concrete built-in types live in virtual package `struct.types.builtin`. They extend the abstract `BuiltInType` (virtual package `struct.types`), which extends ALFI `SyntaxElement` and implements ALFI `TypeName` and `IViMoFieldType`. The ViewModel generator maps them to ALFI type names in the template switch `switch_BuiltInType` (`de.vimotest.viewmodel.generator`, virtual folder `types`).
 
 ### Primitives: `bool`, `int`, `string`
 
@@ -106,13 +117,16 @@ Scenario `Primitive Field Asserts` in root `LowLevelFields_ViewTests`:
       and MyString == "text"
 ```
 
-Generated Java (`LowLevelFields_ViewTests_Test.java`):
+Generated C++ (`LowLevelFields_ViewTests.cpp`):
 
-```java
-  public void then_MyInt_is_42() {
-    Assert.assertEquals("Expected field 'MyInt' has numeric value <42>, but it was <" + Integer.toString(this.sut.getMyInt()) + ">", Integer.valueOf(this.sut.getMyInt()), this.sut.getMyInt());
+```cpp
+  void LowLevelFields_ViewTests::then_MyInt_is_42()
+  {
+    EXPECT_EQ(42, this->sut->getMyInt()) << std::string("Expected field 'MyInt' has numeric value <42>, but it was <") + std::to_string(this->sut->getMyInt()) + std::string(">");
   }
 ```
+
+The Java test of an `int` field currently compares the actual value with itself instead of with `42`, so it cannot fail; see [Known Issues](Known-Issues).
 
 ### `optional<T>`
 
@@ -160,7 +174,7 @@ Generated Java checks the listed items by index:
 
 ### `set<T>`
 
-**Set Type** (`SetType`, editor `set<T>`) is a collection of unique elements. Child `nestedType` (`IViMoFieldType`, 1) is the element type. The switch maps it to the ALFI collection class `Set<T>`. The sandbox has no `set<>` field, so there is no generated example; the target mapping is ALFI's (see the lowering table in [API Reference: Types](API-Reference-Types)).
+**Set Type** (`SetType`, editor `set<T>`) is a collection of unique elements. Child `nestedType` (`IViMoFieldType`, 1) is the element type. The switch maps it to the ALFI collection class `Set<T>`. The target mapping is ALFI's (see the lowering table in [API Reference: Types](API-Reference-Types)).
 
 ### `map<K, V>`
 
@@ -188,7 +202,7 @@ dependency registry SimpleDependencies {
 | C++ | `virtual bool LogWithResult(std::string message, MyEnum enumValue, std::map<std::string, std::string> parameters) = 0;` |
 | C# | `bool LogWithResult(string message, dependencies.MyEnum enumValue, System.Collections.Generic.IDictionary<string, string> parameters);` |
 
-The sandbox has no test value for a `map<>` or `set<>` field.
+The sandbox has no `set<>` field and no test value for a `map<>` field.
 
 ### Nesting rules
 
@@ -377,33 +391,9 @@ The default operation name is `convert<EnumName>ToString` (`ViewModelGeneratorNa
 | `namespace` | `namespace: <ns>` | C++ namespace of the conversion function (emitted as `<<CustomCppNamespace>>`) |
 | `@customFileName` attribute | `@customFileName '<name>'` (intention **Add Custom File Name**) | Base name of the generated C++ header |
 
-Root `CustomTypeInfoEnum` (virtual package `bindings`) defines all four. Its main editor shows only the symbols:
+The sandbox enum `CustomTypeInfoEnum` (virtual package `bindings`) sets all four: its conversion function becomes `ConvertMyEnumToStr` in the C++ namespace `customtypeinfo_namespace` and the header `MyCustomTypeInfoEnumValuesFile.hpp`, while the enum itself stays in `bindings`. [Name Bindings, §6.3](Name-Bindings#63-customtypeinfoenum-custom-enum-to-string-operation) shows its editor and the generated files for all targets.
 
-```
-enum type CustomTypeInfoEnum
-  symbol SymbolA
-  symbol SymbolB
-```
-
-Its Inspector holds the operation info:
-
-| Setting | Value |
-|---|---|
-| `customOperationName` | `ConvertMyEnumToStr` |
-| `virtualPackage` | `bindings.enumtostring` |
-| `namespace` | `customtypeinfo_namespace` |
-| `@customFileName` | `MyCustomTypeInfoEnumValuesFile` |
-
-Generated output:
-
-| Target | File | Declaration |
-|---|---|---|
-| ALFI | `bindings/enumtostring/ConvertMyEnumToStr.alf` | `namespace bindings:: enumtostring ; activity ConvertMyEnumToStr ( in symbol: CustomTypeInfoEnum ) : String` |
-| Java | `bindings/enumtostring/ConvertMyEnumToStr.java` | `package de.vimotest.sandbox.bindings.enumtostring; public class ConvertMyEnumToStr { public static String ConvertMyEnumToStr(CustomTypeInfoEnum symbol) … }` |
-| C++ | `bindings/enumtostring/MyCustomTypeInfoEnumValuesFile.hpp` | `namespace customtypeinfo_namespace { std::string ConvertMyEnumToStr(bindings::CustomTypeInfoEnum symbol) … }` |
-| C# | `bindings/enumtostring/ConvertMyEnumToStr.cs` | `namespace bindings.enumtostring { public class ConvertMyEnumToStr { public static string Execute(bindings.CustomTypeInfoEnum symbol) … } }` |
-
-The enum itself is unaffected and stays in `bindings` (`CustomTypeInfoEnum.java`, `.h`, `.cs`). For a `RadioButtonGroupWidget`, the info is only allowed when the group is a fixed enumeration. Otherwise the checker reports `Can only define custom EnumToString operation info, if isFixedEnumeration is set`.
+For a `RadioButtonGroupWidget`, the info is only allowed when the group is a fixed enumeration. Otherwise the checker reports `Can only define custom EnumToString operation info, if isFixedEnumeration is set`.
 
 ### Dialog Result Enum
 

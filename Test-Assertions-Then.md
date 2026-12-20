@@ -4,6 +4,8 @@ The **Then** part of a ViMoTest scenario states what must hold after the When ac
 
 All concepts on this page live in the language `de.vimotest.viewmodel.testing`, virtual packages `test.assert`, `test.assert._checkvalues`, `test.assert.widgets.*`, `test.assert.calls`, `test.assert.field` and `test.assert.util`.
 
+**Contents:** [Assertion hierarchy](#assertion-hierarchy) · [Composing assertions in a Then part](#composing-assertions-in-a-then-part) · [Widget assertions](#widget-assertions) · [Row, table and tree assertions](#row-table-and-tree-assertions) · [Field assertions](#field-assertions) · [Dependency call verification](#dependency-call-verification) · [See also](#see-also)
+
 ## Assertion hierarchy
 
 Every Then entry is a `ThenDescriptionWithAssert` (virtual package `test.description`) whose single child `assert` is an `ITestScenarioAssertion`. The interface has exactly three implementations in the project.
@@ -84,23 +86,27 @@ Every generated check carries a message of the form *Expected that &lt;widget ki
 Same check in the three targets (`then_MyFlagWithLabel_..._shows_text_My_Label_`):
 
 ```java
-Assert.assertTrue("Expected that checkbox MyFlagWithLabel is checked, but was <" + ((this.sut.getIsMyFlagWithLabelCheckBoxChecked() ? "checked" : "unchecked")) + ">", this.sut.getIsMyFlagWithLabelCheckBoxChecked());
+Assert.assertTrue("Expected that checkbox MyFlagWithLabel is checked, but was <"
+    + ((this.sut.getIsMyFlagWithLabelCheckBoxChecked() ? "checked" : "unchecked")) + ">",
+    this.sut.getIsMyFlagWithLabelCheckBoxChecked());
 Assert.assertTrue("Expected checkbox MyFlagWithLabel is enabled, but it was disabled", this.sut.getIsMyFlagWithLabelCheckBoxEnabled());
 ```
 ```cpp
-EXPECT_TRUE(this->sut->getIsMyFlagWithLabelCheckBoxEnabled()) << std::string("Expected checkbox MyFlagWithLabel is enabled, but it was disabled");
+EXPECT_TRUE(this->sut->getIsMyFlagWithLabelCheckBoxEnabled())
+    << std::string("Expected checkbox MyFlagWithLabel is enabled, but it was disabled");
 ```
 ```csharp
-Assert.AreEqual("indeterminate (null)", actualCheckValue, "Expected that checkbox MyFlagTriState is indeterminate (null), but was <" + actualCheckValue + ">");
+Assert.AreEqual("indeterminate (null)", actualCheckValue,
+    "Expected that checkbox MyFlagTriState is indeterminate (null), but was <" + actualCheckValue + ">");
 ```
 
-> **Known limitation of the checked-in Java output.** Where an *integer* expectation is compared with an `int` getter, the Java backend emits `Assert.assertEquals(msg, Integer.valueOf(<actual>), <actual>)`, i.e. it compares the actual value with itself. This affects integer row-handle checks, `selected row index`, tree depth / parent index checks and field patterns such as `MyInt == 42` (`LowLevelFields_ViewTests_Test.java`: `Assert.assertEquals(..., Integer.valueOf(this.sut.getMyInt()), this.sut.getMyInt())`). The intermediate ALFI code (`.alf`) and the C++/C# output compare with the literal (`EXPECT_EQ(42, this->sut->getMyInt())`, `Assert.AreEqual(42, this.sut.getMyInt(), ...)`). Row counts and string values are compared correctly in Java.
+> **Current limitation (Java).** Where an integer expectation is compared with an `int` getter (row index handles, `selected row index`, tree depth and parent index, field patterns such as `MyInt == 42`), the generated Java compares the actual value with itself, so these checks always pass; C++ and C# compare with the expected literal. See [Known Issues](Known-Issues).
 
 ## Widget assertions
 
 ### View Widget Assertion and View Widget Checks
 
-A **View Widget Assertion** (`ViewWidgetAssertion`, alias `assert`) references one `widget : ViewWidget` of the suite's target ViewModel and contains one `check : ViewWidgetCheck`. Selecting the widget creates the matching check concept automatically (`WidgetConceptMappingHelper.getCheckConceptForWidgetConcept`), so the user never picks the check concept by hand. The optional `descriptionLabel` is edited in the Inspector (`description:`).
+A **View Widget Assertion** (`ViewWidgetAssertion`, alias `assert`) references one `widget : ViewWidget` of the suite's target ViewModel and contains one `check : ViewWidgetCheck`. Selecting the widget creates the matching check concept automatically, so the user never picks the check concept by hand. The optional `descriptionLabel` is edited in the Inspector (`description:`).
 
 The editor shows `<widget name> <live widget preview> ⟶ <check value texts separated by ", ">`. The preview is drawn from the expected values (a ticked check box, an image, a label text, a radio group).
 
@@ -124,7 +130,7 @@ The editor shows `<widget name> <live widget preview> ⟶ <check value texts sep
 
 ### Feature-based check values
 
-A check value (`WidgetFeatureCheckValue`, implements `IWidgetCheckValue`) asserts one **widget feature**. Each check value concept maps to one feature concept of the widget (`WidgetConceptMappingHelper.getWidgetFeatureConceptForFeatureCheckValueConcept`); it may only be added to a check when the widget declares that feature and the feature's `supported` flag is set (constraint `WidgetFeatureCheckValue.canBeChild` → `ViewWidgetCheck.isFeatureSupported`). Each check value concept may occur at most once per check (checking rule: *"You can only use one … per check"*).
+A check value (`WidgetFeatureCheckValue`, implements `IWidgetCheckValue`) asserts one **widget feature**. Each check value concept maps to one feature concept of the widget; it may only be added to a check when the widget declares that feature and the feature's `supported` flag is set. Each check value concept may occur at most once per check (checking rule: *"You can only use one … per check"*).
 
 | Check value | Alias | Widget feature | Expected value (type) | Editor text after `⟶` | Inspector cell (`expect …`) |
 |---|---|---|---|---|---|
@@ -151,7 +157,7 @@ Rules attached to check values:
 
 ### Which widget offers which check value
 
-The availability follows the feature children declared on the widget concepts in `de.vimotest.viewmodel` (see [Widgets and Sub-Components](Widgets-and-Sub-Components) and [Widget Meta DSL](Widget-Meta-DSL)); a feature whose `supported` flag is off is not offered.
+The availability follows the feature children declared on the widget concepts in `de.vimotest.viewmodel` (see [Widgets and Sub-Components](Widgets-and-Sub-Components) and [Widget Meta-DSL](Widget-Meta-DSL)); a feature whose `supported` flag is off is not offered.
 
 | Widget | enabled | visibility | text | tooltip | text color | is checked | image source | entries | selected choice | selected row | widget rows |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -181,13 +187,13 @@ A single-line text compares the getter with the string; a multi-line text compar
 
 ```java
 List<String> actualMultiLineLines = this.sut.getMultiLineLabelText();
-Assert.assertEquals("Expected that label MultiLine has text with 2 lines, but has " + Integer.toString(actualMultiLineLines.size()), Integer.valueOf(2), Integer.valueOf(actualMultiLineLines.size()));
-Assert.assertEquals("Expected that label MultiLine has text line at index 0 matching <" + "Expected Line 1" + ">, but was <" + actualMultiLineLines.get(1 - 1) + ">", "Expected Line 1", actualMultiLineLines.get(1 - 1));
+Assert.assertEquals("Expected that label MultiLine has text with 2 lines, ...", Integer.valueOf(2), Integer.valueOf(actualMultiLineLines.size()));
+Assert.assertEquals("Expected that label MultiLine has text line at index 0 ...", "Expected Line 1", actualMultiLineLines.get(1 - 1));
 ...
-Assert.assertEquals("Expected that label WithTextColor has text color <" + "blue" + ">, but was <" + this.sut.getWithTextColorLabelTextColor() + ">", "blue", this.sut.getWithTextColorLabelTextColor());
+Assert.assertEquals("Expected that label WithTextColor has text color ...", "blue", this.sut.getWithTextColorLabelTextColor());
 ```
 
-**Check boxes** — a two-state check box compares the boolean getter; a tri-state one maps the nullable value to `"indeterminate (null)"`, `"checked"` or `"unchecked"` and compares strings (see the C++ form above).
+**Check boxes** — a two-state check box compares the boolean getter; a tri-state one maps the nullable value to `"indeterminate (null)"`, `"checked"` or `"unchecked"` and compares strings (see the C# form above).
 
 **Combo boxes** — sandbox root `ComboBoxes_ViewTest`:
 
@@ -201,10 +207,11 @@ Assert.assertEquals("Expected that label WithTextColor has text color <" + "blue
 `entries` asserts the entry count and every entry in order (for entries with a display value, both `DisplayValue` and logical `Value`); `selected choice` compares the selected entry (string for free entries, the generated enum literal for fixed choices; an empty selection is compared with `""`):
 
 ```java
-Assert.assertEquals("Expected that combobox MyOptions has 3 entries, but has " + Integer.toString(actualMyOptionsEntries.size()), Integer.valueOf(3), Integer.valueOf(actualMyOptionsEntries.size()));
-Assert.assertEquals("Expected that combobox MyOptions has entry at index 0 matching <" + "A1" + ">, but was <" + actualMyOptionsEntries.get(1 - 1) + ">", "A1", actualMyOptionsEntries.get(1 - 1));
+Assert.assertEquals("Expected that combobox MyOptions has 3 entries, ...", Integer.valueOf(3), Integer.valueOf(actualMyOptionsEntries.size()));
+Assert.assertEquals("Expected that combobox MyOptions has entry at index 0 ...", "A1", actualMyOptionsEntries.get(1 - 1));
 ...
-Assert.assertEquals("Expected that combobox MyOptionsWithFixedChoices has selected entry <" + "Red" + ">, but was <" + ConvertMyOptionsWithFixedChoicesToString.convertMyOptionsWithFixedChoicesToString(this.sut.getMyOptionsWithFixedChoicesComboBoxSelectedEntry()) + ">", ComboBoxes_ViewModelMyOptionsWithFixedChoicesOption.Red, this.sut.getMyOptionsWithFixedChoicesComboBoxSelectedEntry());
+Assert.assertEquals("Expected that combobox MyOptionsWithFixedChoices has selected entry ...",
+    ComboBoxes_ViewModelMyOptionsWithFixedChoicesOption.Red, this.sut.getMyOptionsWithFixedChoicesComboBoxSelectedEntry());
 ```
 
 **Radio button groups** — sandbox root `RadioButton_ViewTests`. The group check asserts the selected option; the nested `RadioButtonCheck`s (one per radio button, drawn as `⟦n⟧` previews) assert enabled/visible per option:
@@ -215,7 +222,8 @@ Assert.assertEquals("Expected that combobox MyOptionsWithFixedChoices has select
                    ⟦6⟧ OptionC
 ```
 ```java
-Assert.assertEquals("Expected that radio button group Options has selected option <" + "OptionA" + ">, but was <" + ConvertOptionsToString.convertOptionsToString(this.sut.getOptionsRadioButtonGroupSelectedEntry()) + ">", RadioButton_ViewModelOptionsOption.OptionA, this.sut.getOptionsRadioButtonGroupSelectedEntry());
+Assert.assertEquals("Expected that radio button group Options has selected option ...",
+    RadioButton_ViewModelOptionsOption.OptionA, this.sut.getOptionsRadioButtonGroupSelectedEntry());
 Assert.assertFalse("Expected radio button OptionB is disabled, but it was enabled", this.sut.getIsOptionBRadioButtonEnabled());
 ```
 
@@ -303,7 +311,7 @@ row: row handle="0"
 
 The `row handle="…"` part is only shown when the widget's row-handle kind is *string row handle*. Column-level checks (`TableColumnCheck`/`TreeColumnCheck`, e.g. `is not visible` on the `Description` column) are not part of the grid text; they appear in the BDD name as `and Description is not visible` and generate e.g. `Assert.assertFalse("Expected table column Description is hidden, but it was visible", this.sut.getIsMyElementsTableDescriptionColumnVisible());`.
 
-Row-level editing intentions: duplicate, delete, move up/down a row; toggle *ignore cell check*; toggle *ignore column* ([Editor Usability and Checks](Editor-Usability-and-Checks)).
+Editing intentions: duplicate, delete and move up/down a row (table row checks, `TableCheckRow`, only; list and tree row checks do not offer them); toggle *ignore cell check*; toggle *ignore column* ([Editor Usability and Checks](Editor-Usability-and-Checks#25-table-check-rows-and-cells)).
 
 ### How rows are addressed
 
@@ -335,12 +343,12 @@ Sandbox root `TreeViews_ViewTest`, widgets `MyParentIndexRowHandles` and `MyPare
 Generated C++ for the second row of each (`widgetassertions/TreeViews_ViewTest.cpp`):
 
 ```cpp
-EXPECT_EQ(1, row1->getRowIndex()) << std::string("Expected that tree view MyParentIndexRowHandles row at index 1 has rowhandle <1>, but was <") + ...;
-EXPECT_EQ(0, row1->getParentRowIndex()) << std::string("Expected that tree view MyParentIndexRowHandles row at index 1 has parent rowhandle <") + std::to_string(0) + ...;
+EXPECT_EQ(1, row1->getRowIndex()) << std::string("Expected that tree view MyParentIndexRowHandles row at index 1 ...") + ...;
+EXPECT_EQ(0, row1->getParentRowIndex()) << std::string("Expected that tree view ... has parent rowhandle <") + ...;
 ```
 ```java
-Assert.assertEquals("Expected that tree view MyParentStringRowHandles row at index 1 has rowhandle <HANDLE_B>, but was <" + row1.getRowHandle() + ">", "HANDLE_B", row1.getRowHandle());
-Assert.assertEquals("Expected that tree view MyParentStringRowHandles row at index 1 has parent rowhandle <" + "HANDLE_A" + ">, but was <" + row1.getParentRowHandle() + ">", "HANDLE_A", row1.getParentRowHandle());
+Assert.assertEquals("Expected that tree view MyParentStringRowHandles row at index 1 has rowhandle ...", "HANDLE_B", row1.getRowHandle());
+Assert.assertEquals("Expected that tree view ... has parent rowhandle ...", "HANDLE_A", row1.getParentRowHandle());
 ```
 
 ### Generated code for rows
@@ -349,14 +357,14 @@ For each rows check value the generator fetches the row list, asserts its size, 
 
 ```java
 List<ListViews_ViewModelMyStringRowHandlesRow> actualRows = this.sut.getMyStringRowHandlesListRows();
-Assert.assertEquals("Expected that list view MyStringRowHandles has 2 rows, but has " + Integer.toString(actualRows.size()), Integer.valueOf(2), Integer.valueOf(actualRows.size()));
+Assert.assertEquals("Expected that list view MyStringRowHandles has 2 rows, ...", Integer.valueOf(2), Integer.valueOf(actualRows.size()));
 // {
 ListViews_ViewModelMyStringRowHandlesRow row0 = actualRows.get(1 - 1);
-Assert.assertEquals("Expected that list view MyStringRowHandles row at index 0 has rowhandle <ROW0>, but was <" + row0.getRowHandle() + ">", "ROW0", row0.getRowHandle());
-Assert.assertEquals("Expected that label Values has text <" + "A" + ">, but was <" + row0.getValuesLabelText() + ">", "A", row0.getValuesLabelText());
+Assert.assertEquals("Expected that list view MyStringRowHandles row at index 0 has rowhandle ...", "ROW0", row0.getRowHandle());
+Assert.assertEquals("Expected that label Values has text ...", "A", row0.getValuesLabelText());
 // }
 ...
-Assert.assertEquals("Expected that list view MyStringRowHandles has selected row with row handle <" + "ROW1" + ">, but was <" + this.sut.getMyStringRowHandlesListSelectedRow() + ">", "ROW1", this.sut.getMyStringRowHandlesListSelectedRow());
+Assert.assertEquals("Expected that list view MyStringRowHandles has selected row ...", "ROW1", this.sut.getMyStringRowHandlesListSelectedRow());
 ```
 
 A multi-selection (`selected row indices [0,2]`) asserts the size of `get…SelectedRows()` and then each selected handle in order. A cell check with several check values (e.g. text plus `is not visible`, set in the Inspector) emits all of them, even though the grid shows only the text. Ignored cells and ignored columns emit nothing.
@@ -386,14 +394,14 @@ Generated C++ (`widgetassertions/LowLevelFields_ViewTests.cpp`):
 
 ```cpp
 EXPECT_TRUE(this->sut->getMyBool()) << std::string("Expected field 'MyBool' has boolean value <true>, but it was <") + ...;
-EXPECT_EQ(42, this->sut->getMyInt()) << std::string("Expected field 'MyInt' has numeric value <42>, but it was <") + std::to_string(this->sut->getMyInt()) + std::string(">");
+EXPECT_EQ(42, this->sut->getMyInt()) << std::string("Expected field 'MyInt' has numeric value <42>, but it was <") + ...;
 ```
 
 All pattern kinds, their matching semantics and their generated code are described in [Pattern Language](Pattern-Language).
 
 ## Dependency call verification
 
-A **Verify Call** (`DependencyCallAssertion`, alias `verify call`) checks the calls a spy recorded on one operation of a dependency. It references `targetDependency : IReferenceableDependency` and `targetOperation : IOperation`, and holds one **Verify Argument** (`DependencyCallArgumentExpectation`, alias `verify argument`) per operation parameter.
+A **Verify Call** (`DependencyCallAssertion`, alias `verify call`; the editor renders it as `verify called …`) checks the calls a spy recorded on one operation of a dependency. It references `targetDependency : IReferenceableDependency` and `targetOperation : IOperation`, and holds one **Verify Argument** (`DependencyCallArgumentExpectation`, alias `verify argument`) per operation parameter.
 
 **Spying prerequisite.** The `targetDependency` scope offers only dependencies of the target ViewModel's dependency section whose `supportsSpying` flag is set (dependencies, view callbacks and referenced ViewModels all carry the flag). For such a dependency the generator emits a `<Dependency>Spy` class that implements the dependency interface, records each call's arguments in a `<Operation>CallInfos` list and forwards to an optional wrapped implementation; the test environment hands the spy to the test (`testEnvironment.get<Dependency>()`). See [Dependencies and View Callbacks](Dependencies-and-View-Callbacks).
 
@@ -409,9 +417,9 @@ verify called <Dependency>.<Operation> ( <type> <param> == <value | any>, ... ) 
 | range | `isExpectRange=true`, `atLeastCount`, `atMostCount` | `[3..6 times]` | count `>= atLeastCount` and `<= atMostCount` |
 | specific index | `isSpecificIndex=true`, `expectedIndex` | `[3]` | the call at that (1-based) position exists and its arguments match; no count check |
 
-Constraints: counts must be `>= 0`; without range `atMostCount` mirrors `atLeastCount`; with *specific index* both counts read as 1 and range is off. Because a count of `0` is allowed, `[0 times]` is the way to state that an operation was **not** called.
+Constraints: counts must be `>= 0`; without range `atMostCount` mirrors `atLeastCount`; with *specific index* both counts read as 1 and range is off. In range mode, an `atMostCount` smaller than `atLeastCount` is accepted; such an assertion cannot pass. Because a count of `0` is allowed, `[0 times]` is the way to state that an operation was **not** called.
 
-**Arguments.** `expectedValue` is restricted to literal ALFI expressions, `sequence values`, `empty sequence` and `enum value` (`AlfiExpressionScopingHelper.isSupportedExpressionConcept`). An empty `expectedValue` is shown as `any` and accepts every value. A checking rule requires one argument expectation per operation parameter (quick fix fills the missing ones), and each expectation must reference the parameter at its own position (quick fix re-binds it).
+**Arguments.** `expectedValue` is restricted to literal ALFI expressions, `sequence values`, `empty sequence` and `enum value`. An empty `expectedValue` is shown as `any` and accepts every value. A checking rule requires one argument expectation per operation parameter (quick fix fills the missing ones), and each expectation must reference the parameter at its own position (quick fix re-binds it).
 
 Sandbox root `VerifyDependencyCallViewModelTests` (package `dependencies.calls`):
 
@@ -440,9 +448,9 @@ var spy = this.testEnvironment.getLogger();
 for (int callInfoIndex = 0; callInfoIndex <= spy.LogCallInfos.Count; callInfoIndex++)
 {
     var callInfo = spy.LogCallInfos[callInfoIndex - 1];
-    Assert.AreEqual("my log", callInfo.messageValue, "Logger.Log Call[" + Convert.ToString(callInfoIndex) + "]: Expected argument value 'message' is <" + "my log" + "> but was <" + callInfo.messageValue + ">");
+    Assert.AreEqual("my log", callInfo.messageValue, "Logger.Log Call[" + Convert.ToString(callInfoIndex) + "]: ...");
 }
-Assert.AreEqual(1, spy.LogCallInfos.Count, "Expected that Logger.Log was called exactly 1 times, but was " + Convert.ToString(spy.LogCallInfos.Count));
+Assert.AreEqual(1, spy.LogCallInfos.Count, "Expected that Logger.Log was called exactly 1 times, but was " + ...);
 ```
 
 Specific index (Java):
@@ -451,20 +459,20 @@ Specific index (Java):
 LoggerSpy spy = this.testEnvironment.getLogger();
 if (3 < spy.LogCallInfos.size()) {
   LoggerSpy.LogCallInfo callInfo = spy.LogCallInfos.get(3 - 1);
-  Assert.assertEquals("Logger.Log Call[" + Integer.toString(3) + "]: Expected argument value 'message' is <" + "my log" + "> but was <" + callInfo.messageValue + ">", "my log", callInfo.messageValue);
+  Assert.assertEquals("Logger.Log Call[" + Integer.toString(3) + "]: ...", "my log", callInfo.messageValue);
 } else {
-  Assert.assertTrue("Expected a call to Logger.Log at index [3], but it was only called " + Integer.toString(spy.LogCallInfos.size()) + " times", false);
+  Assert.assertTrue("Expected a call to Logger.Log at index [3], but it was only called " + ... + " times", false);
 }
 ```
 
 Range: `Expected that Logger.Log was called at least 3 times, …` / `… at most 6 times, …` as two boolean checks.
 
-> **Limitation of the current templates (all targets).** The intermediate ALFI code iterates `for ( callInfoIndex in 0 .. size )` with 1-based list access, which every backend renders as a loop from `0` to `size` inclusive reading element `callInfoIndex - 1`; the first iteration therefore reads index `-1`. The specific-index guard `index < size` requires one call more than the index needs. Both patterns are visible in the checked-in Java, C++ and C# output of `VerifyDependencyCallViewModelTests`.
+> **Current limitation (all targets).** The argument loop shown above runs from `0` to the call count inclusive and reads element `callInfoIndex - 1`, so its first iteration reads index `-1`; the specific-index guard `index < size` requires one call more than the index needs. See [Known Issues](Known-Issues).
 
 ## See also
 
 - [Pattern Language](Pattern-Language) — patterns used by field assertions
 - [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL), [Test Contexts (Given)](Test-Contexts-Given), [Test Actions (When)](Test-Actions-When)
-- [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets), [Widget Meta DSL](Widget-Meta-DSL)
+- [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets), [Widget Meta-DSL](Widget-Meta-DSL)
 - [Dependencies and View Callbacks](Dependencies-and-View-Callbacks)
 - [API Reference: Testing](API-Reference-Testing)

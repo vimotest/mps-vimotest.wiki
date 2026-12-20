@@ -2,6 +2,19 @@
 
 The Widget Meta-DSL (`de.vimotest.widgetdsl`) is a small language for language developers. It declares ViMoTest's widget vocabulary abstractly: which **features** (state such as *checked* or *enabled*), which **commands** (user interactions such as *click*) and which **widgets** and **sub-components** exist and how they combine. The plugin action **Generate Widgets** turns these definitions into concept declarations, editor components, behaviors, constraints and substitute menus in the ViewModel and testing languages. **Check Widgets** then verifies that the hand-maintained languages still match the definitions. This page explains the language, the standard catalog and the generation pipeline. It also shows which parts are generated and which you must write by hand.
 
+**Contents**
+
+- [1. Moving parts](#1-moving-parts)
+- [2. The language `de.vimotest.widgetdsl`](#2-the-language-devimotestwidgetdsl)
+- [3. The standard catalog](#3-the-standard-catalog)
+- [4. Generate Widgets: from definition to language](#4-generate-widgets-from-definition-to-language)
+- [5. Check Widgets](#5-check-widgets)
+- [6. Generated vs. manual](#6-generated-vs-manual)
+- [7. Walkthroughs](#7-walkthroughs)
+- [8. Limitations and pitfalls](#8-limitations-and-pitfalls)
+- [9. What the standard widgets have beyond the Meta-DSL](#9-what-the-standard-widgets-have-beyond-the-meta-dsl)
+- [See also](#see-also)
+
 ## 1. Moving parts
 
 | Module | Kind | Role in the pipeline |
@@ -123,7 +136,7 @@ widget ComboBox
 
 ### 2.4 Widget Sub-Component Definition
 
-A **sub component** (`WidgetSubComponentDefinition`) extends `WidgetDefinition` and is contained only in a widget's `subComponents`. It has one extra property, `isMany` (Inspector `isMany:`; rendered as a trailing `[*]`). It tells the checker whether the parent concept links to one instance (`<sub>Widget` / `<sub>Check`) or to many (pluralized: `tableColumnWidgets`, `tableColumnChecks`).
+A **sub-component** (`WidgetSubComponentDefinition`, alias `sub component`) extends `WidgetDefinition` and is contained only in a widget's `subComponents`. It has one extra property, `isMany` (Inspector `isMany:`; rendered as a trailing `[*]`). It tells the checker whether the parent concept links to one instance (`<sub>Widget` / `<sub>Check`) or to many (pluralized: `tableColumnWidgets`, `tableColumnChecks`).
 
 The `short name:` line is editable, but the `package:` line is shown only on root widgets. A sub-component therefore keeps the constructor default `widgets`. Editor rendering (inside catalog root `TableView`):
 
@@ -141,7 +154,7 @@ The `short name:` line is editable, but the `package:` line is shown only on roo
 
 ## 3. The standard catalog
 
-The model `de.vimotest.widgetdsl.widgets` holds 29 roots: 13 features, 6 commands and 10 widgets with 3 sub-components. The plugin refers to the model by its fixed model reference `r:5ff2bc6a-6b5a-4857-b90b-1da477d1b173`. It is the only catalog the actions process, and they are enabled only on this model. The lookup tables with every value are in [API Reference: Widgets, §3](API-Reference-Widgets#3-standard-widget-catalog-devimotestwidgetdslwidgets). Below is the catalog as the editor renders it.
+The model `de.vimotest.widgetdsl.widgets` holds 29 roots: 13 features, 6 commands and 10 widgets with 3 sub-components. The plugin refers to the model by a fixed model reference. It is the only catalog the actions process, and they are enabled only on this model. The lookup tables with every value are in [API Reference: Widgets, §3](API-Reference-Widgets#3-standard-widget-catalog-devimotestwidgetdslwidgets). Below is the catalog as the editor renders it.
 
 All 13 features have the layout shown in [§2.2](#22-widget-feature-definition); their values are listed in the API reference.
 
@@ -162,7 +175,7 @@ command SelectEntry
   short name select entry
 ```
 
-`Load` is not referenced by any widget. It stands for the ViewModel-level *load view* command; see [§9](#9-what-the-standard-widgets-have-beyond-the-meta-dsl).
+`Load` is not referenced by any widget. It stands for the ViewModel-level Load command, the concept `LoadCommand` (alias `load view model`). Its short name `load view` became the alias of the deprecated test action `LoadCommandAction`; see [§9](#9-what-the-standard-widgets-have-beyond-the-meta-dsl).
 
 Widgets, verbatim (`<< ... >>` is an empty collection; `[*]` after a sub-component marks `isMany = true`):
 
@@ -382,7 +395,7 @@ Names use the definition's `name` (`<N>`); `<n>` is the decapitalized name. "Pac
 
 | Root | Kind | Target model | Package | Generated content |
 |---|---|---|---|---|
-| `<N>Command` | Concept | `viewmodel.structure` | `commands` | extends `ViewWidgetCommand`; alias = `shortName`. See the naming defect in [§8](#8-limitations-and-pitfalls). |
+| `<N>Command` | Concept | `viewmodel.structure` | `commands` | extends `ViewWidgetCommand`; alias = `shortName`. See the naming limitation in [§8](#8-limitations-and-pitfalls). |
 | `<N>Command_Behavior` | Behavior | `viewmodel.behavior` | `commands` | Only if at least one command ref has `operates on feature`. Contains `getFeatureToOperateOn()` with one `exactly <W>Widget : return this.getWidget().children.ofConcept<<F>Feature>.first;` case per such ref. |
 | `<N>CommandAction` | Concept | `testing.structure` | `test.actions` | extends `ViewWidgetCommandAction`; alias = `shortName`. |
 | `<N>CommandAction_Behavior` | Behavior | `testing.behavior` | `test.actions` | `canReferenceWidget()` with one statement per widget using the command. If the ref has `operates on feature`, it is `if (widget as <W>Widget.<f>Feature.supported) return true;`; otherwise `if (widget.isInstanceOf(<W>Widget)) return true;`. |
@@ -575,20 +588,20 @@ Details: [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker).
 ### Adding a new command
 
 1. Create a `command` root and add `-> <Command>` (with `operates on feature` / `can execute by feature`) to the widgets.
-2. Run **Generate Widgets**. Because of the naming defect below, check the result: the structure concept must be named `<N>Command`.
+2. Run **Generate Widgets**. Because of the naming limitation in [§8](#8-limitations-and-pitfalls), check the result: the structure concept must be named `<N>Command`.
 3. By hand, for each existing widget: add `<c>Command : <N>Command [0..1]`, the cell in `<W>Widget_Commands_EC`, and if needed a case in `getFeatureToOperateOn()` and `canReferenceWidget()`.
 4. By hand: the command's operation name and parameters, the action's properties, editor and `toText()`, and the target-code templates.
 5. Run **Check Widgets**.
 
 ## 8. Limitations and pitfalls
 
-- **Command naming defect.** `CommandGenerator.generateConcepts()` assigns the concept name `getBehaviorName(...)`, so a new command's structure concept is created as `<N>Command_Behavior` instead of `<N>Command`. All lookups use `<N>Command`. So for a new command, the behavior's concept reference and the widget command links stay empty until you rename the concept and set them. The checker reports *"has invalid command type"* or a missing command link.
+Generator defects of the plugin are collected on [Known Issues](Known-Issues). The points below are what you meet when you run the actions.
+
+- **Command naming.** A new command's structure concept is currently created as `<N>Command_Behavior` instead of `<N>Command`. Rename it, then set the behavior's concept reference and the widget command links; until then the checker reports *"has invalid command type"* or a missing command link.
 - **Order of generators.** `WidgetGenerator` runs before `CommandGenerator`. On the run that creates both a widget and a new command, the widget's command link has no target yet.
-- **Deleted roots come back.** There is no exclusion list. Any expected root name that is missing is created again on the next run. Currently not present (and therefore re-created by a run):
-  - `CheckBoxCheck_Constraints`
-  - the `I<W>CheckValue_SubstituteMenu` of `CheckBox`, `Label`, `Image` and `ListView`
-  - `TableColumnWidget_Commands_EC`, `TreeColumnWidget_Features_EC` and `TreeColumnWidget_Commands_EC`
-  - `CheckCommandAction_Behavior`
+- **Roots are matched by their stored name.** A run looks up existing roots by their `name` property and creates every expected root whose name it does not find. There is no exclusion list. This has two effects on the current languages:
+  - Deleted or never-created roots are created. Today this applies to `TableColumnWidget_Commands_EC`, `TreeColumnWidget_Features_EC` and `TreeColumnWidget_Commands_EC`.
+  - Hand-made roots that have no stored name are not recognized, so a run adds a **second** root for the same concept next to them. This applies to `CheckBoxCheck_Constraints`, the default substitute menus of `ICheckBoxCheckValue`, `ILabelCheckValue`, `IImageCheckValue` and `IListViewCheckValue`, and `CheckCommandAction_Behavior`. Delete the duplicates after the run.
 - **Helper edits are lost.** In `CommandConceptMappingHelper.getCommandConceptForCommandActionConcept`, the `LoadCommandAction` case is commented out by hand, because `LoadCommand` is not a `ViewWidgetCommand`. A run re-creates the case.
 - **Commands without `operates on feature` get no `<N>Command_Behavior`**. This applies to `ClickCommand` and `LoadCommand`.
 - `canExecuteByFeature` and `defaultSupported` have no effect on generation or checking.
@@ -605,7 +618,7 @@ The widget concepts themselves are documented in [Widgets and Sub-Components](Wi
 | Feature content | Every feature concept's own state, e.g. `CheckedFeature.defaultIsChecked` / `supportsTriState`, `TextFeature.defaultText`, `SelectedRowFeature.supportMultipleSelectedRows`, and the interfaces `ICanHaveMultipleValues`, `IRowBasedFeature`, `IProvideComboBoxConfig`. |
 | Custom features | `RowHandleCustomFeature`, `TreeRowLevelCustomFeature`, `UpdatingRowsFlagCustomFeature` (extend `CustomFeature`, not `ViewWidgetFeature`). |
 | Check values and actions | Expected values (`CheckedCheckValue.expectedIsChecked`, ...), `IHasRowHandle` on `SelectedRowCheckValue` and `SelectRowCommandAction` (row handles), `CheckCommandAction.checked`. Alias `hierarchic widget rows` on `WidgetTreeRowsCheckValue` (catalog: `widget rows`). |
-| `Load` command | `LoadCommand` extends `AbstractParameterizedCommand`, not `ViewWidgetCommand`, and has `hasParameters` and `contents`. Only `LoadCommandAction` follows the generated pattern. See [Commands and Operations](Commands-and-Operations). |
+| `Load` command | `LoadCommand` extends `AbstractParameterizedCommand`, not `ViewWidgetCommand`, and has `hasParameters` and `contents`. Only `LoadCommandAction` (deprecated; tests use `call command`) follows the generated pattern. See [Commands and Operations](Commands-and-Operations). |
 | Packages | Command actions live in `test.actions.base` (generated: `test.actions`). Row widget checks use `test.assert.widgets.structures.{listview,tableview,treeview}`, columns `widgets.structures.column`, and RadioButton `widgets.choices` (catalog: `widgets`). The checker accepts these because it only requires the catalog package as a substring. |
 
 ## See also

@@ -9,6 +9,13 @@ Four modules define the widget vocabulary and its presentation inside MPS.
 | `de.vimotest.mpswidgets` | Language | MPS editor-language extension providing custom cell models and button helpers |
 | `de.vimotest.mpswidgets.runtime` | Solution | Runtime Swing/AWT-backed MPS `EditorCell` implementations for projectional widget rendering |
 
+**Contents**
+
+- [1. Design Intent](#1-design-intent)
+- [2. `de.vimotest.widgetdsl` Metamodel Reference](#2-devimotestwidgetdsl-metamodel-reference)
+- [3. Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)](#3-standard-widget-catalog-devimotestwidgetdslwidgets)
+- [4. `de.vimotest.mpswidgets` & Runtime Reference](#4-devimotestmpswidgets--runtime-reference)
+
 ---
 
 ## 1. Design Intent
@@ -20,7 +27,7 @@ Four modules define the widget vocabulary and its presentation inside MPS.
    - `ViewWidgetCommand` concepts and `getFeatureToOperateOn` behavior (e.g., `CheckCommand`)
    - Testing assertion concepts (`<Widget>Check`, `I<Widget>CheckValue`, `<Feature>CheckValue`) and action concepts (`<Command>CommandAction`)
    - Bidirectional concept-mapping helpers (`WidgetConceptMappingHelper`, `CommandConceptMappingHelper`)
-   - Supporting roots: feature/command editor components, `<Widget>_Behavior`, `<Widget>Check_Constraints`, `I<Widget>CheckValue_SubstituteMenu`, inspector and expectation-cell editor components (full list in [§2.1](#21-generated-roots-per-definition))
+   - Supporting roots: feature/command editor components, `<Widget>_Behavior`, `<Widget>Check_Constraints`, `I<Widget>CheckValue_SubstituteMenu`, inspector and expectation-cell editor components (full list in [Widget Meta-DSL, §4.3](Widget-Meta-DSL#43-what-is-generated))
 
    Generation is create-only: a root is created only if no root of that name exists, and existing roots are never updated. The two mapping helpers are the exception; every run deletes and rebuilds them. The [Widget Meta-DSL](Widget-Meta-DSL) guide explains the pipeline and which parts stay manual.
 3. **MPS editor authors** use custom cells to draw checkboxes, radio buttons, dropdowns and tables in the projectional editor. A checkbox click or Space keypress edits the model through its accessor. [Checkbox implementation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1199-L1500) · [Keyboard handling](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1910-L1970)
@@ -29,7 +36,7 @@ Four modules define the widget vocabulary and its presentation inside MPS.
 
 ```mermaid
 flowchart LR
-    subgraph MetaDSL["Meta-DSL: de.vimotest.widgetdsl & de.vimotest.widgetdsl.widgets"]
+    subgraph CatalogDSL["Meta-DSL: de.vimotest.widgetdsl & de.vimotest.widgetdsl.widgets"]
         WD["WidgetDefinition\n(e.g. CheckBox, TableView)"]
         WSC["WidgetSubComponentDefinition\n(e.g. TableColumn, RadioButton)"]
         WFR["WidgetFeatureDefinitionRef\n(inherentFeature: boolean)"]
@@ -69,7 +76,7 @@ flowchart LR
         CMCB["CellModel_CheckBox &\nButtonCellModelCreator"]
     end
 
-    MetaDSL -->|"scaffolds & checks"| GEN
+    CatalogDSL -->|"scaffolds & checks"| GEN
     GEN -->|"generates / validates"| ViewModel
     VW -->|"createEditorCell()"| CELLS
     VCHK -->|"applyOn*()"| CELLS
@@ -120,7 +127,7 @@ Declares a child widget owned by a composite `WidgetDefinition` (maps to a `SubC
 - **Extends**: `WidgetDefinition`
 - **Properties**:
   - Inherits `name`, `shortName`, `package`, and children `features`, `commands`, `subComponents` from `WidgetDefinition`.
-  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name ending in `Widgets`, such as `tableColumnWidgets`, `treeColumnWidgets`, or `radioButtonWidgets`); when `false`, a singular subcomponent. Only `WidgetChecker` reads it. The generators create neither the parent link nor the sub-check link; both are maintained by hand.
+  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name ending in `Widgets`, such as `tableColumnWidgets`, `treeColumnWidgets`, or `radioButtonWidgets`); when `false`, a singular sub-component. Only `WidgetChecker` reads it. The generators create neither the parent link nor the sub-check link; both are maintained by hand.
   - `package` is not editable in the main editor (the `package:` line appears only on roots), so sub-components keep the constructor default `widgets`. `WidgetGenerator` generates sub-components like widgets: the concept extends `ViewWidget`, and `SubComponentViewWidget` must be set by hand.
 - **Editor & Inspector**:
   - Main editor embeds `WidgetDefinition_EC` horizontally and appends a read-only `[*]` indicator when `isMany` is `true`.
@@ -162,7 +169,7 @@ Rootable concept declaring a user interaction command (maps to `<Name>Command` i
   - `shortName` (`string`) — Alias used in editors and generated concepts (e.g., `"fill text"`).
 - **Editor (`CommandDefinition_Editor`)**:
   - Renders `command <name>` and an indented line `short name <shortName>`.
-- **Known defect**: `CommandGenerator` names a newly created command structure concept `<Name>Command_Behavior` instead of `<Name>Command`. Rename it by hand ([details](Widget-Meta-DSL#8-limitations-and-pitfalls)).
+- **Current limitation**: **Generate Widgets** names a newly created command structure concept `<Name>Command_Behavior` instead of `<Name>Command`; rename it by hand ([details](Widget-Meta-DSL#8-limitations-and-pitfalls), [Known Issues](Known-Issues)).
 
 ### `CommandDefinitionRef`
 Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links it to the widget features it modifies and depends on.
@@ -180,37 +187,13 @@ Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links 
 
 ### 2.1 Generated Roots per Definition
 
-Root names that **Generate Widgets** creates when missing. `<N>` = definition name, `<P>` = widget `package`. Model names are abbreviated: `vm` = `de.vimotest.viewmodel`, `vmt` = `de.vimotest.viewmodel.testing`. The [Widget Meta-DSL guide](Widget-Meta-DSL#43-what-is-generated) describes the generated contents.
-
-| Definition | Root name | Kind | Model | Virtual package |
-|---|---|---|---|---|
-| Feature | `<N>Feature` | ConceptDeclaration (extends `ViewWidgetFeature`) | `vm.structure` | `features` |
-| Feature | `<N>Feature_Indication_EC` | EditorComponentDeclaration | `vm.editor` | `features` |
-| Feature | `<N>CheckValue` | ConceptDeclaration (extends `WidgetFeatureCheckValue`) | `vmt.structure` | `test.assert._checkvalues` |
-| Feature | `<N>CheckValue_expectationCell_EC` | EditorComponentDeclaration | `vmt.editor` | `test.assert._checkvalues` |
-| Widget / sub-component | `<N>Widget` | ConceptDeclaration (extends `ViewWidget`) | `vm.structure` | `<P>` |
-| Widget / sub-component | `<N>Widget_Features_EC`, `<N>Widget_Commands_EC` | EditorComponentDeclaration | `vm.editor` | `<P>` |
-| Widget / sub-component | `<N>Widget_Behavior` | ConceptBehavior | `vm.behavior` | `<P>` |
-| Widget / sub-component | `I<N>CheckValue` | InterfaceConceptDeclaration (extends `IWidgetCheckValue`) | `vmt.structure` | `test.assert.<P>` |
-| Widget / sub-component | `I<N>CheckValue_SubstituteMenu` | SubstituteMenu | `vmt.editor` | `test.assert.<P>` |
-| Widget / sub-component | `I<N>CheckValue_Behavior` | ConceptBehavior (abstract `applyOn<N>`) | `vmt.behavior` | `test.assert.<P>` |
-| Widget / sub-component | `<N>Check` | ConceptDeclaration (extends `ViewWidgetCheck`, `checks [1..*]`) | `vmt.structure` | `test.assert.<P>` |
-| Widget / sub-component | `<N>Check_Constraints` | ConceptConstraints (`can be child`) | `vmt.constraints` | `test.assert.<P>` |
-| Widget / sub-component | `<N>Check_Inspector_Checks_EC` | EditorComponentDeclaration | `vmt.editor` | `test.assert.<P>` |
-| Widget / sub-component | `<N>Check_Behavior` | ConceptBehavior | `vmt.behavior` | `test.assert.<P>` |
-| Command | `<N>Command` | ConceptDeclaration (extends `ViewWidgetCommand`) | `vm.structure` | `commands` |
-| Command | `<N>Command_Behavior` (only with `operatesOnFeature`) | ConceptBehavior | `vm.behavior` | `commands` |
-| Command | `<N>CommandAction` | ConceptDeclaration (extends `ViewWidgetCommandAction`) | `vmt.structure` | `test.actions` |
-| Command | `<N>CommandAction_Behavior` | ConceptBehavior | `vmt.behavior` | `test.actions` |
-| Whole catalog | `WidgetConceptMappingHelper`, `CommandConceptMappingHelper` | ClassConcept (rebuilt every run) | `vmt.behavior` | `util.widgets` |
-
-Packages and aliases can be changed by hand after generation. For example, the command actions now live in `test.actions.base`.
+**Generate Widgets** creates, for every feature, widget, sub-component and command definition, a fixed set of roots in `de.vimotest.viewmodel` and `de.vimotest.viewmodel.testing` when they are missing (for example `<N>Feature`, `<N>Widget`, `<N>Check`, `<N>Command`, `<N>CommandAction`), plus the two mapping helpers for the whole catalog. The complete table with root names, kinds, target models, virtual packages and contents is in [Widget Meta-DSL, §4.3](Widget-Meta-DSL#43-what-is-generated).
 
 ---
 
 ## 3. Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)
 
-The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets, three nested subcomponents, 13 features and six commands. [Standard widget catalog](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps)
+The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets, three nested sub-components, 13 features and six commands. [Standard widget catalog](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps)
 
 ### Widget Features (`WidgetFeatureDefinition`)
 
@@ -219,8 +202,8 @@ The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets,
 | Name | `shortName` | `tooltipMnemonic` | `tooltipMnemonicColor` | Meaning / Role in ViewModels |
 |---|---|---|---|---|
 | `Checked` | `is checked` | `C` | `lightBlue` | Boolean or tri-state (`NullableBoolean`) check state of a toggleable control |
-| `Visibility` | `visibility` | `V` | `lightGray` | Whether the widget or subcomponent is visible in the UI |
-| `Enabled` | `enabled` | `E` | `darkGray` | Whether the widget or subcomponent is enabled/interactive |
+| `Visibility` | `visibility` | `V` | `lightGray` | Whether the widget or sub-component is visible in the UI |
+| `Enabled` | `enabled` | `E` | `darkGray` | Whether the widget or sub-component is enabled/interactive |
 | `Text` | `text` | `T` | *(unset / default)* | Displayed or editable text (`SingleOrMultiLineString`) |
 | `ImageSource` | `image source` | `I` | `magenta` | Bound `ImageDefinition` (and optional `ClosedImageSet`) for an image widget |
 | `SelectedRow` | `selected row` | `s` | `orange` | Currently selected row(s) in row-based containers (`ListView`, `TableView`, `TreeView`) |
@@ -239,13 +222,18 @@ The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets,
 | `Check` | `check` | Toggles or sets the check state of a `CheckBox` |
 | `Click` | `click` | Invokes a click action on a `Button` |
 | `FillText` | `fill text` | Enters text into a `TextBox` or editable `ComboBox` |
-| `Load` | `load view` | ViewModel-level command (`LoadCommand` / `LoadCommandAction`) to load/initialize a ViewModel; not attached to a specific widget via `CommandDefinitionRef`. `LoadCommand` extends `AbstractParameterizedCommand`, not `ViewWidgetCommand` |
+| `Load` | `load view` | ViewModel-level command to load/initialize a ViewModel; not attached to a specific widget via `CommandDefinitionRef`. See the note below the table |
 | `SelectRow` | `select row` | Selects a row in a `ListView`, `TableView`, or `TreeView` |
 | `SelectEntry` | `select entry` | Selects an entry in a `ComboBox` or `RadioButtonGroup` |
 
+**`load view` versus `load view model`.** The catalog entry `Load` has two counterparts in the languages, with different keywords:
+
+- `LoadCommand` (alias `load view model`) is the command in the ViewModel's `commands` block. It extends `AbstractParameterizedCommand`, not `ViewWidgetCommand`; see [Commands and Operations](Commands-and-Operations#load-command).
+- `LoadCommandAction` (alias `load view`, the catalog short name) is the matching test action. It is **deprecated**: scenarios invoke a Load command with `call command`, for example `call command LoadViewModel`; see [Test Actions (When)](Test-Actions-When).
+
 ### Widget Definitions (`WidgetDefinition` & `WidgetSubComponentDefinition`)
 
-| Widget | `shortName` | `package` | Inherent Features | Optional Features | Supported Commands (`operatesOn` / `canExecuteBy`) | SubComponents (`isMany`) |
+| Widget | `shortName` | `package` | Inherent Features | Optional Features | Supported Commands (`operatesOn` / `canExecuteBy`) | Sub-components (`isMany`) |
 |---|---|---|---|---|---|---|
 | `CheckBox` | `checkbox` | `widgets.checkbox` | `Checked` | `Text`, `Visibility`, `Enabled` | `Check` (`Checked` / `Enabled`) | *None* |
 | `Label` | `label` | `widgets.standard` | `Text` | `Enabled`, `Visibility`, `ToolTip`, `TextColor` | *None* | *None* |
@@ -258,9 +246,9 @@ The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets,
 | `TableView` | `table view` | `widgets.structures` | `WidgetTableRows` | `SelectedRow`, `Visibility`, `Enabled` | `SelectRow` (`SelectedRow` / `Enabled`) | `TableColumn` (`true`) |
 | `TreeView` | `tree view` | `widgets.structures` | `WidgetTreeRows` | `SelectedRow`, `Visibility`, `Enabled` | `SelectRow` (`SelectedRow` / `Enabled`) | `TreeColumn` (`true`) |
 
-#### SubComponent Details
+#### Sub-Component Details
 
-| Parent Widget | SubComponent Name | `shortName` | `package` | `isMany` | Inherent Features | Optional Features | Commands |
+| Parent Widget | Sub-component name | `shortName` | `package` | `isMany` | Inherent Features | Optional Features | Commands |
 |---|---|---|---|---|---|---|---|
 | `RadioButtonGroup` | `RadioButton` | `radio button` | `widgets` | `true` | *None* | `Visibility`, `Enabled` | *None* |
 | `TableView` | `TableColumn` | `table column` | `widgets` | `true` | *None* | `Text`, `Visibility`, `Enabled` | *None* |

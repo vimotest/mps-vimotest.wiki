@@ -4,6 +4,15 @@ A **generation config** (`GenerationConfig`) is a root node that holds eight Boo
 
 Both concepts belong to the language `de.vimotest.viewmodel` (virtual folder `util`). Neither one produces any code itself: the ViewModel generator drops both roots (`abandon roots` in the mapping configuration `main`) and only reads their values.
 
+**Contents**
+
+- [Creating a config](#creating-a-config)
+- [Switch reference](#switch-reference)
+- [The switches in detail](#the-switches-in-detail)
+- [Lookup and scoping rules](#lookup-and-scoping-rules)
+- [Interplay between switches](#interplay-between-switches)
+- [See also](#see-also)
+
 ## Creating a config
 
 Add a root of the concept **generation config** to the model that contains your ViewModels and test suites. The model needs the `de.vimotest.viewmodel` language, which the ViMoTest devkit provides (see [Devkits and GenPlans](Devkits-and-GenPlans)). The editor shows one checkbox per switch. Toggle a switch by clicking its checkbox (the `[x]`/`[ ]` cell). This is the config of the model `de.vimotest.generationConfig.parameterObject`, as the editor renders it:
@@ -89,7 +98,7 @@ virtual bool GetIsMyFlagCheckBoxChecked();
 virtual std::vector<std::shared_ptr<CapitalizedGetterNames_ViewModelMyElementsRow>> GetMyRows();
 ```
 
-The row class `CapitalizedGetterNames_ViewModelMyElementsRow` gets `GetHeaderLabelText()` and `GetMyRowHandle()`. The example ViewModel declares no commands, so the sandbox has no capitalized command in its output. That case follows from the name helper (`ViewModelGeneratorNameHelper.getOperationName`).
+The row class `CapitalizedGetterNames_ViewModelMyElementsRow` gets `GetHeaderLabelText()` and `GetMyRowHandle()`. Command operations follow the same rule: with the switch on, `LoadViewModel` stays `LoadViewModel()`. The example ViewModel declares no commands, so its output shows getters only.
 
 ### use parameter objects for command parameters (`useParameterObjects`)
 
@@ -132,7 +141,7 @@ ParameterObjectCommand_ViewModel::LoadViewParams loadViewModelParameters = { std
 this->sut->loadViewModel(loadViewModelParameters);
 ```
 
-**Limit.** The command template (`reduce_Base_Command`) checks only the switch, not whether the command has parameters. The test generator, on the other hand, builds a parameter object only for actions whose command has parameters. The sandbox has no parameterless command under this switch, so that combination is untested.
+**Commands without parameters.** The ViewModel generator applies the switch to **every** command. Its command template (`reduce_Base_Command`) tests only the switch, not whether the command has parameters. A click command, or a load or generic command without **has parameters**, therefore also gets a nested parameter type, with no fields, and the single `parameters` argument. Concretely: a click command on the button `Ok` produces an empty `OkButtonClickedParameters` type and `okButtonClicked(OkButtonClickedParameters parameters)`. The test generator builds a parameter object only when the command has parameters, so the generated test calls `okButtonClicked()` without an argument. This is a current limitation (see [Known Issues](Known-Issues)): under this switch, use only commands that have parameters, or give the hand-written ViewModel an overload without arguments. A custom type name cannot be set on such an empty type (see above).
 
 ### generate separated ViewModel controller (`separateControllerViewModel`)
 
@@ -214,7 +223,7 @@ Every row-based widget always contains the flag feature (cardinality 1), but the
 | off (sandbox) | `auto actualRows = this->sut->getMyFlagsListRows();` (copies the vector) |
 | on | `actualRows` declared as a reference local (`auto&`) |
 
-**Use it when** your hand-written C++ ViewModel returns its rows as `std::vector<…>&`, so the test binds to the ViewModel's list instead of copying it. In the C++ headers that ViMoTest generates, the getters return the vector by value, for example `virtual std::vector<std::shared_ptr<…Row>> getMyFlagsListRows();`. A non-const `auto&` cannot bind to such a return value, so you need your own getter signature to use this switch. No sandbox model enables it, so the "on" row above is derived from the template and has no checked-in output.
+**Use it when** your hand-written C++ ViewModel returns its rows as `std::vector<…>&`, so the test binds to the ViewModel's list instead of copying it. In the C++ headers that ViMoTest generates, the getters return the vector by value, for example `virtual std::vector<std::shared_ptr<…Row>> getMyFlagsListRows();`. A non-const `auto&` cannot bind to such a return value, so you need your own getter signature to use this switch. No sandbox model enables it.
 
 ### generate records as encapsulated classes (`generateRecordAsEncapsulatedClass`)
 
@@ -283,7 +292,7 @@ Concretely: suppose a model `app.views` defines a config with **use parameter ob
 | `separateControllerViewModel` + `generateAbstractViewModel` | The controller class is always `abstract`. With both switches its command operations become abstract as well, and the ViewModel class keeps only abstract getters. |
 | `generateTableUpdatingProperties` + `generateAbstractViewModel` | The updating flag becomes an abstract getter without an attribute. |
 | `useParameterObjects` + `generateAbstractViewModel` | Parameter objects remain concrete data types with public attributes; only the command operation becomes abstract. |
-| `generateRecordAsEncapsulatedClass` + `generateAbstractViewModel` | Record classes go through the same field template as ViewModel state fields. Their attributes and getter bodies are omitted, but the record class itself is not marked abstract. The sandbox does not exercise this combination; avoid it. |
+| `generateRecordAsEncapsulatedClass` + `generateAbstractViewModel` | Record classes go through the same field template as ViewModel state fields. Their attributes and getter bodies are omitted, but the record class itself is not marked abstract. Avoid this combination. |
 | `useParameterObjects` / `separateControllerViewModel` + custom type names | The custom type name binding on a command or on the `commands` section is only allowed while the corresponding switch is on. Turning the switch off makes an existing binding invalid. |
 
 ## See also

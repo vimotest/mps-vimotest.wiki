@@ -4,6 +4,8 @@ This page describes the editing help that ViMoTest adds on top of the plain proj
 
 The concepts themselves are explained on the topic pages ([ViewModel Description DSL](ViewModel-Description-DSL), [Test Scenario DSL](ViewModel-Test-Scenario-DSL), [Type System](Type-System) and the others listed under [See also](#see-also)). This page covers how the editor helps you work with them.
 
+**Contents:** [1. Where the help shows up](#1-where-the-help-shows-up) · [2. Intention catalog](#2-intention-catalog) · [3. Refactorings and IDE actions](#3-refactorings-and-ide-actions) · [4. Completion menus and smart defaults](#4-completion-menus-and-smart-defaults) · [5. What you can put where](#5-what-you-can-put-where) · [6. Model checks and quick fixes](#6-model-checks-and-quick-fixes) · [7. Type inference and expected values](#7-type-inference-and-expected-values) · [8. Automatic migrations](#8-automatic-migrations) · [9. Worked examples](#9-worked-examples) · [See also](#see-also)
+
 ## 1. Where the help shows up
 
 | You press / do | What ViMoTest contributes |
@@ -13,6 +15,7 @@ The concepts themselves are explained on the topic pages ([ViewModel Description
 | **Space / click on a check box cell** | Toggles boolean flags drawn as check boxes. The generated `Checkbox_KeyMap_*` maps `VK_SPACE`, and the action map binds `CLICK`. |
 | Right-click → **Refactor** | **Delete Widget** ([section 3](#3-refactorings-and-ide-actions)). |
 | Right-click on a node (node actions) | **Analyse ViewModel Coverage**, contributed by `de.vimotest.coverage` ([Coverage Analysis](Coverage-Analysis)). |
+| Right-click on a model in the Project view | **Generate Widgets** and **Check Widgets** on the widget catalog model ([section 3](#3-refactorings-and-ide-actions)). |
 | Typing / on-the-fly analysis | Model checks with error and warning markers. Every ViMoTest quick fix has *apply immediately* set, so MPS applies it automatically during on-the-fly analysis in an open editor. |
 | Opening an old project | The language migrations in [section 8](#8-automatic-migrations). |
 
@@ -63,7 +66,7 @@ Wrapping a collection into another collection is possible, but the result is rej
 | `Delete Row` | a row | as above, and at least one other data row exists | Deletes the row. | yes |
 | `Delete Column '<header>'` / `Delete <n> Columns` | any data table (`IDataTable`: Given data table context and scenario example table) | one or more cells are selected | Deletes every cell at the selected column positions, in the header row and in all data rows. | yes |
 
-The intentions `Clone Row` and `Delete Row` check for the `rows` link of `DataTableContext`. They are therefore **not** offered in a scenario's *Example Values* table, where the rows live in `ScenarioDataTable.rows`. The headless intention listing confirms this: on the sandbox suite `DataTableContext_ViewTests` a data row offers `Clone Row`, but the rows of `DataDrivenTests` offer neither entry. In example tables, add and remove rows with the ordinary editor actions (Enter, Delete).
+The intentions `Clone Row` and `Delete Row` check for the `rows` link of `DataTableContext`. They are therefore **not** offered in a scenario's *Example Values* table, where the rows live in `ScenarioDataTable.rows`. In the sandbox suite `DataTableContext_ViewTests` a data row offers `Clone Row`; the rows of `DataDrivenTests` offer neither entry. In example tables, add and remove rows with the ordinary editor actions (Enter, Delete).
 
 ### 2.5 Table check rows and cells
 
@@ -90,6 +93,8 @@ The four row intentions are registered on `TableCheckRow` only. `TableCheckRow` 
 |---|---|---|---|
 | **Delete Widget** (`DeleteWidgetAction`, refactoring `de.vimotest.viewmodel.testing.refactorings.DeleteWidget`) | Context menu → **Refactor**. The group `ViMoTestTestingActionGroup` is inserted into MPS's `NodeRefactoring_ActionGroup`. The entry reads `Delete Widget '<alias> <name>'` for one widget and `Delete <n> Widgets` for several. | Collects all usages of the selected widgets with the standard *Node Usages* finder and shows them as affected nodes. In every editable model that uses a widget it then removes the following: the **assert** on the widget (`ViewWidgetAssertion`), together with its enclosing Then step (`ThenDescriptionWithAssert`); for a table or tree column, the column check info, every cell check of that column in the rows check, and the matching `TableColumnCheck` / `TreeColumnCheck`. Finally it deletes the widgets. | Works only on `ViewWidget` nodes. It is disabled in read-only models, and usages in read-only models are left untouched. Other usages, such as command actions in When steps, are not cleaned up and become unresolved references that the checker reports. The refactoring descriptor's internal display name is "Delete Column", but the menu entry shows the action text above. |
 | **Analyse ViewModel Coverage** | Node context menu (`NodeActions_ActionGroup`), from `de.vimotest.coverage` | Computes the coverage of a ViewModel by its tests. | See [Coverage Analysis](Coverage-Analysis). |
+| **Generate Widgets** | Model context menu in the Project view, at the *Make* position (group `ViMoTestActions`, from the plugin solution `de.vimotest.plugin`) | Generates concepts, editor components, behaviors, constraints and substitute menus in the ViewModel and testing languages from the widget catalog. | Enabled only on the catalog model `de.vimotest.widgetdsl.widgets`. For language developers, see [Widget Meta-DSL](Widget-Meta-DSL#4-generate-widgets-from-definition-to-language). |
+| **Check Widgets** | Same group as Generate Widgets | Reports where the ViewModel and testing languages no longer match the widget catalog. | Enabled only on the catalog model. See [Widget Meta-DSL](Widget-Meta-DSL#5-check-widgets) and [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker#widget-checker). |
 
 The languages define no keyboard shortcuts of their own (apart from Space on check box cells), no custom find-usages finders and no copy/paste handlers.
 
@@ -102,7 +107,7 @@ The languages define no keyboard shortcuts of their own (apart from Space on che
 | a When step: **row action** (`RowBasedViewWidgetCommandAction`) | One entry `<table>→<column header> <command alias> <widget name>` per command of a column widget. | Creates the nested command action and fills in both the table and the column widget. |
 | a When step: **call command** | The parameterized commands of the tested ViewModel. | Enum-symbol arguments complete to the symbols of the enums used by that command's parameters. |
 | a Given step: **dependency stub** | Offered only if a dependency of the tested ViewModel has an operation with a result. | Its operation reference lists only operations that have results. |
-| a check value inside a widget check (e.g. `TextBoxCheck`) | The check values of that widget type. A value type that is already present in the check is not offered again (`CheckValueHelper.isCheckValueAlreadyUsed`). Values for features the widget does not support are excluded (see [5.3](#53-tests)). | |
+| a check value inside a widget check (e.g. `TextBoxCheck`) | The check values of that widget type. A value type that is already present in the check is not offered again. Values for features the widget does not support are excluded (see [5.3](#53-tests)). | |
 | a **{field}** pattern (`FieldPattern`) or **field assertion** | The fields in scope, minus fields already used in the same record pattern or row check. | Picking a field creates the expected pattern for its type ([section 7](#7-type-inference-and-expected-values)). |
 | a Given / When / Then slot | You can type a context, action or assertion directly. The menu wraps it into the step node (`GivenDescriptionWithContext`, `WhenDescriptionWithAction`, `ThenDescriptionWithAssert`). | |
 | a row-handle value | String row handles: the valid string handles of the widget. Index row handles: the valid row indices. | |
@@ -153,14 +158,14 @@ These constraints restrict both the completion menu and what the checker accepts
 | Element | Rule / completion scope |
 |---|---|
 | Widget checks | Each check concept is only allowed for its widget type, e.g. a `TextBoxCheck` only for a text box. A radio button check is also allowed inside a radio button group check. |
-| Check values | Only values for features the widget supports (`ViewWidgetCheck.isFeatureSupported`). A combo box with fixed choices cannot have an **entries** check. Multiple row handles in a selected-rows check or a select-row action require multi-selection. |
+| Check values | Only values for features the widget supports. A combo box with fixed choices cannot have an **entries** check. Multiple row handles in a selected-rows check or a select-row action require multi-selection. |
 | Widgets, commands, parameterized commands | Resolved against the suite's target ViewModel. |
 | Dependencies and dependency operations (call, verify, stub) | The dependencies listed in the target ViewModel's dependency section, then the operations of the chosen dependency. |
-| Arguments and expected values in actions and verify assertions | Only literals, sequence values, empty sequences and enum symbols (`AlfiExpressionScopingHelper`). |
+| Arguments and expected values in actions and verify assertions | Only literals, sequence values, empty sequences and enum symbols. |
 | Patterns | See [section 7](#7-type-inference-and-expected-values). A `{list}` cannot directly contain a `{field}`. |
 | Context reference (`ref`) | Named contexts of suites in the same model that test the same ViewModel, excluding other references. |
 | Example placeholder column | The header cells of the enclosing scenario's data table. |
-| Verify-call counts | `at least` and `at most` must be at least 0. Without a range, `at most` must be at least `at least`. |
+| Verify-call counts | `at least` and `at most` must be at least 0. Without a range, `at most` follows `at least`. In range mode, `at most` smaller than `at least` is accepted, so the assertion can never pass. |
 | Selected choice | Writing a name looks up the matching entry, and the entry reference keeps the displayed name in sync. |
 
 ## 6. Model checks and quick fixes

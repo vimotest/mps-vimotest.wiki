@@ -23,7 +23,7 @@ For a task-oriented guide with a worked example and the list of what is not coun
 | `WidgetFeatureCoverage` | concept | `feature coverage` | `coverage` | `BaseConcept` |
 | `WidgetCommandCoverage` | concept | `feature coverage` (same alias as `WidgetFeatureCoverage`) | `coverage` | `BaseConcept` |
 | `CoverageCheckValueRef` | concept | `check value` | `coverage.ref` | `BaseConcept` |
-| `CoverageCommandActionRef` | concept | `check value` | `coverage.ref` | `BaseConcept` |
+| `CoverageCommandActionRef` | concept | `check value` (same alias as `CoverageCheckValueRef`) | `coverage.ref` | `BaseConcept` |
 
 ### `ViewModelCoverageAnalysisResult`
 - **Kind**: rootable concept
@@ -113,19 +113,7 @@ For a task-oriented guide with a worked example and the list of what is not coun
 
 ### 3.2 Feature Coverage Status Rules (`WidgetFeatureCoverage__BehaviorDescriptor` & `CoverageInfo`)
 
-`CoverageInfo` defines `CoverageStatus` (`WELL_COVERED`, `PARTIAL`, `UNCOVERED`) and a `Summary` string. `WidgetFeatureCoverage.getCoverageInfo()` evaluates `checkValueRefs`:
-
-| Feature Kind | `UNCOVERED` | `PARTIAL` | `WELL_COVERED` |
-|---|---|---|---|
-| Any feature with `0` refs | `"Feature is uncovered"` | — | — |
-| `CheckedFeature` | `0` refs | Distinct-state count differs from the expected count | Exactly 2 distinct states for an ordinary checkbox, or 3 for tri-state. The expected states are checked, unchecked and, for tri-state, intermediate (`null`). |
-| `VisibilityFeature` | `0` refs | Only `visible` or only `invisible` covered | Both `visible` and `invisible` covered |
-| `EnabledFeature` | `0` refs | Only `enabled` or only `disabled` covered | Both `enabled` and `disabled` covered |
-| `TextFeature`, `ToolTipFeature`, `TextColorFeature`, `ImageSourceFeature`, `SelectedEntryFeature`, single-row `SelectedRowFeature` | `0` refs, an empty value sequence, or a first distinct value of `null` | One distinct non-null value | At least 2 distinct values with a non-null first value |
-| `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`, multi-row `SelectedRowFeature` | `0` refs, or the scalar “No values” rule after the count check passes | Only one distinct count, including zero, or the scalar rule finds only one distinct value | At least 2 distinct counts, and the pooled entry names or row handles pass the scalar value rule |
-| Other features | `0` refs | — | `"expected value range"` |
-
-For example, two checks expecting combo-box entries `[Open]` and `[Closed]` give **partial** coverage. Both expect one entry. Adding a check for `[]` makes the feature **well covered** because the checks now contain two distinct counts (zero and one) and two distinct names. [Feature coverage rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
+`CoverageInfo` defines `CoverageStatus` (`WELL_COVERED`, `PARTIAL`, `UNCOVERED`) and a `Summary` string. `WidgetFeatureCoverage.getCoverageInfo()` evaluates `checkValueRefs` per feature kind; the rules and summary texts are listed in [Coverage Analysis, section 3.2](Coverage-Analysis#32-status-rules-coverageinfo). [Feature coverage rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
 
 ### 3.3 Visible Lines of Code Metric (`VisualLinesOfCodeAnalyser`)
 
