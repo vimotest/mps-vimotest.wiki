@@ -46,21 +46,47 @@ The sandbox generates Java, C++ and C# and emits ALF text for inspection. All th
 
 ### Documentation Map
 
-#### 1. Metamodel & API Reference
-* **[Metamodel Quick Index](Metamodel-Quick-Index)** — Flat lookup table of every concept, interface, enum, alias, and supertype across all 7 languages plus the standard widget catalog.
-* **[ViewModel DSL (`de.vimotest.viewmodel`)](API-Reference-ViewModel)** — Design intent, MVVM & Controller separation, `GenerationConfig`, dependency injection, all 92 concepts/interfaces, 2 enums, constraints, typesystem rules, and ALFI lowering.
-* **[Types & Preprocessing (`de.vimotest.types` & `de.vimotest.generation.preprocessing`)](API-Reference-Types)** — All 35 concepts/interfaces and 1 enum, custom type/file/namespace bindings, ALFI/Java/C++/C# type mappings, and data-driven preprocessing.
-* **[ViewModel Testing DSL (`de.vimotest.viewmodel.testing`)](API-Reference-Testing)** — BDD Given-When-Then specs, `TestEnvironment` bridge, all 97 concepts/interfaces and 1 enum, contexts, command actions, widget/field/dependency assertions, intentions, and test generation.
-* **[Widgets & MPS Widgets (`de.vimotest.widgetdsl`, `widgets`, `de.vimotest.mpswidgets`)](API-Reference-Widgets)** — Widget meta-DSL, full catalog of all 10 standard widgets + 3 subcomponents + 13 features + 6 commands, and Swing/AWT runtime editor cells.
-* **[Coverage DSL (`de.vimotest.coverage`)](API-Reference-Coverage)** — ViewModel test coverage analysis, VLLC metric, all 6 concepts, and MPS UI plugin integration.
+#### 1. Describing a ViewModel
+* **[ViewModel Description DSL](ViewModel-Description-DSL)** — The three building blocks of a ViewModel: commands, state and dependencies.
+* [Widgets & Sub-Components](Widgets-and-Sub-Components) — Every standard widget with its fields, features, commands, inline images and table column definitions.
+* [Row-Based & Tree Widgets](Row-and-Tree-Widgets) — Row handle kinds (index, logical string handle, first label column) and tree row level kinds (depth, parent row handle).
+* [Commands & Operations](Commands-and-Operations) — Widget commands, the Load command, generic commands and the `IOperation` abstraction they share with dependency operations.
+* [Dependencies & View Callbacks](Dependencies-and-View-Callbacks) — Dependency definitions, operations, registries, references, inline dependency sections and callbacks into the view.
+* [Type System](Type-System) — Built-in primitive and collection types, record types and enums for everything a widget does not cover.
+* [Name Bindings](Name-Bindings) — Custom type names, namespaces, field names and file names for generated code.
+* [Traceability Links](Traceability-Links) — Linking ViewModels, suites and scenarios to requirement IDs and URLs.
 
-#### 2. Conceptual Overviews, Pipeline & Tooling
-* [ViMoTest Architecture](ViMoTest-Architecture) & [Architecture and Generation Pipeline](Architecture-and-Generation-Pipeline)
-* [Devkits and Generation Plans](Devkits-and-GenPlans) — All 7 devkits and 5 generation plans (`main`, `vimotestToAlfi`, `vimotestToJava`, `vimotestToCpp`, `vimotestToCs`).
+#### 2. Writing Test Scenarios
+* **[ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL)** — Test suites, scenarios, Given / When / Then, free text, automatic *And* chaining and chunking.
+* [Given: Test Contexts](Test-Contexts-Given) — XML, simple string, empty and datapath contexts, context references and dependency stubs.
+* [When: Test Actions](Test-Actions-When) — Widget command actions, parameterized command calls, dependency operation calls and row-based actions.
+* [Then: Assertions](Test-Assertions-Then) — Widget assertions and check values, row and cell checks, and verification of dependency calls.
+* [Pattern Language](Pattern-Language) — Patterns for asserting typed fields, records and collections.
+* [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios) — Scenario data tables and the multi-line string, XML and JSON generation modes.
+* [Coverage Analysis](Coverage-Analysis) — Which widgets, features and commands of a ViewModel the scenarios exercise.
+* [Editor Usability & Checks](Editor-Usability-and-Checks) — Intentions, refactorings, completion scopes and the checks the editor reports.
+
+#### 3. Generation & Build
+* [Generation Config](Generation-Config) — Every generation switch, its default and its effect on the generated code.
+* [ViMoTest Architecture](ViMoTest-Architecture) & [Architecture and Generation Pipeline](Architecture-and-Generation-Pipeline) — Modules and the path from a scenario to target code.
+* [Devkits and Generation Plans](Devkits-and-GenPlans) — Devkits, plugin assembly and the `main`, `vimotestToAlfi`, `vimotestToJava`, `vimotestToCpp` and `vimotestToCs` plans.
+* [Build & Headless Generation](Build-and-Headless-Generation) — Build model, Gradle tasks, generation outside the IDE and CI.
 * [ViMoTest Workflow](ViMoTest-Workflow) & [JetBrains MPS Platform](https://github.com/vimotest/mps-vimotest/wiki/ViMoTest-Tool-Platform:-JetBrains-MPS)
-* Introductory guides: [ViewModel Description DSL](ViewModel-Description-DSL) & [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL)
 
-#### 3. Samples & Examples
+#### 4. Extending ViMoTest
+* [Widget Meta-DSL](Widget-Meta-DSL) — Defining widgets, features, commands and sub-components, and what is generated from a definition versus maintained by hand.
+* [Extension Points](Extension-Points) — The interfaces to implement for custom actions, assertions, contexts, commands and dependencies.
+* [Language Tests & Widget Checker](Language-Tests-and-Widget-Checker) — The MPS test suite of the languages and the consistency checker for widget definitions.
+
+#### 5. Metamodel & API Reference
+* **[Metamodel Quick Index](Metamodel-Quick-Index)** — Flat lookup table of every concept, interface, enum, alias and supertype, plus the standard widget catalog.
+* [ViewModel DSL (`de.vimotest.viewmodel`)](API-Reference-ViewModel)
+* [Types & Preprocessing (`de.vimotest.types` & `de.vimotest.generation.preprocessing`)](API-Reference-Types)
+* [ViewModel Testing DSL (`de.vimotest.viewmodel.testing`)](API-Reference-Testing)
+* [Widgets & MPS Widgets (`de.vimotest.widgetdsl`, `widgets`, `de.vimotest.mpswidgets`)](API-Reference-Widgets)
+* [Coverage DSL (`de.vimotest.coverage`)](API-Reference-Coverage)
+
+#### 6. Samples & Examples
 * **[Samples & Examples Overview](Samples-and-Examples)**
 * **[Task Manager Sample](Sample-TaskManager)** (`mps-vimotest-samples`: `TaskListViewModel`, 3 test suites, JavaFX desktop app integration)
-* **[Sandbox, LoginView & Generation Configs](Sample-Sandbox-and-GenConfigs)** — login scenarios, widgets, commands, contexts, dependencies and four worked generation configuration examples.
+* **[Sandbox, LoginView & Generation Configs](Sample-Sandbox-and-GenConfigs)** — A guided tour of the sandbox packages, the login scenarios and four worked generation configuration examples.

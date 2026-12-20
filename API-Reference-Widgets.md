@@ -20,6 +20,9 @@ Four modules define the widget vocabulary and its presentation inside MPS.
    - `ViewWidgetCommand` concepts and `getFeatureToOperateOn` behavior (e.g., `CheckCommand`)
    - Testing assertion concepts (`<Widget>Check`, `I<Widget>CheckValue`, `<Feature>CheckValue`) and action concepts (`<Command>CommandAction`)
    - Bidirectional concept-mapping helpers (`WidgetConceptMappingHelper`, `CommandConceptMappingHelper`)
+   - Supporting roots: feature/command editor components, `<Widget>_Behavior`, `<Widget>Check_Constraints`, `I<Widget>CheckValue_SubstituteMenu`, inspector and expectation-cell editor components (full list in [§2.1](#21-generated-roots-per-definition))
+
+   Generation is create-only: a root is created only if no root of that name exists, and existing roots are never updated. The two mapping helpers are the exception; every run deletes and rebuilds them. The [Widget Meta-DSL](Widget-Meta-DSL) guide explains the pipeline and which parts stay manual.
 3. **MPS editor authors** use custom cells to draw checkboxes, radio buttons, dropdowns and tables in the projectional editor. A checkbox click or Space keypress edits the model through its accessor. [Checkbox implementation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1199-L1500) · [Keyboard handling](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1910-L1970)
 
 ### Architecture & Relationship Diagram
@@ -57,7 +60,7 @@ flowchart LR
 
         VW -->|"named feature child, e.g. checkedFeature [1]"| VWF
         VW -->|"named command child, e.g. checkCommand [0..1]"| VWC
-        VCHK -.->|"verifies features via\nchecks [0..* / 1..*]"| VWF
+        VCHK -.->|"verifies features via\nchecks [1..*]"| VWF
         VACT -->|"widget [0..1]"| VW
     end
 
@@ -117,7 +120,8 @@ Declares a child widget owned by a composite `WidgetDefinition` (maps to a `SubC
 - **Extends**: `WidgetDefinition`
 - **Properties**:
   - Inherits `name`, `shortName`, `package`, and children `features`, `commands`, `subComponents` from `WidgetDefinition`.
-  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name ending in `Widgets`, such as `tableColumnWidgets`, `treeColumnWidgets`, or `radioButtonWidgets`); when `false`, a singular subcomponent.
+  - `isMany` (`boolean`) — When `true`, the parent widget aggregates multiple instances (`[0..*]` / pluralized link name ending in `Widgets`, such as `tableColumnWidgets`, `treeColumnWidgets`, or `radioButtonWidgets`); when `false`, a singular subcomponent. Only `WidgetChecker` reads it. The generators create neither the parent link nor the sub-check link; both are maintained by hand.
+  - `package` is not editable in the main editor (the `package:` line appears only on roots), so sub-components keep the constructor default `widgets`. `WidgetGenerator` generates sub-components like widgets: the concept extends `ViewWidget`, and `SubComponentViewWidget` must be set by hand.
 - **Editor & Inspector**:
   - Main editor embeds `WidgetDefinition_EC` horizontally and appends a read-only `[*]` indicator when `isMany` is `true`.
   - Inspector editor exposes `isMany: <isMany>`.
@@ -129,10 +133,10 @@ Rootable concept declaring a reusable widget capability/property (maps to `<Name
 - **Implements**: `INamedConcept`
 - **Properties**:
   - `name` (`string`, inherited from `INamedConcept`) — Feature name (e.g., `Checked`, `Visibility`).
-  - `defaultSupported` (`boolean`) — Indicates whether the feature is supported by default on widgets.
+  - `defaultSupported` (`boolean`) — Shown in the editor, but no generator or checker reads it. Per-widget default support is expressed with `WidgetFeatureDefinitionRef.inherentFeature`.
   - `shortName` (`string`) — Concept alias and tooltip text fragment (rendered in `<Name>Feature_Indication_EC` as `"supports " + shortName`).
   - `tooltipMnemonic` (`string`) — Compact 1–2 character badge displayed in the ViewModel feature-indication editor (e.g., `C`, `V`, `E`, `tc`).
-  - `tooltipMnemonicColor` (`_Colors_Enum` from `jetbrains.mps.lang.editor`) — Background color of the mnemonic badge; `WidgetFeatureGenerator` selects `white` or `black` foreground automatically for readability.
+  - `tooltipMnemonicColor` (`_Colors_Enum` from `jetbrains.mps.lang.editor`) — Background color of the mnemonic badge (default `none`). `WidgetFeatureGenerator` sets the foreground to `white` for `black`, `darkBlue`, `darkGray`, `darkGreen` and `darkMagenta`, and to `black` for all other values.
 - **Editor (`WidgetFeatureDefinition_Editor`)**:
   - Renders `feature <name>` followed by indented lines for `default supported <defaultSupported>`, `short name <shortName>`, and `mnemonic <tooltipMnemonic> with color <tooltipMnemonicColor>`.
 
@@ -158,6 +162,7 @@ Rootable concept declaring a user interaction command (maps to `<Name>Command` i
   - `shortName` (`string`) — Alias used in editors and generated concepts (e.g., `"fill text"`).
 - **Editor (`CommandDefinition_Editor`)**:
   - Renders `command <name>` and an indented line `short name <shortName>`.
+- **Known defect**: `CommandGenerator` names a newly created command structure concept `<Name>Command_Behavior` instead of `<Name>Command`. Rename it by hand ([details](Widget-Meta-DSL#8-limitations-and-pitfalls)).
 
 ### `CommandDefinitionRef`
 Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links it to the widget features it modifies and depends on.
@@ -165,13 +170,41 @@ Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links 
 - **Extends**: `BaseConcept`
 - **References**:
   - `command` -> `CommandDefinition` [`1`] — The supported command.
-  - `operatesOnFeature` -> `WidgetFeatureDefinition` [`0..1`] — The widget feature mutated/targeted by the command (used by `CommandGenerator` to generate `getFeatureToOperateOn()` on `<Name>Command` and feature-support guards in `<Name>CommandAction.canReferenceWidget()`).
+  - `operatesOnFeature` -> `WidgetFeatureDefinition` [`0..1`] — The widget feature mutated/targeted by the command (used by `CommandGenerator` to generate `getFeatureToOperateOn()` in `<Name>Command_Behavior` and feature-support guards in `<Name>CommandAction_Behavior.canReferenceWidget()`). The ViewModel checking rule `check_ViewWidgetCommand` uses `getFeatureToOperateOn()` to report *"Command X needs supported feature: Y"*. A command without any `operatesOnFeature` gets no `<Name>Command_Behavior`.
   - `canExecuteByFeature` -> `WidgetFeatureDefinition` [`0..1`] records the execution condition in the catalog. The standard widget commands all name `Enabled`. The plugin derives its generated target-feature lookup and action eligibility checks from `operatesOnFeature`. [Catalog reference scopes](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.constraints.mps#L180-L225) · [Action generation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L12372-L12560)
 - **Constraints (`CommandDefinitionRef_Constraints`)**:
   - Both `operatesOnFeature` and `canExecuteByFeature` scopes are restricted via `ListScope.forNamedElements(...)` to the `WidgetFeatureDefinition` targets declared in the enclosing parent `WidgetDefinition`'s `features` children.
 - **Editor & Inspector**:
   - Main editor renders `-> <command.name>`, optionally followed inline by `operates on feature <operatesOnFeature.name>` (gray italic) and on a new indented line by `can execute by feature: <canExecuteByFeature.name>` (gray italic).
   - Inspector editor exposes `operates on: <operatesOnFeature>` and `can execute by: <canExecuteByFeature>`.
+
+### 2.1 Generated Roots per Definition
+
+Root names that **Generate Widgets** creates when missing. `<N>` = definition name, `<P>` = widget `package`. Model names are abbreviated: `vm` = `de.vimotest.viewmodel`, `vmt` = `de.vimotest.viewmodel.testing`. The [Widget Meta-DSL guide](Widget-Meta-DSL#43-what-is-generated) describes the generated contents.
+
+| Definition | Root name | Kind | Model | Virtual package |
+|---|---|---|---|---|
+| Feature | `<N>Feature` | ConceptDeclaration (extends `ViewWidgetFeature`) | `vm.structure` | `features` |
+| Feature | `<N>Feature_Indication_EC` | EditorComponentDeclaration | `vm.editor` | `features` |
+| Feature | `<N>CheckValue` | ConceptDeclaration (extends `WidgetFeatureCheckValue`) | `vmt.structure` | `test.assert._checkvalues` |
+| Feature | `<N>CheckValue_expectationCell_EC` | EditorComponentDeclaration | `vmt.editor` | `test.assert._checkvalues` |
+| Widget / sub-component | `<N>Widget` | ConceptDeclaration (extends `ViewWidget`) | `vm.structure` | `<P>` |
+| Widget / sub-component | `<N>Widget_Features_EC`, `<N>Widget_Commands_EC` | EditorComponentDeclaration | `vm.editor` | `<P>` |
+| Widget / sub-component | `<N>Widget_Behavior` | ConceptBehavior | `vm.behavior` | `<P>` |
+| Widget / sub-component | `I<N>CheckValue` | InterfaceConceptDeclaration (extends `IWidgetCheckValue`) | `vmt.structure` | `test.assert.<P>` |
+| Widget / sub-component | `I<N>CheckValue_SubstituteMenu` | SubstituteMenu | `vmt.editor` | `test.assert.<P>` |
+| Widget / sub-component | `I<N>CheckValue_Behavior` | ConceptBehavior (abstract `applyOn<N>`) | `vmt.behavior` | `test.assert.<P>` |
+| Widget / sub-component | `<N>Check` | ConceptDeclaration (extends `ViewWidgetCheck`, `checks [1..*]`) | `vmt.structure` | `test.assert.<P>` |
+| Widget / sub-component | `<N>Check_Constraints` | ConceptConstraints (`can be child`) | `vmt.constraints` | `test.assert.<P>` |
+| Widget / sub-component | `<N>Check_Inspector_Checks_EC` | EditorComponentDeclaration | `vmt.editor` | `test.assert.<P>` |
+| Widget / sub-component | `<N>Check_Behavior` | ConceptBehavior | `vmt.behavior` | `test.assert.<P>` |
+| Command | `<N>Command` | ConceptDeclaration (extends `ViewWidgetCommand`) | `vm.structure` | `commands` |
+| Command | `<N>Command_Behavior` (only with `operatesOnFeature`) | ConceptBehavior | `vm.behavior` | `commands` |
+| Command | `<N>CommandAction` | ConceptDeclaration (extends `ViewWidgetCommandAction`) | `vmt.structure` | `test.actions` |
+| Command | `<N>CommandAction_Behavior` | ConceptBehavior | `vmt.behavior` | `test.actions` |
+| Whole catalog | `WidgetConceptMappingHelper`, `CommandConceptMappingHelper` | ClassConcept (rebuilt every run) | `vmt.behavior` | `util.widgets` |
+
+Packages and aliases can be changed by hand after generation. For example, the command actions now live in `test.actions.base`.
 
 ---
 
@@ -206,7 +239,7 @@ The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets,
 | `Check` | `check` | Toggles or sets the check state of a `CheckBox` |
 | `Click` | `click` | Invokes a click action on a `Button` |
 | `FillText` | `fill text` | Enters text into a `TextBox` or editable `ComboBox` |
-| `Load` | `load view` | ViewModel-level command (`LoadCommand` / `LoadCommandAction`) to load/initialize a ViewModel; not attached to a specific widget via `CommandDefinitionRef` |
+| `Load` | `load view` | ViewModel-level command (`LoadCommand` / `LoadCommandAction`) to load/initialize a ViewModel; not attached to a specific widget via `CommandDefinitionRef`. `LoadCommand` extends `AbstractParameterizedCommand`, not `ViewWidgetCommand` |
 | `SelectRow` | `select row` | Selects a row in a `ListView`, `TableView`, or `TreeView` |
 | `SelectEntry` | `select entry` | Selects an entry in a `ComboBox` or `RadioButtonGroup` |
 

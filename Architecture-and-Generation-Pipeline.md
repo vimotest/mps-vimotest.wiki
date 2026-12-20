@@ -51,6 +51,8 @@ flowchart TD
     plugin -->|generates concepts in| test
     sandbox["sandbox"] -->|selects main plan in| plans["genplan"]
     plans -->|uses target plans from| alfiplans["alfi.genplan"]
+    mpstest["mpstest"] -->|model-checks| sandbox
+    mpstest -->|runs WidgetChecker from| plugin
 ```
 
 ### Outputs of the sandbox’s multi-target plan
@@ -78,13 +80,13 @@ The plugin actions use the existing MPS model, node and refactoring menus. The t
 
 ### 3.1 `de.vimotest.plugin` (Widget Meta-DSL Tooling)
 
-The widget catalog’s model menu offers **Generate Widgets** and **Check Widgets**. These are language-development actions. Generation writes MPS language concepts and their editor support into the ViewModel and testing languages. [Actions and model-menu registration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L594-L868)
+The widget catalog’s model menu offers **Generate Widgets** and **Check Widgets**. These are language-development actions. `de.vimotest.plugin` is not packaged into the IDE plugin, so they are only available when the `mps-vimotest` repository is open in MPS. Generation writes MPS language concepts and their editor support into the ViewModel and testing languages. [Actions and model-menu registration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L594-L868)
 
 | Component | Type | Behavior |
 |---|---|---|
-| `ViMoTestActions_ActionGroup` | Action group | Adds **Generate Widgets** and **Check Widgets** at the model menu’s Make insertion point. The generation action sets `regenerate` to `false`, so its generators look up existing roots before creating missing declarations. [Generator setup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L3604) |
+| `ViMoTestActions_ActionGroup` | Action group | Adds **Generate Widgets** and **Check Widgets** at the model menu’s Make insertion point. The generation action sets `regenerate` to `false`, so its generators look up existing roots before creating missing declarations. The exception is `HelperClassesGenerator`, which always deletes and rebuilds the two concept mapping helpers. See [Widget Meta-DSL](Widget-Meta-DSL) for every generated root and the generated-versus-manual split. [Generator setup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L3604) |
 | `GenerateWidgets_Action` | Action (`"Generate Widgets"`) | Runs 6 meta-node generators (`MetaNodeGeneratorBase` / `TargetModelsOperatorBase` subclasses) against `de.vimotest.viewmodel` and `de.vimotest.viewmodel.testing` (`structure`, `editor`, `constraints`, `behavior` models):<br/>1. `WidgetFeatureGenerator`<br/>2. `WidgetGenerator`<br/>3. `TestWidgetSupportGenerator`<br/>4. `TestWidgetFeatureSupportGenerator`<br/>5. `CommandGenerator`<br/>6. `HelperClassesGenerator` |
-| `CheckWidgets_Action` | Action (`"Check Widgets"`) | Executes `WidgetChecker.check()`, verifying structural consistency between `de.vimotest.widgetdsl.widgets` and generated concepts in `viewmodel` / `viewmodel.testing`: concept names & virtual packages, `ViewWidget` / `SubComponentViewWidget` inheritance, widget feature links, `IViewWidgetComposite` subcomponents, `IViewWidgetCheckComposite` subchecks, `CheckValue` interface implementations, and command links. |
+| `CheckWidgets_Action` | Action (`"Check Widgets"`) | Enabled only on the model `de.vimotest.widgetdsl.widgets`. Executes `WidgetChecker.check()`, which verifies by name that the concepts in `viewmodel` / `viewmodel.testing` match the catalog. Every check and message: [Widget Checker](Language-Tests-and-Widget-Checker#widget-checker). |
 
 ### 3.2 Coverage Analysis & UI (`de.vimotest.coverage`)
 
@@ -117,56 +119,21 @@ The widget catalog’s model menu offers **Generate Widgets** and **Check Widget
 
 ## 4. Language Test Suite (`de.vimotest.mpstest`)
 
-The `de.vimotest.mpstest` solution defines six JUnit 5 test cases across four MPS test models. Gradle’s `mpsTest` launches them inside MPS with the repository project open. [Test launcher and project configuration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/build.xml#L6798-L6832)
+The `de.vimotest.mpstest` solution contains five test roots in four MPS test models (six JUnit 5 test methods). Gradle’s `mpsTest` launches them inside MPS with the repository project open. Test cases, what each verifies and how to run them: [Language Tests and Widget Checker](Language-Tests-and-Widget-Checker).
 
 | Model | Test Class | What It Verifies |
 |---|---|---|
-| `de.vimotest.mpstest.editor@tests` | `ViewWidgetAssertionTest_Test` (with `MyViewModel_ViewModel`) | Opens completion at the assertion in the fixture, expects three choices and checks that the current choice’s menu trace contains `MyLabel`. [Test model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.mpstest/models/de.vimotest.mpstest.editor@tests.mps#L144) |
-| `de.vimotest.mpstest.modelchecks@tests` | `SandboxModelCheckerTests_Test` | Programmatically runs MPS's `ModelCheckerBuilder` (`TypesystemChecker`, `NonTypesystemChecker`, `ConstraintsChecker`, `RefScopeChecker`, `TargetConceptChecker2`, `StructureChecker`, `UsedLanguagesChecker`, `SuppressErrorsChecker`) across every model in `de.vimotest.sandbox`, asserting `MessageStatus.OK` (zero errors or warnings). [Test model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.mpstest/models/de.vimotest.mpstest.modelchecks@tests.mps#L214) |
-| `de.vimotest.mpstest.node@tests` | `Typesystem_ViewWidgetCommandTests_Test`, `Typesystem_GenericCommandParameterTests_Test` | Checks three invalid model nodes. A widget command requires feature support, a load command expecting an integer receives a string, and a one-parameter load command receives two arguments. The widget and extra-argument cases expect diagnostics from specific rules. [Test model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.mpstest/models/de.vimotest.mpstest.node@tests.mps#L115) |
-| `de.vimotest.mpstest.widgetchecks@tests` | `WidgetCheckerTests_Test` | Resolves the widget catalog and asserts that the same `WidgetChecker.check()` used by **Check Widgets** returns `true`. [Test model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.mpstest/models/de.vimotest.mpstest.widgetchecks@tests.mps#L94) |
+| `de.vimotest.mpstest.editor@tests` | `ViewWidgetAssertionTest_Test` | Completion in an empty Then section offers three choices; the preselected one belongs to the widget `MyLabel`. |
+| `de.vimotest.mpstest.modelchecks@tests` | `SandboxModelCheckerTests_Test` | Every model of `de.vimotest.sandbox` passes the MPS model checker without errors or warnings. |
+| `de.vimotest.mpstest.node@tests` | `Typesystem_GenericCommandParameterTests_Test`, `Typesystem_ViewWidgetCommandTests_Test` | Argument type and count errors on command calls; a widget command requires its feature to be supported. |
+| `de.vimotest.mpstest.widgetchecks@tests` | `WidgetCheckerTests_Test` | The widget catalog and the language concepts are consistent (`WidgetChecker.check()` returns `true`). |
 
 ---
 
 ## 5. Build, Packaging, and CI (`de.vimotest.build` & Gradle/GitHub Actions)
 
-### 5.1 MPS Build Model & Ant Layout (`de.vimotest.build`)
+ViMoTest requires MPS 2026.2 (`build.gradle` selects `2026.2.1`) and the ALFI, CppBaseLanguage and CsBaseLanguage plugins `2026.2.0`. Gradle (`prepareMps`) downloads MPS, the JetBrains Runtime and these plugins into `build/mps-bundle`; `mpsBuild` runs the Ant script `build.xml`, which MPS generates from the build model `de.vimotest.build`. Its `generate` target generates all modules headlessly, including the sandbox, and its `build` target compiles them and assembles the installable plugin `build/artifacts/mps-vimotest/mps-vimotest.zip` (plugin id `de.vimotest`, version `2025.3.2`) plus an internal `tests/` folder. `mpsTest` runs the language tests. `packageGeneratedCode` extracts the generated sandbox code into `build/code-gen/sandbox/`, where `buildJavaSandboxProject` (Gradle `assemble`), `buildCppSandboxProject` (CMake, library `sandbox_lib` and GoogleTest executable `sandbox_tests`) and `buildCsharpSandboxProject` (`dotnet build Sandbox.sln`) compile it.
 
-The `de.vimotest.build` model defines the archive layout and plugin descriptor. Gradle invokes the generated Ant script checked in as `build.xml` at the repository root. The descriptor names the plugin `mps-vimotest`, declares version `2025.3.2`, and lists MPS, MPS core, editor tooltips, ALFI and the IntelliJ platform as dependencies. Gradle selects MPS `2026.2` for the build. [Build model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.build/models/de.vimotest.build.mps#L250) · [Ant plugin descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/build.xml#L43-L65)
+The workflow `workflow-build.yaml` runs exactly this chain on every push to `main`, `feature/**`, `bugfix/**` and `demo/**` (`github-actions-integration.yaml`) and on release tags `*.*.*` (`github-actions-release.yaml`, which creates a draft prerelease with `mps-vimotest.zip` and `vimotest-plugins-all.zip`). `github-actions-mps-bundle.yaml` builds standalone MPS bundles with ViMoTest preinstalled for `windows-x64`, `osx-x64`, `osx-aarch64` and `linux-x64`.
 
-- **User-facing plugin archive (`build/artifacts/mps-vimotest/mps-vimotest.zip`)**:
-  - `mps-vimotest/lib/mps-vimotest.jar` (`META-INF/plugin.xml` registering `<mps.LanguageLibrary dir="/languages" />`).
-  - `mps-vimotest/languages/mps-vimotest/` contains compiled and source JARs for the ViewModel, testing, coverage, preprocessing, types and MPS widget languages and the MPS widget runtime. The four languages with registered generators also ship generator JARs.
-  - `mps-vimotest/languages/mps-build/`: compiled and `-src.jar` bundles for `de.vimotest.build` and `de.vimotest.genplan`.
-  - `mps-vimotest/languages/mps-devkits/`: the 5 active devkits (`de.vimotest.core.devkit`, `de.vimotest.all.devkit`, `de.vimotest.java.devkit`, `de.vimotest.cpp.devkit`, `de.vimotest.cs.devkit`).
-- **Internal test/dev artifacts (`build/artifacts/mps-vimotest/tests/`)**:
-  - `de.vimotest.widgetdsl`, `de.vimotest.plugin`, `de.vimotest.sandbox`, and `de.vimotest.mpstest` are assembled separately into `tests/`, where the first three are passed as `<library>` entries and `de.vimotest.mpstest.jar` as `<testmodules>` in `test.runModuleTests`.
-
-### 5.2 Gradle Integration (`build.gradle`)
-
-- Targets `ext.mpsVersion = "2026.2"` and declares external plugin dependencies via `ext.customMpsPlugins` (`alfi`, `CppBaseLanguage`, `CsBaseLanguage`), each configurable via Gradle properties (`alfiPluginUrl`, `cppBaseLanguagePluginUrl`, `csBaseLanguagePluginUrl`) with GitHub Release `2026.2.0` URLs as fallbacks.
-- Key Gradle tasks:
-  - `prepareMps` (`buildOsSpecificBundle`): downloads MPS + JBR and unpacks plugin dependencies into `build/mps-bundle/dependencies`.
-  - `mpsClean` (`mpsAntClean`, `mpsAntCleanSources`): cleans build artifacts and `source_gen`/`classes_gen`/`_gen.caches`.
-  - `mpsBuild` (`mpsAntGenerate`, `mpsAntBuild`): generates and compiles all modules in topological chunks and assembles `mps-vimotest.zip` + `tests/`.
-  - `mpsTest` runs the MPS tests and parses the `TEST-junit-*.xml` reports. The integration workflow supplies an X display for the editor test. [Ant wrapper and report parser](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/run-mps-ant.gradle#L112-L150) · [CI test step](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/.github/workflows/workflow-build.yaml#L26-L50)
-  - `packageGeneratedCode` extracts Java, C++, C# and ALF sources from `de.vimotest.sandbox-src.jar` under `build/code-gen/sandbox/` and adds the sandbox build scripts. It moves Java files containing `org.junit.jupiter` into `src/test/java`. The copy filters omit generated XML fixtures and C# `.props` fragments. The three target builds consume this package in separate CI jobs. [Packaging filters and Java source sets](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/package-generated-code.gradle)
-
-### 5.3 CI/CD Workflows (`.github/workflows/`)
-
-- **`workflow-build.yaml`** (called by `github-actions-integration.yaml` on `main`, `feature/**`, `bugfix/**`, `demo/**`, and by `github-actions-release.yaml` on `*.*.*` tags):
-  1. **`build` job** (`ubuntu-latest`, JDK 21 Temurin): starts `Xvfb :1`, runs `prepareMps` → `mpsClean` → `mpsBuild` → `mpsTest`, uploads `mps-vimotest.zip` (`build-artifacts`), runs `packageGeneratedCode` (`vimotest-sandbox-code`), and bundles all dependencies + ViMoTest plugin into `vimotest-plugins-all`.
-  2. **Parallel Target Verification Jobs** (each downloading `vimotest-sandbox-code`):
-     - `buildAndTestSandboxJavaCode` runs Gradle `assemble` on the sandbox Java project. It compiles the main sources. The generated JUnit sources live in the separate test source set, outside this task. [Java task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-java.gradle)
-     - `buildCpp` uses CMake 3.29.x to configure and build the sandbox library and the `sandbox_tests` GoogleTest executable. The job ends after compilation and linking. [C++ task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-cpp.gradle) · [CMake targets](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/cpp/CMakeLists.txt)
-     - `buildCsharp` uses the .NET 9 SDK and runs `dotnet build Sandbox.sln`, which compiles the C# sources, including the generated MSTest classes. [C# task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-csharp.gradle)
-- **`github-actions-release.yaml`**: creates a draft prerelease on tag push and uploads `mps-vimotest.zip` and `vimotest-plugins-all.zip`.
-- **`github-actions-mps-bundle.yaml` / `workflow-base-mps-bundle.yaml`**: manual `workflow_dispatch` matrix (`windows-x64`, `osx-x64`, `osx-aarch64`, `linux-x64`) producing standalone OS-specific MPS bundles with ViMoTest preinstalled in `plugins/`.
-
-## What was verified for MPS 2026.2
-
-The reference covers the seven language structures, the widget catalog, generators, generation plans, editor and test tooling, all six sandbox models, and the companion Task Manager. The source revisions are pinned so readers can open the files used for each example. [ViMoTest source](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80) · [Samples source](https://github.com/vimotest/mps-vimotest-samples/tree/48d646f8a7d7de9493234b068cbc98e81a2d9324)
-
-The review inspected the full model trees through the MPS MCP in both projects. The live core project exposes 64 persisted models. The source tree also contains three placeholder generator templates for coverage, types and the widget meta-DSL. The language reference includes these alongside the active generators. The review also compared all 90 sandbox roots, 29 widget catalog entries and five generation plans with their MPS editor projections. The companion project contains the Task Manager model and its build model. Its ViewModel and complex scenario are illustrated with projections from MPS 2026.2. [Metamodel index](Metamodel-Quick-Index) · [Task Manager projections](Sample-TaskManager)
-
-The core CI run built the language, ran its MPS checks and passed the Java, C++ and C# sandbox build jobs. In the companion project, all **13 generated JUnit cases** also passed locally against the handwritten Task Manager implementation. [Core integration run](https://github.com/vimotest/mps-vimotest/actions/runs/43739688054) · [Target build commands](Samples-and-Examples#which-languages-can-i-use) · [Task Manager scenarios](Sample-TaskManager)
+Details: [Build and Headless Generation](Build-and-Headless-Generation) (build model, Ant targets, artifact layout, all Gradle tasks, sandbox build scripts, CI jobs) · [What the IDE plugin contains](Devkits-and-GenPlans#what-the-ide-plugin-contains).

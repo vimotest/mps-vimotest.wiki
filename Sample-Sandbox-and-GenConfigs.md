@@ -8,11 +8,41 @@ The solution selects the generation plan `de.vimotest.genplan.main@genplan`. Ins
 
 ## 1. LoginView Example (`de.vimotest.examples.loginview`)
 
-The `de.vimotest.examples.loginview.mps` model demonstrates a realistic login form ViewModel tested with empty and XML-backed prefilled contexts, traceability links, and short test method names. [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java)
+The `de.vimotest.examples.loginview.mps` model demonstrates a realistic login form ViewModel tested with empty and XML-backed prefilled contexts, traceability links, and short test method names. Its two content roots sit in the virtual package `de.vimotest.examples.loginview`. The `GenerationConfig` and `ProjectConfig` roots sit in `de.vimotest.examples.loginview.config`.
+
+How the editor shows the ViewModel (`LoginViewModel`):
+
+```
+viewmodel LoginViewModel with test LoginViewModelTests  {
+  widgets {
+    textbox Username  <empty>
+     T
+    textbox Password  <empty>
+     T
+    checkbox ShowPassword  ⟦1⟧
+     C
+    button Login   Login
+     E
+    label Error  <empty>
+     T  V
+  }
+
+  commands {
+    load view model command LoadViewModel
+    fill text command Username
+    fill text command Password
+    check command ShowPassword
+    click command Login
+  }
+  ...
+}
+```
+
+In depth: [Generation Config](Generation-Config) (`generateShortTestCaseNames`), [Traceability Links](Traceability-Links), [Test Contexts (Given)](Test-Contexts-Given) (XML element context). [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java)
 
 ### Model Configuration
 
-* **`GenerationConfig`**: `generateShortTestCaseNames = true` — omits verbose `then_...` suffixes from generated test method names (e.g., `Load_View_on_empty_context_0_`).
+* **`GenerationConfig`**: `generateShortTestCaseNames = true` — drops the whole given/when/then part from generated test method names, leaving the scenario name and a running index (e.g., `test_Load_View_on_empty_context_0_`).
 * **`ProjectConfig`**: `issueTrackerUrlPattern = "https://github.com/vimotest/mps-vimotest/issues/$requirementId"`.
 * **Traceability**: Scenario `Load View on empty context` links to `requirementId = "7"`.
 
@@ -64,6 +94,48 @@ The generator also writes separate CMake manifests for production and test files
 
 The main model groups its 73 roots under six top-level virtual packages. Two nested packages under `dependencies` hold the call-verification and dependency-reuse examples. [Main sandbox model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps)
 
+| Virtual package | Roots | Content |
+|---|---|---|
+| `widgetassertions` | 24 | 11 ViewModels, 11 suites, `Sandbox Images`, `MyAdditions` |
+| `commands` | 17 | 8 ViewModels, 8 suites, `CommandEnum` |
+| `context` | 15 | 6 ViewModels, 9 suites |
+| `dependencies` | 8 | 3 ViewModels, 3 suites, `SimpleDependencies`, `MyEnum` |
+| `dependencies.calls` | 2 | `VerifyDependencyCallViewModel` + suite |
+| `dependencies.subscope` | 2 | `RepeatUsageDependency_ViewModel` + suite |
+| `datadriven` | 2 | `DataDrivenViewModel` + suite |
+| `bindings` | 3 | `NameBinding_ViewModel`, `FileNameBinding_ViewModel`, `CustomTypeInfoEnum` |
+
+In total the model holds 33 ViewModels, 34 feature test suites, 3 enums, 1 record, 1 dependency registry and 1 image registry.
+
+### 2.0 How the sandbox is organised
+
+**Virtual packages.** Every root sets the MPS property `virtualPackage`, which groups roots into folders in the Logical View. For ViMoTest the virtual package also determines where code is generated and which package or namespace it gets, as this table of checked-in output shows:
+
+| Root (virtual package) | Java | C++ | C# |
+|---|---|---|---|
+| `Buttons_ViewModel` (`widgetassertions`) | `package de.vimotest.sandbox.widgetassertions;` | `namespace widgetassertions` | `namespace widgetassertions` |
+| `VerifyDependencyCallViewModel` (`dependencies.calls`) | `package de.vimotest.sandbox.dependencies.calls;` | `namespace dependencies::calls` | `namespace dependencies.calls` |
+
+The Java package is the model name followed by the virtual package. C++ and C# use the virtual package alone, with `.` turned into nested namespaces. The files are written to the matching directories, for example `source_gen/de/vimotest/sandbox/dependencies/calls/`. The generated JUnit classes (`*_Test.java`) are the exception: they are placed in the model package `de.vimotest.sandbox` and import the ViewModel classes. The sandbox therefore uses one virtual package per feature area, so each area becomes its own namespace and output directory, and names such as `LoadViewModel` can repeat across examples without clashes. A root that sets an explicit **namespace** overrides the C++ namespace (see [2.6](#26-bindings-namebinding_viewmodel-filenamebinding_viewmodel-customtypeinfoenum)).
+
+**Linking tests and ViewModels.** A feature test suite names its ViewModel in its header (`feature test suite <name> for viewmodel <ViewModel>`, reference `targetViewModel`). The link works in both directions in the editor:
+
+- The ViewModel header lists every suite **in the same model** that targets it (`with test Buttons_ViewTests`). Each name is a navigable reference, and the icon after the list opens the first linked suite.
+- The suite header's icon opens the target ViewModel.
+- The intention **Create test for view model &lt;name&gt;** (on a ViewModel) creates an empty suite `<ViewModel name>Tests` and opens it. The suite goes into the virtual package of the most recently added linked suite. If there is none, it goes into a package matching `<ViewModel package>.?tests?`, or into the ViewModel's own package.
+- The suite's `targetViewModel` sets the scope: widget and command references in the suite resolve against that ViewModel, and dependency calls, stubs and `verify call` against its `dependencies` section.
+- The suite's test environment is named after the ViewModel (`<ViewModel name>TestEnvironment` plus `...Impl`) unless the suite sets `testEnvironmentClassName`. Suites targeting the same ViewModel therefore share one environment. `ContextReference_ViewTests` and `ContextReference_ViewTests_OtherSuite` both use `ContextReference_ViewModelTestEnvironment`.
+- The same link drives [Coverage Analysis](Coverage-Analysis). Right-click a ViewModel in the Logical View and choose **Analyse ViewModel Coverage** to see which widget features and commands its linked suites exercise.
+
+```
+viewmodel Buttons_ViewModel with test Buttons_ViewTests  {
+  ...
+}
+feature test suite Buttons_ViewTests for viewmodel Buttons_ViewModel  {
+  ...
+}
+```
+
 ### 2.1 `widgetassertions` — widget state and typed fields
 
 Each of the eleven ViewModels has a feature test suite. Select the roots by their shared stem in MPS. For example, `Buttons` identifies `Buttons_ViewModel` and `Buttons_ViewTests`. The two additional roots are the image registry `Sandbox Images` and the record `MyAdditions`. [Widget and image definitions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L601-L1825) · [Collection assertions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L2217-L3511)
@@ -82,6 +154,31 @@ Each of the eleven ViewModels has a feature test suite. Select the roots by thei
 | `TreeViews_ViewModel` / `TreeViews_ViewTest` | Hierarchy expressed by depth or parent handle, integer or string handles, column visibility and ignored columns. |
 | `LowLevelFields_ViewModel` / `LowLevelFields_ViewTests` | Boolean, integer, string, optional Boolean, list and record fields, including extra fields on list, table and tree rows. `MyAdditions` contains `MyFlag`, `MyName` and the string list `Infos`. |
 
+Excerpt (`Labels_ViewModel`). The letters under each widget are the supported features: `T` text (`T*` multi-line), `t` tooltip, `tc` text color, `E` enabled, `V` visibility:
+
+```
+viewmodel Labels_ViewModel with test Labels_ViewTest  {
+  widgets {
+    label Test  test
+    T E V
+    label MultiLine  Line1
+
+    T*               Line2
+    label WithToolTip  Info tooltip
+    T t
+    label WithTextColor  Info
+    T tc
+    label OnlyVisibility  StaticText
+    V
+  }
+  ...
+}
+```
+
+**Default values.** The text after a widget name (`test`, `Line1 / Line2`, `Info tooltip`, `StaticText`) is the feature's **default value**, such as `defaultText`, `defaultToolTipText`, `defaultColorCode`, `defaultIsChecked`, `defaultImage`, `defaultEntries` or `defaultSelectedEntry`. Defaults make the ViewModel description read like a mock-up of the view. They also feed the test editors: a button check without a text expectation shows the button's default text, as in `then Ok  Test  ⟶ ...` and `Login   Login   ⟶ is enabled`. For a **fixed-choice combo box** (`e-` in `ComboBoxes_ViewModel`), the default entries are the closed choice set. `MyOptionsWithFixedChoices` lists `Green`, `Yellow` and `Red`, which become the generated enum `ComboBoxes_ViewModelMyOptionsWithFixedChoicesOption` and the choices offered by `select entry`. Text and checked-state defaults do not initialize fields in the generated ViewModel. The generated `Labels_ViewModel` and `Buttons_ViewModel` classes contain neither `StaticText` nor `OK`, and `CheckCommand_ViewModel` does not initialize `MyCheckBox1` to `true` (`defaultIsChecked = TRUE`).
+
+In depth: [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets), [Test Assertions (Then)](Test-Assertions-Then), [Type System](Type-System) (fields and records).
+
 ### 2.2 `commands` — invoking an action
 
 Each of the eight examples has a `<stem>_ViewModel` and a `<stem>_ViewTests` root. The remaining root, `CommandEnum`, declares `Value1` and `Value2` for the generic command. [Command definitions and suites](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L3703-L5237)
@@ -94,6 +191,40 @@ Each of the eight examples has a `<stem>_ViewModel` and a `<stem>_ViewTests` roo
 | `SelectRowCommand` | Select rows by index or string handle in a list, table or tree. The suite also covers multiple selection. |
 | `RowBasedCommand` | Check a list-row checkbox, select a table-row combo-box entry, fill a tree-row text box or click its button. The ViewModel also declares a checkbox command that omits its row-handle parameter. |
 | `GenericCommands` | Invoke `myCommand("Foo", false, Arrays.asList("A", "B"), CommandEnum.Value1)` in generated Java. |
+
+Excerpt (`CheckCommand_ViewModel` and `CheckCommand_ViewTests`). The check commands belong to the checkboxes but are listed in the `commands` section:
+
+```
+viewmodel CheckCommand_ViewModel with test CheckCommand_ViewTests  {
+  widgets {
+    checkbox MyCheckBox1  ⟦1⟧
+     C
+    checkbox MyCheckBox2  ⟦2⟧
+     C
+  }
+
+  commands {
+    << ... >>
+    check command MyCheckBox1
+    check command MyCheckBox2
+  }
+  ...
+}
+
+feature test suite CheckCommand_ViewTests for viewmodel CheckCommand_ViewModel  {
+
+  scenario: Check CheckBox
+
+  given no context
+
+   when check MyCheckBox1 [x]
+    and uncheck MyCheckBox2 [ ]
+
+   then assert nothing
+}
+```
+
+In depth: [Commands and Operations](Commands-and-Operations), [Test Actions (When)](Test-Actions-When), [Row and Tree Widgets](Row-and-Tree-Widgets) (row-based commands).
 
 ### 2.3 `context` — preparing test data
 
@@ -108,13 +239,57 @@ Six ViewModels and nine suites cover the following inputs. The suites share a Vi
 | `DataTableContext_ViewModel` | `DataTableContext_ViewTests`, `DataTableContext_ViewTests_Naming` | Pass the same two-column table to a custom setter (`SetIdAndName`) or the text, JSON or XML setter. The naming suite exercises implicit names, equal table contents, duplicate names and references. |
 | `ContextReference_ViewModel` | `ContextReference_ViewTests`, `ContextReference_ViewTests_OtherSuite` | Reuse `baseContext` within a suite and from two scenarios in another suite. |
 
+Excerpt (`StringContext_ViewTests`): an explicitly named and an implicitly named string context:
+
+```
+feature test suite StringContext_ViewTests for viewmodel StringContext_ViewModel  {
+
+  scenario: SimpleStringContext
+
+    given alice_bob_charlie = Alice, Bob, Charlie
+
+     when do nothing
+
+     then assert nothing
+
+  scenario: SimpleStringContext (implicit name)
+
+    given Alice, Bob, Charlie
+
+     when do nothing
+
+     then assert nothing
+}
+```
+
+In depth: [Test Contexts (Given)](Test-Contexts-Given).
+
 ### 2.4 `datadriven` (`DataDrivenViewModel` + `DataDrivenTests`)
 Uses a `ScenarioDataTable` (`ID`, `Name`, `Age`, `Description` with rows `Max_22` and `Alice_34`) bound via `ScenarioExamplePlaceholderAttribute` into:
 * `XmlElementContext` (`<Person name="..." age="..."></Person>`)
 * `LoadViewModel` argument (`name`)
 * `TableViewCheck` cell expectations (`Name`, `Id`, `Description`)
 
-For example, the `Alice_34` row supplies `<Person name="Alice" age="34"></Person>`, calls `loadViewModel("Alice")` and expects one result row with `Alice`, `Alice_34` and `Alice is even older`. The two example rows produce two tests. [Data-driven model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6909-L7156) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java)
+```
+feature test suite DataDrivenTests for viewmodel DataDrivenViewModel  {
+
+  Example Values
+
+   ID       Name  Age Description
+   Max_22   Max   22  Max is 22 years old
+   Alice_34 Alice 34  Alice is even older
+  scenario: DataDrivenTable
+
+    given <Person name="{{ Name }}" age="{{ Age }}"></Person>
+
+     when call command LoadViewModel("{{ Name }}")
+
+     then Result   Name           Id        Description           ⟶ has 1 rows
+                    »  {{ Name }}  {{ ID }}  {{ Description }}
+}
+```
+
+For example, the `Alice_34` row supplies `<Person name="Alice" age="34"></Person>`, calls `loadViewModel("Alice")` and expects one result row with `Alice`, `Alice_34` and `Alice is even older`. The two example rows produce two tests. In depth: [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios). [Data-driven model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6909-L7156) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java)
 
 ### 2.5 `dependencies`, `dependencies.calls` and `dependencies.subscope`
 
@@ -128,16 +303,107 @@ The five ViewModels have five suites. Two further roots, the `SimpleDependencies
 | `VerifyDependencyCallViewModel` / `VerifyDependencyCallViewModelTests` | Four scenarios specify one `Logger.Log` call with any argument, one with `"my log"`, the argument at call index 3, or three to six calls with `"my log"`. |
 | `RepeatUsageDependency_ViewModel` / `RepeatUsageDependency_ViewModelTests` | In the nested `subscope` package, call a locally declared `MessageBus` and reuse the parent package’s `Logger`. |
 
+Excerpt (`SimpleDependency_ViewModel`): a locally declared dependency and a reference to the registry dependency `Logger`:
+
+```
+viewmodel SimpleDependency_ViewModel with test SimpleDependency_ViewModelTests  {
+  state {
+    bool MyBool
+  }
+
+  commands {
+    load view model command LoadViewModel {
+      string Path
+    }
+  }
+
+  dependencies
+    dependency MessageBus {
+      operation OnMessage (
+        int messageId,
+        list<string> names )
+      operation Foo ( bool bar ) → bool
+    }
+    ref Logger
+}
+```
+
+**Call tracking (mocking and verification).** A dependency, and also a whole ViewModel used as a dependency, can be marked **supports call tracking (spy)** (property `supportsSpying` of `IReferenceableDependency`). The checkbox is shown in the inspector of a `dependency`, a `view callback` and a `viewmodel`, not in the main editor. In the sandbox two roots set it: the registry dependency `Logger` in `SimpleDependencies` and the ViewModel `SimpleDependency_ViewModel`.
+
+For a spied dependency the generator emits an additional `<Name>Spy` class next to the dependency (`dependencies/LoggerSpy.{java,h,cpp,cs,alf}`, `dependencies/SimpleDependency_ViewModelSpy.*`). The spy implements or extends the original, records every call in a `<Operation>CallInfos` list with one `<Operation>CallInfo` per call, and forwards to an optional wrapped instance (`setWrapped`). The test environment then hands out the spy type, for example `public abstract SimpleDependency_ViewModelSpy getSimpleDependency_ViewModel();` in `ViewModelDependency_ViewModelTestEnvironment`. A **verify call** assertion (`DependencyCallAssertion`) reads these lists:
+
+```
+feature test suite VerifyDependencyCallViewModelTests for viewmodel VerifyDependencyCallViewModel  {
+
+  scenario: Verify dependency call any
+    given no context
+     when do nothing
+     then verify called Logger.Log ( string message == any ) [1 time]
+
+  scenario: Verify dependency call at index 3
+    given no context
+     when do nothing
+     then verify called Logger.Log ( string message == "my log" ) [3]
+
+  scenario: Verify dependency call 3-6
+    given no context
+     when do nothing
+     then verify called Logger.Log ( string message == "my log" ) [3..6 times]
+}
+```
+
+```java
+public void then_call_Logger_Log_any_() {
+  LoggerSpy spy = this.testEnvironment.getLogger();
+  Assert.assertEquals("Expected that Logger.Log was called exactly 1 times, but was " + Integer.toString(spy.LogCallInfos.size()), Integer.valueOf(1), Integer.valueOf(spy.LogCallInfos.size()));
+}
+```
+
+`ViewModelDependency_ViewModelTests` shows the same for a ViewModel dependency: `when call dependency SimpleDependency_ViewModel.LoadViewModel("MyPath")` drives the dependent ViewModel, and `then verify called SimpleDependency_ViewModel.LoadViewModel ( string Path == "MyPath" ) [1 time]` checks the recorded call. Stubbing return values of a view callback (`DependencyStubContext`) is shown in `ViewDependencyViewModelTests`.
+
+In depth: [Dependencies and View Callbacks](Dependencies-and-View-Callbacks), [Test Assertions (Then)](Test-Assertions-Then) (`verify call`).
+
 ### 2.6 `bindings` (`NameBinding_ViewModel`, `FileNameBinding_ViewModel`, `CustomTypeInfoEnum`)
 These three roots customize generated identifiers, namespaces and filenames. [Name and filename examples](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5238-L5389) · [Enum conversion binding](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L7157-L7174)
 
-* **`NameBinding_ViewModel`**: Sets `namespace = "mybindings"`, `CustomPropertyNameBinding` (`mText`/`getCustomText`, `mEnabled`/`getCustomEnabled`, `rows`, `handle`, `updatingFlag`, `level`, `RowText`/`GetRowText`), `CustomTypeNameBinding` (`MyCustomRow`), and `CustomOperationNameBinding` (`OkClicked()`).
+* **`NameBinding_ViewModel`**: Sets `namespace = "mybindings"`, `CustomPropertyNameBinding` (`mText`/`getCustomText`, `mEnabled`/`getCustomEnabled`, `rows`, `handle`, `updatingFlag`, `level`, `RowText`/`GetRowText`), `CustomTypeNameBinding` (`MyCustomRow`), and `CustomOperationNameBinding` (`OkClicked()`). The `updatingFlag` binding has no visible effect here, because the model has no generation config with `generateTableUpdatingProperties`.
 * **`FileNameBinding_ViewModel`**: Uses `CustomFileNameBinding = "CustomFileNameBinding"` and `CustomTypeNameBinding = "ViMoTestFileNameBinding"`, generating `CustomFileNameBinding.h`/`.cpp` (with `class ViMoTestFileNameBinding`) in C++, and `ViMoTestFileNameBinding.java` / `ViMoTestFileNameBinding.cs` / `ViMoTestFileNameBinding.alf` in Java/C#/ALF.
 * **`CustomTypeInfoEnum`**: Uses `EnumToStringOperationInfo` (`namespace = "customtypeinfo_namespace"`, `customOperationName = "ConvertMyEnumToStr"`, `CustomFileNameBinding = "MyCustomTypeInfoEnumValuesFile"`), generating `ConvertMyEnumToStr.java` and `MyCustomTypeInfoEnumValuesFile.hpp`.
+
+Excerpt (`NameBinding_ViewModel`, editor view). Name bindings appear as annotations such as `@customOperationName`. The `namespace` is edited in the inspector, so it does not appear here:
+
+```
+viewmodel NameBinding_ViewModel {
+  widgets {
+    label Empty  <empty>
+     T  E
+    tree view MyElements    Value
+    ...
+    button Ok   OK
+  }
+
+  commands {
+    load view model command LoadViewModel
+    @customOperationName 'OkClicked'
+    click command Ok
+  }
+}
+```
+
+**Namespaces.** `ViewModel`, `ViewModelFeatureTestSuite`, `RecordType`, `EnumType`, the dependency concepts (`StandardDependency`, `ViewCallbackDependency`), `ComboBoxWidget`, `RadioButtonGroupWidget`, the row features and `EnumToStringOperationInfo` implement `ICanHaveCustomNamespace`. The inspector shows `virtual package:` and `namespace:` together. An empty namespace displays the placeholder `<virtualPackage>`, because the effective namespace (`getEffectiveNamespace`) falls back to an enclosing node's namespace and then to the virtual package. In the checked-in sandbox output the explicit namespace only reaches the C++ code:
+
+| Root | Setting | Java | C++ | C# | ALF |
+|---|---|---|---|---|---|
+| `NameBinding_ViewModel` | `namespace = mybindings`, virtual package `bindings` | `package de.vimotest.sandbox.bindings;` | `namespace mybindings` | `namespace bindings` | `namespace bindings ;` |
+| `CustomTypeInfoEnum` (enum-to-string info) | `namespace = customtypeinfo_namespace` | `package de.vimotest.sandbox.bindings.enumtostring;` | `namespace customtypeinfo_namespace` (`MyCustomTypeInfoEnumValuesFile.hpp`) | `namespace bindings.enumtostring` | `namespace bindings:: enumtostring ;` |
+
+In depth: [Name Bindings](Name-Bindings).
 
 ---
 
 ## 3. Generation Configuration Examples
+
+This section walks through the four example models. The complete list of `GenerationConfig` switches and their effects is in [Generation Config](Generation-Config). The configuration models set no virtual packages.
 
 Each dedicated model contains a `GenerationConfig` root and a ViewModel. The parameter-object and record models each add one test suite. The record model also defines its record type. The split-controller model has two suites for the same ViewModel.
 
@@ -239,3 +505,9 @@ After MPS builds the language and runs its checks, CI uploads the generated sour
 | **C#** | `buildCsharpSandboxProject` | `dotnet build Sandbox.sln` compiles the generated classes and test suites together for .NET 9 with MSTest.TestFramework 3.6.0. [Gradle task](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/gradle/sandbox/make-project-sandbox-csharp.gradle) · [C# project](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/csharp/Sandbox.csproj) |
 
 These target jobs stop after the builds. To see generated scenarios execute against an application, follow the [Task Manager walkthrough](Sample-TaskManager#running-the-sample).
+
+## See also
+
+- [Generation Config](Generation-Config), [Name Bindings](Name-Bindings), [Dependencies and View Callbacks](Dependencies-and-View-Callbacks)
+- [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios), [Test Assertions (Then)](Test-Assertions-Then), [Row and Tree Widgets](Row-and-Tree-Widgets)
+- [Coverage Analysis](Coverage-Analysis)

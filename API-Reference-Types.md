@@ -2,6 +2,8 @@
 
 `de.vimotest.types` provides ViMoTest's UI- and target-language-independent type system, structured container abstractions, enumeration/record definitions, identifier validation, and target-code binding annotations (`@customTypeName`, `@customFileName`, namespace overrides). It extends `alfi` (`TypedElementDefinition`, `TypeName`, `SyntaxElement`) and uses concepts from `jetbrains.mps.lang.core`. The ViewModel generator contains the type-lowering rules. The types generator declares an empty `main` mapping configuration. [Language descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/de.vimotest.types.mpl) · [Types generator](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/generator/templates/de.vimotest.types.generator.templates@generator.mps)
 
+> **Guide:** [Type System](Type-System) explains when to use typed fields instead of widgets, and shows each type with sandbox examples, generated code and test values. This page is the lookup table.
+
 > **Schema Note:** Across `de.vimotest.types`, MPS `shortDescription` metadata is unset (`—`) on all 35 concepts/interfaces and 1 enumeration; the **Intent / Purpose** and behavior descriptions below are derived directly from structure definitions, behavior descriptors, constraints, typesystem rules, editors, and generator templates.
 
 ---
@@ -12,7 +14,7 @@
 `de.vimotest.types` reuses ALFI’s type-name and typed-element concepts in ViewModels and tests.
 
 - **`BuiltInType`** extends `alfi.SyntaxElement` and implements `alfi.TypeName` + `IViMoFieldType`, offering portable primitives (`BoolType`, `IntType`, `StringType`) and collection and optional wrappers (`ListType`, `SetType`, `MapType`, `OptionalType`).
-- **`FieldStructContent`** extends `alfi.TypedElementDefinition`, enabling uniform typed fields across `ViewModelStateSection`, `IRowBasedViewWidget.additionalFields`, `RecordType`, `OperationParameter`, and `OperationResult`.
+- **`FieldStructContent`** extends `alfi.TypedElementDefinition`, enabling uniform typed fields across `ViewModelStateSection`, `IRowBasedViewWidget.additionalFields`, `RecordType`, the parameters of generic and load commands (`AbstractParameterizedCommand` extends `AbstractNamedStructType`), `OperationParameter`, and `OperationResult`.
 - **Custom Domain Types** (`EnumType`, `RecordType`) are rootable `IReferenceableFieldType` definitions referenced via `EnumTypeReference` and `RecordTypeUsage` (both extending `FieldTypeReference`, which implements `alfi.TypeName`).
 - **`DialogResultEnum`** implements `IEnumTypeReferenceBase` directly with fixed `"DialogResult"` semantics (`Ok`, `Cancel`, `Yes`, `No`) without requiring a user-defined `EnumType` root.
 - **Custom Bindings (`ICustomizableTypeInfo`)**: `ICanHaveCustomTypeName` (`CustomTypeNameBinding`), `ICanHaveCustomFileName` (`CustomFileNameBinding`), and `ICanHaveCustomNamespace` (`namespace` property with virtual-package fallback) attach target naming/file/namespace overrides without polluting the logical domain model.
@@ -62,6 +64,8 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 | `MapType` | concept | `struct.types.builtin` | `map<>` | `BuiltInType` | `ICollectionFieldType` | Associative map from `nestedKeyType` to `nestedValueType`. |
 | `OptionalType` | concept | `struct.types.builtin` | `optional<>` | `BuiltInType` | `IViMoFieldType` | Represents an optional value. Its `nestedType` child is required. |
 
+`BoolType`, `IntType` and `StringType` are the only primitive types; there is no floating-point, date or character type.
+
 **Members (Group 2.2):**
 - **`IViMoFieldType`**, **`ICollectionFieldType`**, **`BuiltInType`**, **`BoolType`**, **`IntType`**, **`StringType`**: no own properties/children/references.
 - **`ListType`**: child `nestedType -> IViMoFieldType [1]`.
@@ -78,7 +82,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 | `IEnumDefinition` | interface | `struct.types.enum` | *none* | `IReferenceableFieldType` | *none* | Unified contract for enum definitions (`EnumType`, `ComboBoxWidget`, `RadioButtonGroupWidget`) supporting `getSymbolNodes()` and optional `EnumToStringOperationInfo`. |
 | `EnumType` | concept (rootable) | `struct.types.enum` | `enum type` | `BaseConcept` | `IValidViMoIdentifier`, `ICustomizableTypeInfo`, `IEnumDefinition` | User-defined enumeration root containing named `EnumSymbol` literals and optional enum-to-string helper configuration. |
 | `EnumSymbol` | concept | `struct.types.enum` | `enum symbol` | `BaseConcept` | `INamedConcept` | Single literal member of an `EnumType`. |
-| `EnumToStringOperationInfo` | concept | `struct.types.enum` | `enum to string operation info` | `BaseConcept` | `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | Configures the generated `convert<Enum>ToString` ALFI activity (custom operation name, custom file name, custom namespace). |
+| `EnumToStringOperationInfo` | concept | `struct.types.enum` | `enum to string operation info` | `BaseConcept` | `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | Configures the `convert<Enum>ToString` ALFI activity generated for every enum definition: `customOperationName` replaces the activity name, its `virtualPackage` sets the activity's package/namespace (fallback: the enum root's virtual package), `namespace` sets the C++ namespace (`<<CustomCppNamespace>>`), and a `@customFileName` attribute sets the C++ header name. Edited in the enum's Inspector (`define custom EnumToString operation info`). On a `RadioButtonGroupWidget` it requires `isFixedEnumeration`. |
 | `IEnumTypeReferenceBase` | interface | `struct.types.enum` | *none* | `TypeName` *(alfi)*, `IViMoFieldType` | *none* | Common contract for enum type references (`EnumTypeReference`, `DialogResultEnum`) exposing `getEnumTypeName()` and `getSymbols()`. |
 | `EnumTypeReference` | concept | `struct.types.enum` | `enum` | `FieldTypeReference` | `IEnumTypeReferenceBase` | Field type reference targeting an `EnumType` (`enum <EnumType>`). |
 | `DialogResultEnum` | concept | `struct.types.enum` | `dialog result` | `BaseConcept` | `IEnumTypeReferenceBase` | Built-in pseudo-enum type representing `"DialogResult"` with four `EnumSymbol` nodes named `Ok`, `Cancel`, `Yes`, and `No`. |
@@ -90,7 +94,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 - **`EnumToStringOperationInfo`**: property `customOperationName : string` *(plus inherited `ICanHaveCustomNamespace.namespace : string`)*.
 - **`IEnumTypeReferenceBase`**: no own properties/children/references.
 - **`EnumTypeReference`**: reference `enumType -> EnumType [0..1]` *(specializes `FieldTypeReference.typeRef`)*.
-- **`DialogResultEnum`**: no own properties/children/references; `getEnumTypeName()` -> `"DialogResult"`, `getSymbols()` creates four `EnumSymbol` nodes in the order `Ok`, `Cancel`, `Yes`, `No`. [Dialog result behavior](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.behavior.mps#L373-L509)
+- **`DialogResultEnum`**: no own properties/children/references; `getEnumTypeName()` -> `"DialogResult"`, `getSymbols()` creates four `EnumSymbol` nodes in the order `Ok`, `Cancel`, `Yes`, `No`. No ViewModel or testing generator template handles `DialogResultEnum`, and the sandbox does not use it. [Dialog result behavior](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.behavior.mps#L373-L509)
 
 ---
 
@@ -102,7 +106,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 | `RecordTypeUsage` | concept | `struct.types.record` | `record` | `FieldTypeReference` | *none* | Field type reference targeting a `RecordType` (`record <RecordType>`). |
 
 **Members (Group 2.4):**
-- **`RecordType`**: `contents` specializes the inherited list to `FieldStructContent`. A record can contain multiple typed fields. The optional `toStringField` reference selects a string field from those contents. [Specialized link](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps#L484-L507) · [Three-field record](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/MyAdditions.alf#L5-L12)
+- **`RecordType`**: `contents` specializes the inherited list to `FieldStructContent`. A record can contain multiple typed fields. The optional `toStringField` reference selects a string field from those contents. It only affects editors: list, table and tree views show it as an extra column for row fields of type `record R` or `list<record R>` (`AdditionalFieldPresentationHelper`); it is not used by code generation. [Specialized link](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps#L484-L507) · [Three-field record](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/MyAdditions.alf#L5-L12)
 - **`RecordTypeUsage`**: reference `recordType -> RecordType [0..1]` *(specializes `FieldTypeReference.typeRef`)*.
 
 ---
@@ -111,9 +115,9 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 
 | Concept / Interface | Kind | `virtualPackage` | Alias | Extends | Implements | Intent / Purpose |
 |---|---|---|---|---|---|---|
-| `ICustomizableTypeInfo` | interface | `bindings` | *none* | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | *none* | Aggregate capability interface enabling custom type name, file name, and namespace overrides on `ViewModel`, `EnumType`, `RecordType`, `IReferenceableDependency`, `ComboBoxWidget`, `ComboBoxEntriesFeature`, `RadioButtonGroupWidget`, and `IRowBasedFeature`. |
+| `ICustomizableTypeInfo` | interface | `bindings` | *none* | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName`, `ICanHaveCustomNamespace` | *none* | Aggregate capability interface enabling custom type name, file name, and namespace overrides on `ViewModel`, `ViewModelFeatureTestSuite`, `EnumType`, `RecordType`, `IReferenceableDependency`, `ComboBoxWidget`, `ComboBoxEntriesFeature`, `RadioButtonGroupWidget`, and `IRowBasedFeature`. |
 | `ICanHaveCustomTypeName` | interface | `bindings` | *none* | *none* | *none* | Opts a concept into `CustomTypeNameBinding` (`isCustomTypeNameSupported()`, `getCustomTypeNameDisplayName()`). |
-| `CustomTypeNameBinding` | concept | `bindings` | *none* | `NodeAttribute` | *none* | Attribute (`@customTypeName '<customName>'`) overriding the generated ALFI classifier/operation/type name. |
+| `CustomTypeNameBinding` | concept | `bindings` | *none* | `NodeAttribute` | *none* | Attribute (`@customTypeName '<customName>'`) overriding the generated ALFI classifier/type name. Operation and property names are overridden by `CustomOperationNameBinding` and `CustomPropertyNameBinding` in `de.vimotest.viewmodel`; see [Name Bindings](Name-Bindings). |
 | `ICanHaveCustomFileName` | interface | `bindings` | *none* | *none* | *none* | Opts a concept into `CustomFileNameBinding` (`isCustomFileNameSupported()`). |
 | `CustomFileNameBinding` | concept | `bindings` | *none* | `NodeAttribute` | *none* | Attribute (`@customFileName '<customBaseFileName>'`) emitting ALFI `<<CustomCppFileNameWithoutExtension>>`. |
 | `ICanHaveCustomNamespace` | interface | `bindings` | *none* | *none* | *none* | Stores a `namespace` string; `getEffectiveNamespace()` resolves `own.namespace` -> ancestor `ICanHaveCustomNamespace.namespace` -> `getEffectiveVirtualPackage()`. |
@@ -123,6 +127,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 - **`CustomFileNameBinding`**: property `customBaseFileName : string`.
 - **`ICanHaveCustomNamespace`**: property `namespace : string`.
 - **`ICustomizableTypeInfo`**, **`ICanHaveCustomTypeName`**, **`ICanHaveCustomFileName`**: no own properties/children/references.
+- Besides the `ICustomizableTypeInfo` implementors, `ICanHaveCustomTypeName` is implemented directly by `ICommand` and `ViewModelCommandSection`, and `ICanHaveCustomFileName` by `ViewModelCommandSection` and `EnumToStringOperationInfo`. See [Name Bindings](Name-Bindings).
 
 ---
 
@@ -141,8 +146,8 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
 [Editors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.editor.mps) · [Constraints](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.constraints.mps#L147-L451) · [Type rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.typesystem.mps#L148-L474) · [Intentions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.intentions.mps#L143-L556)
 
 - **Projectional Editor Syntax**:
-  - `EnumType`: `enum type <name>\n  <symbols...>`
-  - `RecordType` (`AbstractNamedStructType_AliasAndName_EC`): `record type <name>` with `FieldStructContent` children (`<typeName> <name>` and `(presentation field)` badge when referenced by `toStringField`, configured in Inspector `toString field <toStringField>`).
+  - `EnumType`: `enum type <name>\n  <symbols...>`, each `EnumSymbol` as `symbol <name>`. The Inspector shows `virtual package` / `namespace` and, under `define custom EnumToString operation info`, the optional `EnumToStringOperationInfo`.
+  - `RecordType` (`AbstractNamedStructType_AliasAndName_EC`): `record type <name> { … }` with `FieldStructContent` children (`<typeName> <name>` and `(presentation field)` badge when referenced by `toStringField`, configured in Inspector `toString field <toStringField>`).
   - `BoolType` / `IntType` / `StringType`: `bool` / `int` / `string`.
   - `ListType` / `SetType` / `MapType` / `OptionalType`: examples include `list<string>`, `set<int>`, `map<string, int>`, and `optional<bool>`.
   - `EnumTypeReference` / `RecordTypeUsage` / `DialogResultEnum`: `enum <enum name>` / `record <record name>` / `dialog result`.
@@ -154,7 +159,7 @@ All **35 concepts/interfaces** and **1 enumeration** in `de.vimotest.types` are 
   - `CustomTypeNameBinding` / `CustomFileNameBinding`: `canBeChild` verifies `parent.isCustomTypeNameSupported()` / `parent.isCustomFileNameSupported()`.
 - **Typesystem Rules**:
   - `check_IStructContent` flags `"Duplicate name"` on a named struct member if a named sibling shares its `name`.
-  - Type inference: `BoolType` -> ALFI `Boolean`, `IntType` -> ALFI `Integer`, `StringType` -> ALFI `String`, `EnumType` -> self, `RecordType` -> self, `FieldTypeReference` -> `typeof(typeRef)`, `OptionalType` -> `typeof(nestedType)`.
+  - Type inference: `BoolType` -> ALFI `Boolean`, `IntType` -> ALFI `Integer`, `StringType` -> ALFI `String`, `EnumType` -> self, `RecordType` -> self, `FieldTypeReference` -> `typeof(typeRef)`, `OptionalType` -> `typeof(nestedType)`. `ListType`, `SetType`, `MapType` and `DialogResultEnum` have no inference rule.
 - **Intentions**:
   - `IViMoFieldType_MakeList_Intention`: Wrap/Unwrap selected `IViMoFieldType` in `list<>` (`ListType`).
   - `IViMoFieldType_MakeOptional_Intention`: Wrap/Unwrap selected `IViMoFieldType` in `optional<>` (`OptionalType`).
@@ -176,16 +181,20 @@ The ViewModel generator selects ALFI type names in `switch_BuiltInType` and sets
 | `SetType<T>` | `Alf::Library::CollectionClasses::Set<T>` | `java.util.Set<T>` (`LinkedHashSet` on instantiation) | `std::set<T>` | `System.Collections.Generic.ISet<T>` (`HashSet` on instantiation) |
 | `MapType<K, V>` | `Alf::Library::CollectionClasses::Map<K, V>` | `java.util.Map<K, V>` (`LinkedHashMap` on instantiation) | `std::map<K, V>` | `System.Collections.Generic.IDictionary<K, V>` (`Dictionary` on instantiation) |
 | `OptionalType<T>` on a field | `TypedElementDefinition` with `typeName = T`, `forceOptional = true`, and `0..1` (`TwosidedMultiplicityRange` via `FieldStructContent.isOptionalField()`) | Boxed or reference `T` by default. ALFI also has a `useJavaOptionals` generation option. | `std::optional<T>` | `T?` (`CsBaseLanguage.OptionalType` for `CsTypeHelper.isPrimitiveValueType`) or plain `T` (for reference types) |
-| `EnumType` + `EnumSymbol` | `alfi.EnumerationDefinition` (`root_mapping_EnumType`) + `alfi.ActivityDefinition` `convert<Name>ToString` (or `customOperationName`) with `<<CppHeaderOnlyFile>>` stereotype (`root_mapping_ActivityConvertEnumSymbolToString`) | Java enum + static helper activity | C++ `enum class` and header-only conversion function | C# enum + helper activity |
+| `EnumType` + `EnumSymbol` | `alfi.EnumerationDefinition` (`root_mapping_EnumType`) + `alfi.ActivityDefinition` `convert<Name>ToString` (or `customOperationName`) with `<<CppHeaderOnlyFile>>` stereotype (`root_mapping_ActivityConvertEnumSymbolToString`) | Java `enum`; class `Convert<Name>ToString` with static method `convert<Name>ToString(symbol)` | C++ `enum class` in `<Name>.h`; free function in header-only `convert<Name>ToString.hpp` | C# `enum`; class `Convert<Name>ToString` with static method `Execute(symbol)` |
 | `EnumTypeReference` | `QualifiedTypeName` -> `INamedConcept_EnumerationDefinition` | Reference to generated Java enum | Reference to generated C++ enum | Reference to generated C# enum |
 | `DialogResultEnum` | Supplies a name and symbol nodes through behavior. The ViewModel generator has no reduction for this concept. | — | — | — |
 | `RecordType` (`!generateRecordAsEncapsulatedClass`) | `alfi.DataTypeDefinition` (`root_mapping_RecordType_DataType`) with public fields and no getters | `public class` with public fields & constructors (no getters) | `struct` with public fields | `public struct` with public fields & constructors |
 | `RecordType` (`generateRecordAsEncapsulatedClass`) | `alfi.ClassDefinition` (`root_mapping_RecordType_Class`) with private fields + public getter operations | Encapsulated Java class with getters | Encapsulated C++ class with getters | Encapsulated C# class with getters |
 | `RecordTypeUsage` | `QualifiedTypeName` -> `RecordType_ClassifierDefinition` | Reference to record class | Reference to generated struct or class | Reference to generated struct or class |
 | `CustomFileNameBinding` / `CustomCppFileNameWithoutExtension` | `<<CustomCppFileNameWithoutExtension>>` ALFI stereotype (dropped attribute after copy) | Ignored by Java target | Uses the configured base name for applicable C++ output files | Ignored by C# target |
-| `ICanHaveCustomNamespace` / `CustomTypeNameBinding` | `CustomTypeNameBinding` supplies a generated name. Where `hasCustomNamespace()` is true, the template emits `<<CustomCppNamespace>>` with the effective namespace. `AddAlfiNamespacesScript` builds the ALFI namespace hierarchy | Namespace/package structure from `virtualPackage` & `AlfNamespaceGenerator` | Replaces `.` with `::` via `CppNamingHelper.toCppNamespaceName` | C# namespace hierarchy |
+| `ICanHaveCustomNamespace` / `CustomTypeNameBinding` | `CustomTypeNameBinding` supplies a generated name. Where `hasCustomNamespace()` is true, the template emits `<<CustomCppNamespace>>` with the effective namespace; an explicit `namespace` value therefore changes only the C++ output, while Java packages and C# namespaces keep following the virtual package. `AddAlfiNamespacesScript` builds the ALFI namespace hierarchy | Namespace/package structure from `virtualPackage` & `AlfNamespaceGenerator` | Replaces `.` with `::` via `CppNamingHelper.toCppNamespaceName` | C# namespace hierarchy |
 
 The `MyOptBool` field illustrates the target differences. Its ALFI declaration is `Boolean [0..1]`, and the generated types are Java `Boolean`, C++ `std::optional<bool>`, and C# `bool?`. The dependency-operation parameter and result templates handle list multiplicity explicitly and omit the field template’s optional handling. [ALFI field](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/LowLevelFields_ViewModel.alf#L26-L36) · [Java](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/LowLevelFields_ViewModel.java#L22-L27) · [C++](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/LowLevelFields_ViewModel.h#L30-L37) · [C#](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/widgetassertions/LowLevelFields_ViewModel.cs#L28-L37) · [Operation templates](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates@generator.mps#L5659-L5776)
+
+The activity name `convert<Name>ToString` starts with a lower-case letter unless the generation configuration sets `capitalizeOperationNames`; a `customOperationName` is used as written. Generated tests call the activity to print the actual symbol in assertion messages (e.g. `ConvertOptionsToString.convertOptionsToString(...)` in `RadioButton_ViewTests_Test.java`). [Generated enum example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/dependencies/ConvertMyEnumToString.java)
+
+`ListType` and `OptionalType` are not ALFI types: `switch_BuiltInType` copies the nested type, and the field template expresses the wrapper as multiplicity (`[*]` / `[0..1]`). `SetType` and `MapType` become the ALFI collection classes `Set<T>` and `Map<K, V>`. The sandbox `Logger` dependency shows the map mapping (Java `Map<String, String>`, C++ `std::map<std::string, std::string>`, C# `IDictionary<string, string>`); the sandbox has no `set<>` usage.
 
 For set and map instantiation, the ALFI backends choose the concrete collection types shown above. [Java instance creation](https://github.com/vimotest/mps-alfi/blob/2026.2.0/languages/alfi.toJavaBaseLanguage/generator/templates/alfi.toJavaBaseLanguage.generator.helper.mps#L194-L310) · [C# instance creation](https://github.com/vimotest/mps-alfi/blob/2026.2.0/languages/alfi.toCsBaseLanguage/generator/templates/alfi.toCsBaseLanguage.generator.cshelper.mps#L610-L721)
 

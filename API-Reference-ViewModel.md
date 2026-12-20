@@ -233,12 +233,12 @@ The structure declares 69 concepts, 23 interfaces and two enumerations. The tabl
 | `ViewModelCommandSection` | concept | `viewmodel.commands` | `commands` | `BaseConcept` | `ICanHaveCustomTypeName`, `ICanHaveCustomFileName` | Container for top-level ViewModel commands (`LoadCommand`, `GenericViewModelCommand`). Supports custom controller class/file names when `separateControllerViewModel` is enabled. |
 | `IViewModelCommandSectionContent` | interface | `viewmodel.commands` | *none* | *none* | *none* | Marker interface for elements allowed inside `ViewModelCommandSection.contents`. |
 | `EmptyCommandSectionContent` | concept | `viewmodel.empty` | *none* | `BaseConcept` | `IViewModelCommandSectionContent` | Blank-line placeholder inside `ViewModelCommandSection` for projectional editing ergonomics. |
-| `ILinkedViewModelTest` | interface | `viewmodel.util` | *none* | *none* | *none* | Implemented by `ViewModelFeatureTestSuite` in the testing language so a ViewModel can link to its test suites in the editor. |
+| `ILinkedViewModelTest` | interface | `viewmodel.util` | *none* | *none* | *none* | Implemented by `ViewModelFeatureTestSuite` in the testing language so a ViewModel can link to its test suites in the editor (`with test <Suite>`). Only suites in the same model whose `targetViewModel` is the ViewModel are listed. |
 
 **Children, References & Properties (Group 3.1):**
 
 - **`ViewModel`**
-  - Properties: `baseName : string` (`name` is computed via constraint from `baseName`; see §4.2)
+  - Properties: `baseName : string` (`name` is computed via constraint from `baseName`; see §4.2), `namespace : string` (custom namespace, from `ICustomizableTypeInfo`; lowered to the C++ namespace, see [Name Bindings](Name-Bindings)), `supportsSpying : boolean` (from `IReferenceableDependency`; used when another ViewModel references this one as a dependency)
   - Children: `commandSection -> ViewModelCommandSection [1]`, `stateSection -> ViewModelStateSection [1]`, `dependencySection -> DependencySection [0..1]` *(plus inherited `traceabilityLinks -> TraceabilityLink [0..*]`)*
   - References: *none*
 - **`ViewModelStateSection`**: inherits `contents -> IStructContent [0..*]` from `de.vimotest.types.AbstractStructType`.
@@ -248,6 +248,8 @@ The structure declares 69 concepts, 23 interfaces and two enumerations. The tabl
 ---
 
 ### 3.2 Widgets, Subcomponents, Columns & Image Registry (`widgets*`)
+
+Usage guides with sandbox examples and generated code: [Widgets and Sub-Components](Widgets-and-Sub-Components) and [Row and Tree Widgets](Row-and-Tree-Widgets).
 
 #### 3.2.1 Base Widget Abstractions (`widgets`, `widgets.util`)
 
@@ -294,7 +296,7 @@ A new textbox, checkbox or button starts with its fill-text, check or click comm
 | Concept / Interface | Kind | `virtualPackage` | Alias | Extends | Implements | Intent / Purpose |
 |---|---|---|---|---|---|---|
 | `ComboBoxWidget` | concept | `widgets.choices` | `combobox` | `ViewWidget` | `ICustomizableTypeInfo`, `ISingleOrMultiLineStringSupport`, `IProvideChoiceEntries`, `IEnumDefinition` | Dropdown / combo box supporting fixed-enumeration or dynamic string/entry-record choices, optional editable `TextFeature`, `SelectEntryCommand`, and `FillTextCommand`. |
-| `ComboBoxEntry` | concept | `widgets.choices` | `entry` | `BaseConcept` | `IChoiceEntry` | Static choice item inside `ComboBoxEntriesFeature.defaultEntries` (`name` mirrors `value`). |
+| `ComboBoxEntry` | concept | `widgets.choices` | `entry` | `BaseConcept` | `IChoiceEntry` | Static choice item inside `ComboBoxEntriesFeature.defaultEntries`. `name` is the displayed text; `value` reads and writes `name` unless the entries feature has `hasSeparateDisplayValue`, in which case `value` is the separate logical value (sandbox: name `Option 1`, value `Option1`). |
 | `RadioButtonGroupWidget` | concept | `widgets.choices` | `radio button group` | `ViewWidget` | `IViewWidgetComposite`, `IProvideChoiceEntries`, `ICustomizableTypeInfo`, `IEnumDefinition` | Group of mutually exclusive `RadioButtonWidget`s; generates `<VM><Widget>Option` enum when `isFixedEnumeration = true`. |
 | `RadioButtonWidget` | concept | `widgets.choices` | `radio button` | `SubComponentViewWidget` | `IChoiceEntry` | Individual radio button option inside a `RadioButtonGroupWidget`. |
 | `IProvideChoiceEntries` | interface | `widgets.choices` | *none* | *none* | *none* | Unified interface for widgets supplying selectable `IChoiceEntry` items (`ComboBoxWidget`, `RadioButtonGroupWidget`). |
@@ -305,9 +307,9 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 
 **Members (Group 3.2.3):**
 
-- **`ComboBoxWidget`**: children `comboBoxEntriesFeature -> ComboBoxEntriesFeature [1]`, `selectedEntryFeature -> SelectedEntryFeature [1]`, `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `fillTextCommand -> FillTextCommand [0..1]`.
+- **`ComboBoxWidget`**: property `namespace : string` (from `ICustomizableTypeInfo`); children `comboBoxEntriesFeature -> ComboBoxEntriesFeature [1]`, `selectedEntryFeature -> SelectedEntryFeature [1]`, `textFeature -> TextFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `fillTextCommand -> FillTextCommand [0..1]`, `customEnumToStringOperationInfo -> EnumToStringOperationInfo [0..1]` (from `IEnumDefinition`; customizes the generated enum-to-string activity of a fixed-choice combo box).
 - **`ComboBoxEntry`**: property `value : string`.
-- **`RadioButtonGroupWidget`**: property `isFixedEnumeration : boolean`; children `selectedEntryFeature -> SelectedEntryFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `radioButtonWidgets -> RadioButtonWidget [0..*]`.
+- **`RadioButtonGroupWidget`**: properties `isFixedEnumeration : boolean`, `namespace : string`; children `selectedEntryFeature -> SelectedEntryFeature [1]`, `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`, `selectEntryCommand -> SelectEntryCommand [0..1]`, `radioButtonWidgets -> RadioButtonWidget [0..*]`, `customEnumToStringOperationInfo -> EnumToStringOperationInfo [0..1]`.
 - **`RadioButtonWidget`**: children `visibilityFeature -> VisibilityFeature [1]`, `enabledFeature -> EnabledFeature [1]`.
 - **`IProvideChoiceEntries`** exposes `getChoiceEntries()`. **`IProvideComboBoxConfig`** exposes `isFixedEnumeration()` and `hasSeparateDisplayValue()`. These interfaces and **`IChoiceEntry`** contribute no structural fields.
 
@@ -322,7 +324,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 | `ITableRow` | interface | `widgets.structures.row` | *none* | *none* | *none* | Supplies the cell widgets of a row through `getCellWidgets()`. |
 | `ITreeRow` | interface | `widgets.structures.row` | *none* | `ITableRow` | *none* | Extends `ITableRow` with `getTreeRowDepth()`. |
 | `ITableColumn` | interface | `widgets.structures.column` | *none* | *none* | *none* | Common interface for table/tree/list columns defining a column `header`. |
-| `ColumnDefinition` | concept | `widgets.structures.column` | `column` | `BaseConcept` | `ITableColumn` | Column cell widget definition used directly in `ListViewWidget.columnFeature` (and legacy `columnDefinitions_old` / `columnsFeature_old`). |
+| `ColumnDefinition` | concept | `widgets.structures.column` | `column` | `BaseConcept` | `ITableColumn` | Column cell widget definition used directly in `ListViewWidget.columnFeature` (and legacy `columnDefinitions_old` / `columnsFeature_old`). Its concept documentation calls it nearly obsolete. `header` reads the cell widget's name; the cell widget must not be a row-based widget. |
 | `TableColumnWidget` | concept | `widgets.structures.column` | `table column` | `SubComponentViewWidget` | `ITableColumn` | Named column widget for `TableViewWidget` with header `textFeature`, `visibilityFeature`, `enabledFeature`, and cell `widgetType`. |
 | `TreeColumnWidget` | concept | `widgets.structures.column` | `tree column` | `TableColumnWidget` | *none* | Specialized column widget for `TreeViewWidget` inheriting all `TableColumnWidget` children/features. |
 
@@ -377,7 +379,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 - **`SelectedRowFeature`**: property `supportMultipleSelectedRows : boolean`.
 - **`SelectedEntryFeature`**: reference `defaultSelectedEntry -> ComboBoxEntry [0..1]`.
 - **`ComboBoxEntriesFeature`**: properties `old_defaultText : string` *(deprecated)*, `isFixedEnumeration : boolean`, `hasSeparateDisplayValue : boolean`, `customSeparateLogicalValueName : string`, `customSeparateDisplayValueName : string`; children `defaultEntries -> ComboBoxEntry [0..*]`.
-- **`IRowBasedFeature`**: property `rowHandleKind : RowHandleKind` *(synced via constraint with `rowHandleFeature.kind`)*; children `rowHandleFeature -> RowHandleCustomFeature [1]`, `updatingRowsFlagFeature -> UpdatingRowsFlagCustomFeature [1]`.
+- **`IRowBasedFeature`**: properties `rowHandleKind : RowHandleKind` *(synced via constraint with `rowHandleFeature.kind`)*, `namespace : string` (from `ICustomizableTypeInfo`, for the generated row class); children `rowHandleFeature -> RowHandleCustomFeature [1]`, `updatingRowsFlagFeature -> UpdatingRowsFlagCustomFeature [1]`.
 - **`WidgetTreeRowsFeature`**: child `treeRowLevelFeature -> TreeRowLevelCustomFeature [1]` *(plus inherited `IRowBasedFeature` members)*.
 - **`IHasRowHandle`** / **`RowHandleValue`**: properties `indexRowHandle : integer`, `stringRowHandle : string`.
 - **`RowHandleCustomFeature`**: property `kind : RowHandleKind`.
@@ -398,16 +400,16 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 | `GenericViewModelCommand` | concept | `commands.base` | `generic command` | `AbstractParameterizedCommand` | *none* | User-defined ViewModel/Controller command with arbitrary parameters (`contents: OperationParameter[*]`). |
 | `LoadCommand` | concept | `commands` | `load view model` | `AbstractParameterizedCommand` | *none* | Standard initialization command (`name = "LoadViewModel"`, auto-added to `ViewModelCommandSection` on creation). |
 | `ViewWidgetCommand` | abstract concept | `commands.base` | *none* | `BaseConcept` | `ICommand`, `ICanHaveCustomOperationName` | Base for user-interaction commands nested on `ViewWidget`s. |
-| `CheckCommand` | concept | `commands` | `check` | `ViewWidgetCommand` | *none* | Declares the input for a change to checkbox state (`CheckedFeature`), generating `<Widget>Checked(isChecked)`. |
+| `CheckCommand` | concept | `commands` | `check` | `ViewWidgetCommand` | *none* | Declares the input for a change to checkbox state (`CheckedFeature`), generating `<widget><TypeSuffix>Checked(isChecked)`, for example `showPasswordCheckBoxChecked(Boolean isChecked)`; the naming rule for all widget commands is in [Commands and Operations](Commands-and-Operations). |
 | `ClickCommand` | concept | `commands` | `click` | `ViewWidgetCommand` | *none* | Declares a button-click command, generating `<Widget>Clicked()`. |
 | `FillTextCommand` | concept | `commands` | `fill text` | `ViewWidgetCommand` | *none* | Declares text input on `TextBoxWidget` or editable `ComboBoxWidget` (`TextFeature`), generating `<Widget>TextFilled(text)`. |
 | `SelectRowCommand` | concept | `commands` | `select row` | `ViewWidgetCommand` | *none* | Declares a selection command on a list, table or tree. The argument is a row handle or index. Multi-selection uses `rowHandles` or `rowIndices`. [Generated signatures](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/commands/SelectRowCommand_ViewModel.java#L73-L88) |
-| `SelectEntryCommand` | concept | `commands` | `select entry` | `ViewWidgetCommand` | *none* | Declares a selection command on `ComboBoxWidget` or `RadioButtonGroupWidget` (`SelectedEntryFeature`), generating `<Widget>EntrySelected(entryOption / entryName)`. |
+| `SelectEntryCommand` | concept | `commands` | `select entry` | `ViewWidgetCommand` | *none* | Declares a selection command on `ComboBoxWidget` or `RadioButtonGroupWidget` (`SelectedEntryFeature`), generating `<Widget>EntrySelected(…)`: `entryOption: <Option>` for a fixed-choice combo box, `entryName: String` otherwise; a radio button group generates `entryName` typed with its option enum. |
 
 **Members (Group 3.4):**
 
 - **`AbstractParameterizedCommand`** (`GenericViewModelCommand`, `LoadCommand`): property `hasParameters : boolean`; inherits `contents -> IStructContent [0..*]` from `AbstractStructType` (constrained to `OperationParameter` or `EmptyStructContent`).
-- **`ViewWidgetCommand`** (`CheckCommand`, `ClickCommand`, `FillTextCommand`, `SelectRowCommand`, `SelectEntryCommand`): property `generateNoRowHandleParameter : boolean` (suppresses the `rowHandle`/`rowIndex` parameter on column-nested widget commands when row-level invocation is not desired).
+- **`ViewWidgetCommand`** (`CheckCommand`, `ClickCommand`, `FillTextCommand`, `SelectRowCommand`, `SelectEntryCommand`): property `generateNoRowHandleParameter : boolean` (suppresses the row parameter on column-nested widget commands when row-level invocation is not desired). In the current generator the row parameter of such a command is always `rowIndex: Integer`, also for widgets with string row handles (sandbox `ListViews_ViewModel.MyButtons`); see [Row and Tree Widgets](Row-and-Tree-Widgets#row-based-widget-commands).
 - **`OperationParameter`**, **`OperationResult`**: inherit `typeName` and `name` from `FieldStructContent` (`TypedElementDefinition`).
 - **`IOperation`** exposes `getDefinedParameters()` and `getDefinedResults()` through behavior. `ICommand` supplies no results. Its `hasParameters()` determines eligibility for a generated parameter object.
 
@@ -431,7 +433,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 
 - **`DependencyRegistry`**: children `dependencies -> IDependencyDefinition [0..*]`.
 - **`DependencySection`**: children `contents -> IDependencySectionContent [0..*]`.
-- **`IReferenceableDependency`**: property `supportsSpying : boolean`.
+- **`IReferenceableDependency`**: properties `supportsSpying : boolean`, `namespace : string` (from `ICustomizableTypeInfo`).
 - **`IDependencyDefinition`** (`StandardDependency`, `ViewCallbackDependency`): children `operations -> DependencyOperation [0..*]`.
 - **`DependencyRef`**: reference `ref -> IReferenceableDependency [1]`.
 - **`DependencyOperation`**: children `parameters -> OperationParameter [0..*]`, `result -> OperationResult [0..*]`.
@@ -450,9 +452,9 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 | `CustomOperationNameBinding` | concept | `bindings` | *none* | `NodeAttribute` | *none* | NodeAttribute on `ViewWidgetCommand` overriding generated command method name (`customName`). |
 | `ICanHaveCustomOperationName` | interface | `bindings` | *none* | *none* | *none* | Implemented by `ViewWidgetCommand` to opt into `CustomOperationNameBinding`. |
 | `SingleOrMultiLineString` | concept | `util.values` | `single/multiline string` | `BaseConcept` | *none* | String value supporting either single-line text or an embedded `jetbrains.mps.lang.text.Text` multiline block (when allowed by `ISingleOrMultiLineStringSupport`). |
-| `ISingleOrMultiLineStringSupport` | interface | `util.values` | *none* | *none* | *none* | Implemented by text-bearing widgets (`LabelWidget`, `TextBoxWidget`, `ButtonWidget`, `CheckBoxWidget`, `ComboBoxWidget`) to gate multiline support (`supportsMultiLineString()`). |
+| `ISingleOrMultiLineStringSupport` | interface | `util.values` | *none* | *none* | *none* | Implemented by text-bearing widgets (`LabelWidget`, `TextBoxWidget`, `ButtonWidget`, `CheckBoxWidget`, `ComboBoxWidget`) to gate multiline support (`supportsMultiLineString()`). Only `LabelWidget` and `TextBoxWidget` return `true`; button, checkbox and combo box text stays single-line. Strings outside such a widget (e.g. in test assertions) may always be multiline. See [Multiline strings](ViewModel-Description-DSL#multiline-strings). |
 | `ICanHaveMultipleValues` | interface | `util.values` | *none* | *none* | *none* | Implemented by features that can lower to `[0..*]` multiplicity (`TextFeature`, `ToolTipFeature`, `SelectedRowFeature`, `ComboBoxEntriesFeature`, `WidgetListRowsFeature`, `WidgetTableRowsFeature`, `WidgetTreeRowsFeature`). |
-| `IHasTraceabilityLinks` | interface | `core.traceability` | *none* | *none* | *none* | Attaches requirement traceability links (`TraceabilityLink[0..*]`) to `ViewModel`. |
+| `IHasTraceabilityLinks` | interface | `core.traceability` | *none* | *none* | *none* | Attaches requirement traceability links (`TraceabilityLink[0..*]`). Implemented by `ViewModel` and, in the testing language, by `ViewModelFeatureTestSuite` and `ViewModelTestScenario`; see [Traceability Links](Traceability-Links). |
 | `TraceabilityLink` | concept | `core.traceability` | `trace id` | `BaseConcept` | *none* | Requirement identifier (`requirementId`) whose `requirementUrl` can be computed from `ProjectConfig.issueTrackerUrlPattern` (`$requirementId` substitution). |
 | `ProjectConfig` | concept (rootable) | `core.traceability` | `project config` | `BaseConcept` | *none* | Root configuration defining `issueTrackerUrlPattern` for `TraceabilityLink` browser navigation. |
 
@@ -545,7 +547,7 @@ The [model checks](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd
 
 1. **`AddAllImagesFromFolderIntention`** (`ImageDefinitionRegistry`): batch-imports images from a selected folder into `images`.
 2. **`IgnoreInherentFeatureSupport`** (`ViewWidgetFeature`): sets `ignoreInherentSupport = true` (one-way, applicable when `inherentSupport == true && !ignoreInherentSupport`) to allow disabling an inherently supported feature.
-3. **`MoveStandardDependencyToRegistryIntention`** (`StandardDependency`): extracts an inline `StandardDependency` into a `DependencyRegistry` and replaces it with a `DependencyRef`.
+3. **`MoveStandardDependencyToRegistryIntention`** (`StandardDependency`): extracts an inline `StandardDependency` into a `DependencyRegistry` and replaces it with a `DependencyRef`. The intention is parameterized: it offers every existing registry plus `<NewRegistry>`.
 4. **`OpenTraceabilityLinkInBrowser_Intention`** (`TraceabilityLink`): opens `requirementUrl` in the system browser.
 5. **`ToggleCustomOperationNameBinding`** (`ICanHaveCustomOperationName`): attaches/removes `@customOperationName` (`CustomOperationNameBinding`).
 6. **`ToggleCustomPropertyNameBinding`** (`ICanHaveCustomPropertyName`): adds or removes the `@customPropertyName` binding, which can supply a field name, a getter name, or both.
