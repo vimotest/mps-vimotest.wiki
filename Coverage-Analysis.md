@@ -97,7 +97,7 @@ The editor of the report (`de.vimotest.coverage.editor`) is a plain indented tex
 | Report node | Rendering |
 |---|---|
 | `ViewModelCoverageAnalysisResult` | `coverage analysis for viewmodel <ViewModel name>`, followed by the foldable, indented list of widgets |
-| `WidgetCoverage` | `widget <widget alias> <widget name>`, then its features and commands, each on a new indented line. A widget nested inside another widget (e.g. a table column) is indented one more level and prefixed with `---> <parent widget name> /` |
+| `WidgetCoverage` | `widget <widget alias> <widget name>`, then its features and commands, each on a new indented line. An empty feature or command list is shown as `<< ... >>`. A widget nested inside another widget (e.g. a table column, or a label inside a column) is indented one more level and prefixed with `---> <name of the nearest enclosing widget> /`; deeper nesting is not indented further |
 | `WidgetFeatureCoverage` | `feature: <feature alias>`, and on the next indented line a status badge followed by the summary text |
 | `WidgetCommandCoverage` | `command: <command alias>`, and on the next indented line either `covered by <N> command actions` or `not covered` |
 
@@ -113,7 +113,7 @@ Status badges:
 
 ### Example
 
-Coverage results live in temporary models, so the sandbox contains none. This example uses `Buttons_ViewModel` (`de.vimotest.sandbox`, virtual package `widgetassertions`).
+Coverage results live in temporary models, so the sandbox contains none. The reports below are what **Analyse ViewModel Coverage** produces for ViewModels of `de.vimotest.sandbox`. The first uses `Buttons_ViewModel` (virtual package `widgetassertions`).
 
 The ViewModel, as the editor shows it:
 
@@ -146,7 +146,10 @@ coverage analysis for viewmodel Buttons_ViewModel
       covered by enabled, disabled
     feature: visibility
       covered by Covered: visible, invisible
+    << ... >>
 ```
+
+The last line is the empty command list: the button declares no `click` command.
 
 For commands, `CheckCommand_ViewModel` (virtual package `commands`) declares `check command MyCheckBox1` and `check command MyCheckBox2`, and its suite `CheckCommand_ViewTests` runs `when check MyCheckBox1 [x] and uncheck MyCheckBox2 [ ]` with `then assert nothing`. Each checkbox is therefore reported as:
 
@@ -158,13 +161,41 @@ For commands, `CheckCommand_ViewModel` (virtual package `commands`) declares `ch
       covered by 1 command actions
 ```
 
+Nested widgets, from the report for `RowBasedCommand_ViewModel` (virtual package `commands`; shortened). Its suite selects entries in the combo boxes of the table rows through row actions:
+
+```
+  widget table view MyComboBoxes
+    feature: widget rows
+      partially covered Missing coverage of different count
+    command: select entry
+      not covered
+    command: select entry
+      not covered
+    ---> MyComboBoxes / widget table column FreeTextComboBoxes
+      << ... >>
+      command: select entry
+        not covered
+    ---> FreeTextComboBoxes / widget combobox FreeTextComboBoxes
+      feature: entries
+        partially covered Missing coverage of different count
+      feature: selected choice
+        not covered No values
+      feature: text
+        covered by 2 different values
+      command: select entry
+        covered by 2 command actions
+    ...
+```
+
+The table lists the `select entry` commands of both combo box columns, and each column lists the command of its combo box again; only the entry under the combo box itself receives the command actions (see [section 5](#5-limits-what-is-not-counted)).
+
 ## 5. Limits: what is not counted
 
 - **Only feature test suites in the same model.** `getLinkedTests()` searches only the ViewModel's own MPS model. A suite in another model that targets the ViewModel is ignored. Suites are included even when they are excluded from generation.
 - **Only widget features and widget commands.** Only the five widget command kinds (`check`, `click`, `fill text`, `select entry`, `select row`; sub-concepts of `ViewWidgetCommand`) are listed. ViewModel-level commands such as `load view model command` or a generic command are not listed, and neither are their `load view` / `call command` actions. Dependency operation calls and **verify call** assertions (`DependencyCallAssertion`) are not counted. ViewModel field assertions (`ViewModelFieldAssertion`) and low-level fields are not counted either.
 - **Unsupported features are invisible.** A feature whose `supported` flag is off gets no entry, even if a check exists for it.
 - **Unlisted feature kinds are "well covered" with one check.** Any feature type not in the table in section 3.2 is reported as `expected value range` as soon as one check value refers to it. The rule switch matches exact concepts, so a sub-concept of a listed feature also falls into this case.
-- **Nested widgets' commands appear twice.** Commands are collected from all descendants of a widget. A command of a nested widget, such as a column of a table, is therefore listed under the column and again under the enclosing table. Command actions are attached only to the entry of the innermost widget, so the entry under the enclosing widget stays `not covered`.
+- **Nested widgets' commands appear several times.** Commands are collected from all descendants of a widget. A command of a nested widget is therefore listed under that widget and again under every enclosing widget; the `select entry` command of a combo box in a table column appears under the combo box, the column and the table. Command actions are attached only to the entry of the innermost widget, so the entries under the enclosing widgets stay `not covered`.
 - **Static evidence only.** Coverage says which expectations are *specified*, not which pass. It neither runs tests nor measures coverage of the generated or hand-written target code.
 
 ## See also

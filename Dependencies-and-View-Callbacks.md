@@ -150,7 +150,7 @@ A ViewModel can also be a dependency: `ref SimpleDependency_ViewModel` in `ViewM
 |---|---|
 | What a `ref` can see | Every definition in every `DependencyRegistry` root and every `ViewModel` root, in the current model and its imported models. The enclosing ViewModel is excluded. |
 | What a `ref` cannot see | Definitions declared inline in another ViewModel's dependency section. To share an inline definition, move it to a registry. |
-| Where definitions live | A `StandardDependency` can be a child of a `DependencySection` or a `DependencyRegistry`. A `ViewCallbackDependency` belongs in a ViewModel's dependency section: the editor also accepts it in a registry, but its name is computed from the enclosing ViewModel, and a registry has none, so the name cannot be computed there. |
+| Where definitions live | A `StandardDependency` can be a child of a `DependencySection` or a `DependencyRegistry`. A `ViewCallbackDependency` belongs in a ViewModel's dependency section: the editor also accepts it in a registry, but its name is computed from the enclosing ViewModel, and a registry has none. There the name getter of `ViewCallbackDependency_Constraints` fails with a `NullPointerException` (`Cannot invoke "String.endsWith(String)" because "viewModelName" is null`). MPS logs the exception as an error on every read of the name and treats the name as unset: the editor shows `view callback <no name>`. See [Known Issues](Known-Issues#view-callbacks-in-a-dependency-registry-have-no-name). |
 | One view callback per section | At most one `ViewCallbackDependency` per `DependencySection`. |
 | Dependency namespace | A definition inside a registry without its own virtual package takes the registry's virtual package. Otherwise it takes its own `namespace`, else the namespace of an enclosing namespace-bearing node, else its virtual package or that of its root. |
 | Unique names | Two definitions with the same name and the same dependency namespace, anywhere in the model and its imports, are an error (`Duplicate name '<name>'`). |
@@ -178,7 +178,7 @@ It is an `IDependencyDefinition` like a Standard Dependency, with the same opera
 
 | | Standard Dependency | View Callback |
 |---|---|---|
-| Name | free | computed, read-only: the enclosing ViewModel's name without the trailing `Model` (`ViewDependencyViewModel` gives `ViewDependencyView`) |
+| Name | free | computed, read-only: the enclosing ViewModel's name; a name ending in `ViewModel` loses the trailing `Model` (`ViewDependencyViewModel` gives `ViewDependencyView`), any other name is used unchanged |
 | Count per dependency section | any | at most one |
 | Implemented by | application services | the View |
 | Generated artifact | interface | interface (same template) |

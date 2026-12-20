@@ -6,7 +6,7 @@
 
 ## 1. Design Intent
 
-Select a `ViewModel` in MPS and run **Analyse ViewModel Coverage** from its node actions. The report opens in the editor and shows which supported widget features the linked suites check and which widget commands they invoke. The evidence comes from the test definitions, so the report is available before running any tests. Each feature or command has its own status. [Coverage action and report builder](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L348)
+Select a `ViewModel` in MPS and run **Analyse ViewModel Coverage** from its node actions. The report opens in the editor and shows which supported widget features the linked suites check and which widget commands they invoke. The evidence comes from the test definitions, so the report is available before running any tests. Each feature or command has its own status. [Coverage action and report builder](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L348)
 
 The plugin model also defines `VisualLinesOfCodeAnalyser`, a separate size metric for suites and scenarios. Its calculation is described below.
 
@@ -93,7 +93,7 @@ For a task-oriented guide with a worked example and the list of what is not coun
 - **Children**: *None*
 - **References**:
   - `ref` -> `ViewWidgetCommandAction` [`1`]
-- **Intent**: Reference wrapper pointing to a specific `ViewWidgetCommandAction` node inside a `ViewModelFeatureTestSuite`. [Coverage structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps#L42)
+- **Intent**: Reference wrapper pointing to a specific `ViewWidgetCommandAction` node inside a `ViewModelFeatureTestSuite`. [Coverage structure](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps#L42)
 
 ---
 
@@ -106,14 +106,14 @@ For a task-oriented guide with a worked example and the list of what is not coun
    - Traverses all `ViewWidget` descendants of `viewModel` and creates a `WidgetCoverage` node per widget, indexed in `CoverageLookupInfo.widgetCoverageLookup`.
    - For each widget, collects all child `ViewWidgetFeature`s where `supported == true` into `WidgetFeatureCoverage` nodes (`featureCoverageLookup`) and all descendant `ViewWidgetCommand`s into `WidgetCommandCoverage` nodes (`commandCoverageLookup`).
 3. **`addCoverageFromTests`**:
-   - Calls `ViewModel.getLinkedTests()`, which searches the selected ViewModel’s own MPS model for tests linked to that ViewModel. The analyser includes matching `ViewModelFeatureTestSuite` nodes, including suites marked `ignore` for generation. A suite stored in another model falls outside this search. [Linked test lookup](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1133)
+   - Calls `ViewModel.getLinkedTests()`, which searches the selected ViewModel’s own MPS model for tests linked to that ViewModel. The analyser includes matching `ViewModelFeatureTestSuite` nodes, including suites marked `ignore` for generation. A suite stored in another model falls outside this search. [Linked test lookup](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1133)
    - Collects all `WidgetFeatureCheckValue` descendants and maps each via `WidgetFeatureCheckValue.getFeatureToCheck()` to its `WidgetFeatureCoverage`, appending a `CoverageCheckValueRef`.
    - Collects all `ViewWidgetCommandAction` descendants and maps each via `ViewWidgetCommandAction.getCommand()` to its `WidgetCommandCoverage`, appending a `CoverageCommandActionRef`. Actions nested in a row action (`RowBasedViewWidgetCommandAction.nestedAction`) are included. `LoadCommandAction` is a `ViewWidgetCommandAction`, but `LoadCommand` is not a `ViewWidgetCommand` and has no entry, so `load view` actions are not counted.
-4. **Duplicate command entries for nested widgets**: the commands of a widget are collected from all its descendants, so a command of a nested widget (e.g. a table column) also gets an entry under the enclosing widget. Every widget's entries are written to the same `commandCoverageLookup` map. The nested widget comes later in document order, so its entry wins. The entry under the enclosing widget never receives actions and stays `not covered`.
+4. **Duplicate command entries for nested widgets**: the commands of a widget are collected from all its descendants, so a command of a nested widget gets an entry under every enclosing widget as well. A `select entry` command of a combo box inside a table column is listed three times: under the table, the column and the combo box. Every widget's entries are written to the same `commandCoverageLookup` map. The innermost widget comes last in document order, so its entry wins. The entries under the enclosing widgets never receive actions and stay `not covered`.
 
 ### 3.2 Feature Coverage Status Rules (`WidgetFeatureCoverage__BehaviorDescriptor` & `CoverageInfo`)
 
-`CoverageInfo` defines `CoverageStatus` (`WELL_COVERED`, `PARTIAL`, `UNCOVERED`) and a `Summary` string. `WidgetFeatureCoverage.getCoverageInfo()` evaluates `checkValueRefs` per feature kind; the rules and summary texts are listed in [Coverage Analysis, section 3.2](Coverage-Analysis#32-status-rules-coverageinfo). [Feature coverage rules](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
+`CoverageInfo` defines `CoverageStatus` (`WELL_COVERED`, `PARTIAL`, `UNCOVERED`) and a `Summary` string. `WidgetFeatureCoverage.getCoverageInfo()` evaluates `checkValueRefs` per feature kind; the rules and summary texts are listed in [Coverage Analysis, section 3.2](Coverage-Analysis#32-status-rules-coverageinfo). [Feature coverage rules](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models/de.vimotest.coverage.behavior.mps#L1882)
 
 ### 3.3 Visible Lines of Code Metric (`VisualLinesOfCodeAnalyser`)
 
@@ -127,12 +127,12 @@ For a task-oriented guide with a worked example and the list of what is not coun
   - `+` `max(1, count(actionsWithDescription))`
   - `+` `max(1, sum(assert.getSemanticStatementCount()))`
 
-The action and assertion totals span all When/Then groups in a scenario. Each of the three section minima applies once per scenario. Contexts and assertions count as one semantic statement by default. A `ViewWidgetAssertion` adds one for each `CheckRowBase` descendant of its check. For instance, a scenario with two data rows, one context, one action and a widget assertion containing three check rows contributes `1 + 2 + 1 + 1 + 4 = 9` VLLC. A suite containing only that scenario contributes 10. [VLLC calculation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L1733) · [Widget assertion statement count](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L7470)
+The action and assertion totals span all When/Then groups in a scenario. Each of the three section minima applies once per scenario. Contexts and assertions count as one semantic statement by default. A `ViewWidgetAssertion` adds one for each `CheckRowBase` descendant of its check. For instance, a scenario with two data rows, one context, one action and a widget assertion containing three check rows contributes `1 + 2 + 1 + 1 + 4 = 9` VLLC. A suite containing only that scenario contributes 10. [VLLC calculation](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models/de.vimotest.coverage.plugin.mps#L1733) · [Widget assertion statement count](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.behavior.mps#L7470)
 
 ### 3.4 Editor Visualization
 
 - **`ViewModelCoverageAnalysisResult_EditorBuilder_a`**: Displays `"coverage analysis for viewmodel <viewModel.name>"` with an indented, foldable list of `WidgetCoverage` nodes.
-- **`WidgetCoverage_EditorBuilder_a`**: If the `widget` has an ancestor `ViewWidget` (e.g., nested inside a container or table column), indents and prefixes it with `"---> <parentWidget.name> /"`, followed by `"widget <alias> <widget.name>"` and its `featureCoverage` and `commandCoverage` lists.
+- **`WidgetCoverage_EditorBuilder_a`**: If the `widget` has an ancestor `ViewWidget` (e.g., nested inside a container or table column), indents it by one level and prefixes it with `"---> <name of the nearest enclosing ViewWidget> /"`, followed by `"widget <alias> <widget.name>"` and its `featureCoverage` and `commandCoverage` lists. The indentation does not grow with the nesting depth: a widget inside a table column is indented like the column. An empty `featureCoverage` or `commandCoverage` list is shown as the MPS empty-list placeholder `<< ... >>`.
 - **`WidgetFeatureCoverage_EditorBuilder_a`**: Displays `"feature: <feature.alias>"` and on an indented new line renders a color-coded status badge plus `CoverageInfo.Summary`:
   - `WELL_COVERED`: `"covered by"` (`WHITE` text on `DARK_GREEN` background)
   - `PARTIAL`: `"partially covered"` (`darkGray` text on `orange` background)
@@ -144,7 +144,7 @@ The action and assertion totals span all When/Then groups in a scenario. Each of
 
 ### 3.5 Typesystem, Generator & Plugin Integration
 
-- **Typesystem & Constraints**: The coverage language defines no typesystem validation rules or constraints. The analyser creates the report in an editable temporary model. [Coverage language models](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models)
+- **Typesystem & Constraints**: The coverage language defines no typesystem validation rules or constraints. The analyser creates the report in an editable temporary model. [Coverage language models](https://github.com/vimotest/mps-vimotest/tree/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models)
 - **Generator**: `de.vimotest.coverage.generator.templates@generator` contains only an empty `main` `MappingConfiguration`—coverage reports are purely in-IDE analytical models and do not generate target code.
 - **Plugin Integration (`Coverage_ApplicationPlugin`)**:
   - Registers `GenerateViewModelCoverageAction_Action` (`"Analyse ViewModel Coverage"`) inside `GenerateViewModelCoverageActionGroup_ActionGroup`, inserted into MPS's `NodeActions_ActionGroup`.

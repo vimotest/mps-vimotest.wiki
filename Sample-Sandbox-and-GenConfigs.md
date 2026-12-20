@@ -2,7 +2,7 @@
 
 This page is a guided tour of the sandbox solution `de.vimotest.sandbox` for users who look for a working example of a particular feature, and for integrators who want to see how a generation setting changes the generated API. Each section names the roots to open in MPS and the generated files to compare; the concepts themselves are explained on the linked topic pages.
 
-The solution has six models with 90 top-level roots: `de.vimotest.examples.loginview` (4 roots, walkthrough on [Sample LoginView](Sample-LoginView)), the main model `de.vimotest.sandbox` (73 roots, [section 2](#2-main-sandbox-devimotestsandbox)) and four `de.vimotest.generationConfig.*` models (13 roots, [section 3](#3-generation-configuration-examples)). The solution's generator facet selects the generation plan `ViMoTestGenPlanMain`, so the checked-in `source_gen` folder contains ALF, Java, C++ and C# output for every model ([Devkits and GenPlans](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model)). How CI packages and compiles this output: [Build and Headless Generation](Build-and-Headless-Generation#compiling-the-generated-sandbox-code). [Model directory](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models) · [Generated sandbox output](https://github.com/vimotest/mps-vimotest/tree/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest)
+The solution has six models with 90 top-level roots: `de.vimotest.examples.loginview` (4 roots, walkthrough on [Sample LoginView](Sample-LoginView)), the main model `de.vimotest.sandbox` (73 roots, [section 2](#2-main-sandbox-devimotestsandbox)) and four `de.vimotest.generationConfig.*` models (13 roots, [section 3](#3-generation-configuration-examples)). The solution's generator facet selects the generation plan `ViMoTestGenPlanMain`, so the checked-in `source_gen` folder contains ALF, Java, C++ and C# output for every model ([Devkits and GenPlans](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model)). How CI packages and compiles this output: [Build and Headless Generation](Build-and-Headless-Generation#compiling-the-generated-sandbox-code). [Model directory](https://github.com/vimotest/mps-vimotest/tree/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models) · [Generated sandbox output](https://github.com/vimotest/mps-vimotest/tree/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest)
 
 **Contents:** [1. LoginView](#1-loginview-example-devimotestexamplesloginview) · [2. Main sandbox](#2-main-sandbox-devimotestsandbox) ([2.0 Organisation](#20-how-the-sandbox-is-organised), [2.1 widgetassertions](#21-widgetassertions--widget-state-and-typed-fields), [2.2 commands](#22-commands--invoking-an-action), [2.3 context](#23-context--preparing-test-data), [2.4 datadriven](#24-datadriven-datadrivenviewmodel--datadriventests), [2.5 dependencies](#25-dependencies-dependenciescalls-and-dependenciessubscope), [2.6 bindings](#26-bindings-namebinding_viewmodel-filenamebinding_viewmodel-customtypeinfoenum)) · [3. Generation configuration examples](#3-generation-configuration-examples) ([3.1](#31-capitalizedgettersetternames), [3.2](#32-parameterobject), [3.3](#33-recordasclass), [3.4](#34-separateviewmodelcontroller))
 
@@ -16,7 +16,7 @@ A login form with text boxes, a checkbox, a button and an error label, tested wi
 
 ## 2. Main Sandbox (`de.vimotest.sandbox`)
 
-The main model groups its 73 roots under six top-level virtual packages. Two nested packages under `dependencies` hold the call-verification and dependency-reuse examples. [Main sandbox model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps)
+The main model groups its 73 roots under six top-level virtual packages. Two nested packages under `dependencies` hold the call-verification and dependency-reuse examples. [Main sandbox model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps)
 
 | Virtual package | Roots | Content |
 |---|---|---|
@@ -48,7 +48,7 @@ feature test suite Buttons_ViewTests for viewmodel Buttons_ViewModel  {
 
 ### 2.1 `widgetassertions` — widget state and typed fields
 
-Each of the eleven ViewModels has a feature test suite. Select the roots by their shared stem in MPS. For example, `Buttons` identifies `Buttons_ViewModel` and `Buttons_ViewTests`. The two additional roots are the image registry `Sandbox Images` and the record `MyAdditions`. [Widget and image definitions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L601-L1825) · [Collection assertions](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L2217-L3511)
+Each of the eleven ViewModels has a feature test suite. Select the roots by their shared stem in MPS. For example, `Buttons` identifies `Buttons_ViewModel` and `Buttons_ViewTests`. The two additional roots are the image registry `Sandbox Images` and the record `MyAdditions`. [Widget and image definitions](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L601-L1825) · [Collection assertions](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L2217-L3511)
 
 | ViewModel and suite names | What the example checks |
 |---|---|
@@ -91,7 +91,7 @@ In depth: [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tre
 
 ### 2.2 `commands` — invoking an action
 
-Each of the eight examples has a `<stem>_ViewModel` and a `<stem>_ViewTests` root. The remaining root, `CommandEnum`, declares `Value1` and `Value2` for the generic command. [Command definitions and suites](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L3703-L5237)
+Each of the eight examples has a `<stem>_ViewModel` and a `<stem>_ViewTests` root. The remaining root, `CommandEnum`, declares `Value1` and `Value2` for the generic command. [Command definitions and suites](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L3703-L5237)
 
 | Root stem | Call to look for |
 |---|---|
@@ -138,7 +138,7 @@ In depth: [Commands and Operations](Commands-and-Operations), [Test Actions (Whe
 
 ### 2.3 `context` — preparing test data
 
-Six ViewModels and nine suites cover the following inputs. The suites share a ViewModel where two examples exercise different uses of the same context. [String and XML file examples](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5390-L5507) · [Data tables and second string suite](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5615-L5745) · [Paths, XML elements, references and naming](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6234-L6437)
+Six ViewModels and nine suites cover the following inputs. The suites share a ViewModel where two examples exercise different uses of the same context. [String and XML file examples](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5390-L5507) · [Data tables and second string suite](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5615-L5745) · [Paths, XML elements, references and naming](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6234-L6437)
 
 | ViewModel | Suites | What to inspect |
 |---|---|---|
@@ -199,11 +199,11 @@ feature test suite DataDrivenTests for viewmodel DataDrivenViewModel  {
 }
 ```
 
-For example, the `Alice_34` row supplies `<Person name="Alice" age="34"></Person>`, calls `loadViewModel("Alice")` and expects one result row with `Alice`, `Alice_34` and `Alice is even older`. The two example rows produce two tests. In depth: [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios). [Data-driven model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6909-L7156) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java)
+For example, the `Alice_34` row supplies `<Person name="Alice" age="34"></Person>`, calls `loadViewModel("Alice")` and expects one result row with `Alice`, `Alice_34` and `Alice is even older`. The two example rows produce two tests. In depth: [Data-Driven Test Scenarios](Data-Driven-Test-Scenarios). [Data-driven model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6909-L7156) · [Generated Java tests](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/DataDrivenViewModel_DataDrivenTests_DataDrivenTable_DataDriven_Tests_Test.java)
 
 ### 2.5 `dependencies`, `dependencies.calls` and `dependencies.subscope`
 
-The five ViewModels have five suites. Two further roots, the `SimpleDependencies` registry and the enum `MyEnum` (values `A` and `B`), supply shared declarations. [Dependency models and suites](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6438-L6908)
+The five ViewModels have five suites. Two further roots, the `SimpleDependencies` registry and the enum `MyEnum` (values `A` and `B`), supply shared declarations. [Dependency models and suites](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L6438-L6908)
 
 | ViewModel / suite | What the scenario demonstrates |
 |---|---|
@@ -265,7 +265,7 @@ feature test suite VerifyDependencyCallViewModelTests for viewmodel VerifyDepend
 In depth: [Dependencies and View Callbacks](Dependencies-and-View-Callbacks), [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification).
 
 ### 2.6 `bindings` (`NameBinding_ViewModel`, `FileNameBinding_ViewModel`, `CustomTypeInfoEnum`)
-These three roots customize generated identifiers, namespaces and filenames. [Name and filename examples](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5238-L5389) · [Enum conversion binding](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L7157-L7174)
+These three roots customize generated identifiers, namespaces and filenames. [Name and filename examples](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L5238-L5389) · [Enum conversion binding](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.sandbox.mps#L7157-L7174)
 
 * **`NameBinding_ViewModel`**: Sets `namespace = "mybindings"`, `CustomPropertyNameBinding` (`mText`/`getCustomText`, `mEnabled`/`getCustomEnabled`, `rows`, `handle`, `updatingFlag`, `level`, `RowText`/`GetRowText`), `CustomTypeNameBinding` (`MyCustomRow`), and `CustomOperationNameBinding` (`OkClicked()`). The `updatingFlag` binding has no visible effect here, because the model has no generation config with `generateTableUpdatingProperties`.
 * **`FileNameBinding_ViewModel`**: Uses `CustomFileNameBinding = "CustomFileNameBinding"` and `CustomTypeNameBinding = "ViMoTestFileNameBinding"`, generating `CustomFileNameBinding.h`/`.cpp` (with `class ViMoTestFileNameBinding`) in C++, and `ViMoTestFileNameBinding.java` / `ViMoTestFileNameBinding.cs` / `ViMoTestFileNameBinding.alf` in Java/C#/ALF.
@@ -308,7 +308,7 @@ Each of the four models switches on one `GenerationConfig` setting next to a sma
 
 ### 3.1 `capitalizedGetterSetterNames`
 
-Models `CapitalizedGetterNames_ViewModel` with checkbox `MyFlag` (custom visibility field `myVisibility`) and list `MyElements` (custom `myRows` and `myRowHandle`). [Capitalization model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.capitalizedGetterSetterNames.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/capitalizedGetterSetterNames/CapitalizedGetterNames_ViewModel.java)
+Models `CapitalizedGetterNames_ViewModel` with checkbox `MyFlag` (custom visibility field `myVisibility`) and list `MyElements` (custom `myRows` and `myRowHandle`). [Capitalization model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.capitalizedGetterSetterNames.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/capitalizedGetterSetterNames/CapitalizedGetterNames_ViewModel.java)
 
 ```java
 // Default (e.g. LoginViewModel.java)
@@ -323,7 +323,7 @@ The same `Get...()` naming applies in C++ (`virtual bool GetIsMyFlagCheckBoxChec
 
 ### 3.2 `parameterObject`
 
-Models `ParameterObjectCommand_ViewModel` with a 3-parameter `LoadViewModel(Value1: String, Value2: Boolean, Value3: Int)` (annotated with `CustomTypeNameBinding = "LoadViewParams"`) and checkbox `MyFlag` check command (annotated with `"CheckParams"`). Its suite also unchecks `MyFlag` using `CheckParams(false)`. [Parameter-object model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.parameterObject.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/parameterObject/ParameterObjectCommand_ViewTests_Test.java)
+Models `ParameterObjectCommand_ViewModel` with a 3-parameter `LoadViewModel(Value1: String, Value2: Boolean, Value3: Int)` (annotated with `CustomTypeNameBinding = "LoadViewParams"`) and checkbox `MyFlag` check command (annotated with `"CheckParams"`). Its suite also unchecks `MyFlag` using `CheckParams(false)`. [Parameter-object model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.parameterObject.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/parameterObject/ParameterObjectCommand_ViewTests_Test.java)
 
 * **Java (`ParameterObjectCommand_ViewModel.java`)**: Generates `public static class LoadViewParams` and `public static class CheckParams` with public fields and constructors, and methods `loadViewModel(LoadViewParams parameters)` / `myFlagCheckBoxChecked(CheckParams parameters)`.
 * **C++ (`ParameterObjectCommand_ViewModel.h`)**: Generates nested `struct LoadViewParams { std::string Value1; bool Value2; int Value3; };` and `struct CheckParams { bool isChecked; };`.
@@ -339,7 +339,7 @@ Models `ParameterObjectCommand_ViewModel` with a 3-parameter `LoadViewModel(Valu
 
 ### 3.3 `recordAsClass`
 
-Models `RecordType MyRecordObject` (`Flag: Boolean`) used as field `Object` in `RecordAsClass_ViewModel`, with `generateRecordAsEncapsulatedClass` enabled. The unconfigured `MyAdditions` record in `widgetassertions` illustrates the default field access. Its suite `RecordAsClass_ViewTests` expects the nested `Flag` to be true. [Record model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.recordAsClass.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/recordAsClass/RecordAsClass_ViewTests_Test.java)
+Models `RecordType MyRecordObject` (`Flag: Boolean`) used as field `Object` in `RecordAsClass_ViewModel`, with `generateRecordAsEncapsulatedClass` enabled. The unconfigured `MyAdditions` record in `widgetassertions` illustrates the default field access. Its suite `RecordAsClass_ViewTests` expects the nested `Flag` to be true. [Record model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.recordAsClass.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/recordAsClass/RecordAsClass_ViewTests_Test.java)
 
 | Target | Default (`MyAdditions`) | `generateRecordAsEncapsulatedClass = true` (`MyRecordObject`) |
 |---|---|---|
@@ -352,7 +352,7 @@ The C++ output of this model is generated but not compiled by the sandbox CMake 
 
 ### 3.4 `separateViewModelController`
 
-Models `SeparateViewModelController_ViewModel` with `CustomTypeNameBinding`: `"MyViewController"` on the `ViewModelCommandSection` and `"MyViewModel"` on the `ViewModel` itself, plus two test suites (`SeparateViewModelController_ViewTests` and `SeparateViewModelController_2_ViewTests`). Both suites load the controller and uncheck `MyFlag`. [Split-controller model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.separateViewModelController.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/SeparateViewModelController_ViewTests_Test.java)
+Models `SeparateViewModelController_ViewModel` with `CustomTypeNameBinding`: `"MyViewController"` on the `ViewModelCommandSection` and `"MyViewModel"` on the `ViewModel` itself, plus two test suites (`SeparateViewModelController_ViewTests` and `SeparateViewModelController_2_ViewTests`). Both suites load the controller and uncheck `MyFlag`. [Split-controller model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.generationConfig.separateViewModelController.mps) · [Generated Java example](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/generationConfig/separateViewModelController/SeparateViewModelController_ViewTests_Test.java)
 
 * **Split Artifacts**:
   * `MyViewModel` (Java/C++/C#): State-only class (`getIsMyFlagCheckBoxChecked()`).

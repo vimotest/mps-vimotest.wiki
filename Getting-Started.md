@@ -9,7 +9,7 @@ flowchart LR
     C --> D["4. viewmodel<br/>root"]
     D --> E["5. Create test<br/>(intention)"]
     E --> F["6. Plan and<br/>generation config"]
-    F --> G["7. Make"]
+    F --> G["7. Check<br/>and make"]
     G --> H["8. Hand-written<br/>ViewModel + Test Environment"]
     H --> I["9. Run tests"]
 ```
@@ -26,9 +26,13 @@ ViMoTest is a set of plugins for **JetBrains MPS 2026.2** (the build uses MPS 20
 
 There are three ways to get a working installation:
 
-- **Release assets.** A tagged ViMoTest release carries `mps-vimotest.zip` (the ViMoTest plugin) and `vimotest-plugins-all.zip`, which contains ViMoTest together with `alfi`, `CppBaseLanguage` and `CsBaseLanguage`, each as its own folder and zip. The optional *Bundle ViMoTest MPS* workflow also attaches `vimotest-mps-bundle-<os>.zip` (`windows-x64`, `osx-x64`, `osx-aarch64`, `linux-x64`): a complete MPS with all plugin folders already copied into its `plugins/` folder. To equip an existing MPS 2026.2 by hand, do what that workflow does: copy the plugin folders into the `plugins/` folder of the MPS installation and restart MPS.
+- **Release assets.** A tagged ViMoTest release carries `mps-vimotest.zip` (the ViMoTest plugin) and `vimotest-plugins-all.zip`, which contains ViMoTest together with `alfi`, `CppBaseLanguage` and `CsBaseLanguage`, each as its own folder and zip. The optional *Bundle ViMoTest MPS* workflow also attaches `vimotest-mps-bundle-<os>.zip` (`windows-x64`, `osx-x64`, `osx-aarch64`, `linux-x64`): a complete MPS with all plugin folders already copied into its `plugins/` folder. This bundle is the quickest way to start: extract it and run `bin/mps.bat` (Windows), `bin/mps.sh` (Linux) or `Contents/MacOS/mps` (macOS). The macOS bundle is not signed; release it from quarantine first with `xattr -dr com.apple.quarantine <extracted folder>/Contents`. To equip an existing MPS 2026.2 by hand, either copy the plugin folders into the `plugins/` folder of the MPS installation and restart MPS (this is what the bundle workflow does), or install them through the plugin manager:
+  1. Unpack `vimotest-plugins-all.zip`. It holds one zip per plugin: `alfi.zip`, `CppBaseLanguage.zip`, `CsBaseLanguage.zip` and `mps-vimotest.zip`.
+  2. In MPS open *Settings* (Ctrl+Alt+S; on macOS *MPS › Settings*), select **Plugins**, click the gear icon and choose **Install Plugin from Disk...**.
+  3. Select one of the four plugin zips (not `vimotest-plugins-all.zip` itself). Repeat for the others in dependency order: `CppBaseLanguage.zip`, `CsBaseLanguage.zip`, `alfi.zip`, then `mps-vimotest.zip`.
+  4. Restart MPS when it asks you to.
 - **Start from the samples repository.** `vimotest/mps-vimotest-samples` is a ready-made Gradle project: `./gradlew prepareMps` downloads MPS and the plugins, `./gradlew mpsOpenProjectInMpsForCurrentOs` opens it. See [Try the workflow with Task Manager](ViMoTest-Workflow#try-the-workflow-with-task-manager). Its solution is a good template for your own.
-- **Build from source.** In a clone of `vimotest/mps-vimotest`, run `./gradlew buildAndOpenProjectInMps` (Windows: `gradlew.bat`). It downloads MPS 2026.2.1, the JetBrains Runtime and the three plugins into `build/mps-bundle`, builds the languages and opens the project, including the sandbox with LoginView. CI uses JDK 21. Details: [Build and Headless Generation](Build-and-Headless-Generation#gradle).
+- **Build from source.** In a clone of `vimotest/mps-vimotest`, run `./gradlew buildAndOpenProjectInMps` (Windows: `gradlew.bat`). It downloads MPS 2026.2.1, the JetBrains Runtime and the three plugins into `build/mps-bundle`, builds the languages and opens the project, including the sandbox with LoginView. Gradle (wrapper 8.10.2) needs **JDK 17 or newer** (`JAVA_HOME` or `PATH`); CI uses JDK 21. Details: [Build and Headless Generation](Build-and-Headless-Generation#gradle).
 
 ## 2. Create a solution and a model
 
@@ -111,13 +115,37 @@ In depth: [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL), [Given](Te
 
 ## 6. Generation plan and generation config
 
-**Plan.** The devkit already supplies a generation plan, so nothing is needed for a single target. To override it for all models of a solution, name a plan in the solution's generator facet. The sandbox does this and selects `ViMoTestGenPlanMain` (all targets); Task Manager selects `ViMoTestToJavaGenPlan`. See [How a plan is attached to a model](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model).
+**Plan.** Every ViMoTest devkit except `de.vimotest.core.devkit` carries a generation plan, and a model that imports the devkit uses it. With `de.vimotest.java.devkit`, `de.vimotest.cpp.devkit`, `de.vimotest.cs.devkit` or `de.vimotest.all.devkit` you can skip this step. Set a plan on the solution only if you import `de.vimotest.core.devkit` (or the languages without a devkit), or if all models of the solution should use one plan regardless of their devkit:
+
+1. In the Project view, open the solution's *Module Properties* from its context menu and go to the **Facets** tab.
+2. Enable the **Custom Generation** facet. A tab for the facet appears in the same dialog.
+3. On that tab, select the plan model for your target:
+
+   | Target | Plan | Plan model to select |
+   |---|---|---|
+   | Java | `ViMoTestToJavaGenPlan` | `de.vimotest.genplan.vimotestToJava@genplan` |
+   | C++ | `ViMoTestToCppGenPlan` | `de.vimotest.genplan.vimotestToCpp@genplan` |
+   | C# | `ViMoTestToCsGenPlan` | `de.vimotest.genplan.vimotestToCs@genplan` |
+   | Java, C++, C# and ALF text | `ViMoTestGenPlanMain` | `de.vimotest.genplan.main@genplan` |
+
+4. Apply. MPS stores the choice in the solution's `.msd` file. The sandbox selects `ViMoTestGenPlanMain`:
+
+   ```xml
+   <facets>
+     <facet type="java" compile="mps" classes="mps" ext="no">…</facet>
+     <facet type="generator" planModel="r:1824e859-c1f6-46d5-8ab9-c61fd55c97bb(de.vimotest.genplan.main@genplan)" />
+   </facets>
+   ```
+
+The facet plan applies to every model of the solution and shadows the plan of the devkit. Task Manager selects `ViMoTestToJavaGenPlan` this way. To see which plan a model actually uses, choose *Show Generation Plan* on the model. Details: [How a plan is attached to a model](Devkits-and-GenPlans#how-a-plan-is-attached-to-a-model).
 
 **Generation config (optional).** A **generation config** root in the model changes the shape of the generated code with eight switches. LoginView sets only *generate short testcase names*. If you want to subclass the generated ViewModel (step 8), also set *generate abstract ViewModel*, as Task Manager does. See [Generation Config](Generation-Config#creating-a-config).
 
 ## 7. Make and find the generated code
 
-Make the model or the solution (*Build › Make Project* also works). Fix reported problems first; the editor marks them while you type ([model checks](Editor-Usability-and-Checks#6-model-checks-and-quick-fixes)).
+**Check.** The editor marks problems while you type. To check everything at once, right-click the model in the Project view and choose **Check Model**; the solution's context menu has the same check for all its models. The results open in the Model Checker tool window. ViMoTest reports there, for example, duplicate ViewModel, command or scenario names, commands whose widget feature is switched off (`Command <CommandConcept> needs supported feature: <FeatureConcept>`), actions with the wrong number of arguments and arguments of the wrong type. Most consistency problems in tests are repaired by quick fixes as soon as the editor shows them. The full list: [Model checks and quick fixes](Editor-Usability-and-Checks#6-model-checks-and-quick-fixes). MPS can also run the check automatically before every generation (an option in *Settings › Build, Execution, Deployment › Generator*).
+
+**Make.** Make the model or the solution (*Build › Make Project* also works). Fix reported errors first.
 
 The output goes to the solution's `source_gen` folder, below a folder path derived from the model name. For LoginView (all targets):
 
@@ -158,9 +186,11 @@ A complete Java example is Task Manager's [hand-written test environment](Sample
 
 Compile the generated code together with your hand-written classes and run the target's test runner:
 
-- **Java**: the tests use JUnit 5 (`org.junit.jupiter.api`) and `org.junit.Assert` from JUnit 4, so add both. Task Manager's `copyGeneratedSources` task copies `source_gen` into its Gradle project, puts `*Test.java` into the test sources and skips the generated `TestEnvironmentImpl`; then `./gradlew :taskmanager:test` runs the tests ([Running the sample](Sample-TaskManager#running-the-sample)).
-- **C++**: `include` the `<model>.cmake` fragment into your library and the `<model>.tests.cmake` fragment into a GoogleTest executable.
-- **C#**: import the generated MSBuild `.props` fragments into an MSTest project.
+- **Java**: the tests use JUnit 5 (`org.junit.jupiter.api`) and `org.junit.Assert` from JUnit 4, so add both. Task Manager's `copyGeneratedSources` task copies `source_gen` into its Gradle project, puts `*Test.java` into the test sources and skips the generated `TestEnvironmentImpl`; then `./gradlew :taskmanager:test` runs the tests ([Running the sample](Sample-TaskManager#running-the-sample)). For the sandbox: `./gradlew -p build/code-gen/sandbox/java test`.
+- **C++**: `include` the `<model>.cmake` fragment into your library and the `<model>.tests.cmake` fragment into a GoogleTest executable. Build with `cmake -S . -B build` and `cmake --build build`, then run the test executable (in the sandbox `build/sandbox_tests`; with the Visual Studio generator `build\Debug\sandbox_tests.exe`).
+- **C#**: import the generated MSBuild `.props` fragments into an MSTest project. To run the tests with `dotnet test`, the project needs `MSTest.TestAdapter` and `Microsoft.NET.Test.Sdk` in addition to `MSTest.TestFramework`.
+
+For the sandbox, `./gradlew packageGeneratedCode` copies the generated code into ready-made Java, CMake and .NET projects below `build/code-gen/sandbox/`. CI only **compiles** them (Java main sources, the C++ test executable, the C# project) and runs none of the generated tests. Run as they are, most sandbox tests fail, because the sandbox has no hand-written ViewModel or Test Environment and the generated `BuildSut()` stub returns `null`; they pass only after step 8. Exact commands per target and what CI does: [Running the tests](Integrating-Generated-Code#running-the-tests).
 
 How to wire the generated files into an existing build: [Integrating Generated Code](Integrating-Generated-Code).
 

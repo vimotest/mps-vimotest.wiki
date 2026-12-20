@@ -194,7 +194,7 @@ In a real application the ViewModel implementation lives in production code and 
 
 The generated Java files are plain sources; the test suites import `org.junit.jupiter.api.Test` / `BeforeEach` and use `org.junit.Assert` for assertions, so the test classpath needs JUnit Jupiter plus JUnit 4 (`org.junit.Assert`).
 
-- **Sandbox** ([`scripts/java/build.gradle`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/java/build.gradle)): `packageGeneratedCode` copies all `.java` files into `src/main/java` and moves every file that contains `org.junit.jupiter` to `src/test/java`. The test dependencies are `junit-jupiter-api`/`-engine` 5.7.0, `junit-vintage-engine` 5.7.0 and `junit-platform-launcher` 1.7.0, with `useJUnitPlatform()`.
+- **Sandbox** ([`scripts/java/build.gradle`](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/scripts/java/build.gradle)): `packageGeneratedCode` copies all `.java` files into `src/main/java` and moves every file that contains `org.junit.jupiter` to `src/test/java`. The test dependencies are `junit-jupiter-api`/`-engine` 5.7.0, `junit-vintage-engine` 5.7.0 and `junit-platform-launcher` 1.7.0, with `useJUnitPlatform()`.
 - **Task Manager** ([`taskmanager/build.gradle`](https://github.com/vimotest/mps-vimotest-samples/blob/48d646f8a7d7de9493234b068cbc98e81a2d9324/taskmanager/build.gradle#L16-L50)): the task `copyGeneratedSources` copies `source_gen` into `src/generated/java` (all `.java` except `*Test.java` and the generated `TaskListViewModelTestEnvironmentImpl.java`) and `src/generated/test` (`*Test.java`), and both folders are added as source directories. The excluded stub is replaced by the hand-written class in `src/main/java`. Details: [Sample Task Manager](Sample-TaskManager#gradle-sync-taskmanagerbuildgradle).
 
 ### C++ with CMake and GoogleTest
@@ -221,7 +221,7 @@ set(GENERATED_HEADERS
 )
 ```
 
-Because every fragment overwrites `GENERATED_SOURCES`/`GENERATED_HEADERS`, the sandbox's [`scripts/cpp/CMakeLists.txt`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/cpp/CMakeLists.txt) appends the variables to its own lists right after each `include`:
+Because every fragment overwrites `GENERATED_SOURCES`/`GENERATED_HEADERS`, the sandbox's [`scripts/cpp/CMakeLists.txt`](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/scripts/cpp/CMakeLists.txt) appends the variables to its own lists right after each `include`:
 
 ```cmake
 set(CMAKE_CXX_STANDARD 17)
@@ -264,7 +264,67 @@ Each model gets three MSBuild fragments with `Compile` items relative to the fra
 
 A project can `<Import>` the fragment it needs, for example the `.sources.props` in the production project and the `.tests.props` in the test project. The `.tests.props` also lists the stub `LoginViewModelTestEnvironmentImpl.cs`; remove it (`<Compile Remove="..." />` after the import) when you add your own implementation.
 
-The sandbox itself does not use the fragments: `packageGeneratedCode` copies all `.cs` files into `src/` of an SDK-style project ([`scripts/csharp/Sandbox.csproj`](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/scripts/csharp/Sandbox.csproj), `net9.0`, `MSTest.TestFramework` 3.6.0), which compiles every file below its folder. That project only compiles the tests; it is not set up to run them.
+The sandbox itself does not use the fragments: `packageGeneratedCode` copies all `.cs` files into `src/` of an SDK-style project ([`scripts/csharp/Sandbox.csproj`](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/scripts/csharp/Sandbox.csproj), `net9.0`, `MSTest.TestFramework` 3.6.0), which compiles every file below its folder. That project only compiles the tests; it is not set up to run them.
+
+## Running the tests
+
+The commands below use the sandbox layout that `packageGeneratedCode` produces in `build/code-gen/sandbox/` (one folder per target, see [Build and Headless Generation](Build-and-Headless-Generation#compiling-the-generated-sandbox-code)). It needs the sources jar from a previous `./gradlew mpsBuild`. For your own project, run the same commands in the project into which you pulled the generated files.
+
+**Expect failures until the hand-written parts exist.** The sandbox has no hand-written ViewModels or Test Environments; it builds against the generated stubs, whose `BuildSut()` returns `null` / `nullptr`. Run as-is, about one fifth of the tests pass (those that never touch the ViewModel). The others fail: a `NullPointerException` in Java, a `NullReferenceException` in C#, and an access violation in C++ (GoogleTest reports it as a failed test). For green tests, replace the stub `<VM>TestEnvironmentImpl` of each ViewModel as described in [Writing the hand-written parts](#writing-the-hand-written-parts).
+
+What CI does with the sandbox code (`.github/workflows/workflow-build.yaml`):
+
+| Target | CI job | What it does | Runs the tests? |
+|---|---|---|---|
+| Java | `buildAndTestSandboxJavaCode` → `./gradlew buildJavaSandboxProject` | `gradlew -p build/code-gen/sandbox/java assemble`: compiles the main sources only | no; the test sources are not compiled either |
+| C++ | `buildCpp` → `./gradlew buildCppSandboxProject` | `cmake -S … -B …/build`, then `cmake --build …/build` (CMake 3.29) | no; builds `sandbox_tests` |
+| C# | `buildCsharp` → `./gradlew buildCsharpSandboxProject` | `dotnet build Sandbox.sln` (.NET 9) | no; the project has no test adapter |
+
+The `mpsTest` step of the same workflow runs the language tests inside MPS, not the generated tests.
+
+### Java tests with JUnit
+
+Requires a JDK; the repository's Gradle wrapper (8.10.2) needs JDK 17 or newer. From the repository root:
+
+```sh
+./gradlew packageGeneratedCode
+./gradlew -p build/code-gen/sandbox/java test      # Windows: gradlew.bat -p build\code-gen\sandbox\java test
+```
+
+`scripts/java/build.gradle` already declares JUnit Jupiter, the vintage engine (which brings `org.junit.Assert`) and `useJUnitPlatform()`, so `test` compiles and runs all `*_Test` classes. The report is written to `build/code-gen/sandbox/java/build/reports/tests/test/index.html`. In the Task Manager sample, which has hand-written parts, the same step is `./gradlew :taskmanager:test` ([Sample Task Manager](Sample-TaskManager#running-the-sample)).
+
+### C++ tests with GoogleTest
+
+Requires CMake 3.10 or newer, a C++17 compiler and network access on the first configure (`FetchContent` downloads GoogleTest v1.17.0). In `build/code-gen/sandbox/cpp`:
+
+```sh
+cmake -S . -B build
+cmake --build build
+./build/sandbox_tests                 # single-configuration generators (Makefiles, Ninja)
+build\Debug\sandbox_tests.exe         # Visual Studio generator (default configuration Debug)
+```
+
+`sandbox_tests` links `gtest_main`, so it is a complete test program; GoogleTest options such as `--gtest_filter=LoginViewModelTests.*` or `--gtest_brief=1` apply. The CMakeLists has no `enable_testing()` / `gtest_discover_tests()`, so `ctest` finds no tests; run the executable directly, or add those two lines in your own CMake project to use `ctest`.
+
+### C# tests with MSTest
+
+`scripts/csharp/Sandbox.csproj` references only `MSTest.TestFramework`, which is enough to compile the tests but not to run them. `dotnet test` additionally needs the test adapter and the test SDK. Add them to the project (in the sandbox: to the copy in `build/code-gen/sandbox/csharp`):
+
+```xml
+<ItemGroup>
+  <PackageReference Include="MSTest.TestFramework" Version="3.6.0" />
+  <PackageReference Include="MSTest.TestAdapter" Version="3.6.0" />
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+</ItemGroup>
+```
+
+Then, with the .NET 9 SDK (the project targets `net9.0`):
+
+```sh
+dotnet test Sandbox.sln
+```
+
+Filter single suites with `dotnet test --filter "FullyQualifiedName~LoginViewModelTests"`.
 
 ## See also
 

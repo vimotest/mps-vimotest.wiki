@@ -16,6 +16,8 @@ This page collects the current limitations of the ViMoTest generators and toolin
 | Generated ViewModel code | [C# tri-state checkbox getter never returns null](#c-tri-state-checkbox-getter-never-returns-null) | C# |
 | Generated ViewModel code | [Row-based widget commands always take an integer row index](#row-based-widget-commands-always-take-an-integer-row-index) | all |
 | Generated ViewModel code | [Setter names in property name bindings have no effect](#setter-names-in-property-name-bindings-have-no-effect) | all |
+| Generated ViewModel code | [Abstract ViewModels leave encapsulated record classes without fields](#abstract-viewmodels-leave-encapsulated-record-classes-without-fields) | all |
+| ViewModel language | [View callbacks in a dependency registry have no name](#view-callbacks-in-a-dependency-registry-have-no-name) | – |
 | Meta-DSL plugin | [New command concepts get the name of their behavior](#new-command-concepts-get-the-name-of-their-behavior) | – |
 | Meta-DSL plugin | [Widget command links stay empty when widget and command are created together](#widget-command-links-stay-empty-when-widget-and-command-are-created-together) | – |
 | Meta-DSL plugin | [Hand-made roots without a name are created again](#hand-made-roots-without-a-name-are-created-again) | – |
@@ -259,6 +261,52 @@ ViMoTest generates getters only; no template emits a setter. The helper that com
 **Workaround:** not needed; leave the setter name empty.
 
 See: [Name Bindings](Name-Bindings).
+
+### Abstract ViewModels leave encapsulated record classes without fields
+
+**Targets:** all. Records generated as data types (switch `generateRecordAsEncapsulatedClass` off) are not affected.
+
+With **generate records as encapsulated classes** (`generateRecordAsEncapsulatedClass`), the record-class template (`root_mapping_RecordType_Class`) generates each record field with the same field template as ViewModel state fields (`reduce_FieldStructContent_toProperty`). That template omits the attribute and the getter body `return this.<field>;` when **generate abstract ViewModel** (`generateAbstractViewModel`) is on. The helper that decides about the attribute treats an encapsulated record field like a ViewModel field:
+
+```java
+// de.vimotest.viewmodel (FieldPropertyGenerationHelper.java)
+boolean generateRecord = (SNodeOperations.getNodeAncestor(node, CONCEPTS.RecordType$Y3, false, false) != null);
+if (generateRecord) {
+  if (GenerationConfigHelper.generateRecordAsEncapsulatedClass(node)) {
+    return false;
+  }
+  return true;
+}
+...
+// ViewModel/Row
+return !(GenerationConfigHelper.generateAbstractViewModel(node));
+```
+
+The record-class template sets no abstract flag, neither on the class nor on the getters.
+
+**Impact:** with both switches on, every encapsulated record class is generated without attributes, and its getters have no body, although neither the class nor the getters are abstract. The record cannot hold its values. No sandbox model combines the two switches, so there is no checked-in output for this case.
+
+**Workaround:** do not enable both switches in the same generation config. The switches are read from the config of the model that contains the record type.
+
+See: [Generation Config](Generation-Config#generate-records-as-encapsulated-classes-generaterecordasencapsulatedclass), [Generation Config: generate abstract ViewModel](Generation-Config#generate-abstract-viewmodel-generateabstractviewmodel).
+
+## ViewModel language
+
+### View callbacks in a dependency registry have no name
+
+The name of a **view callback** (`ViewCallbackDependency`) is computed from the enclosing ViewModel. The editor accepts a view callback in a **dependency registry** (`DependencyRegistry`) as well, but a registry has no enclosing ViewModel, and the name getter does not check for that:
+
+```java
+// de.vimotest.viewmodel (ViewCallbackDependency_Constraints.java)
+String viewModelName = SPropertyOperations.getString(SNodeOperations.getNodeAncestor(node, CONCEPTS.ViewModel$S2, false, false), PROPS.name$MnvL);
+if (viewModelName.endsWith("ViewModel")) {
+```
+
+**Impact:** every read of the name throws a `NullPointerException` (`Cannot invoke "String.endsWith(String)" because "viewModelName" is null`). MPS logs it as an error and treats the name as unset; the editor shows `view callback <no name>`. The **Move To \<registry\>** intention is offered only for standard dependencies, so a view callback ends up in a registry only when it is added there by hand.
+
+**Workaround:** keep view callbacks in a ViewModel's dependency section.
+
+See: [Dependencies and View Callbacks](Dependencies-and-View-Callbacks#scoping-and-naming-rules).
 
 ## Meta-DSL plugin (Generate Widgets)
 

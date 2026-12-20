@@ -20,8 +20,8 @@ Four modules define the widget vocabulary and its presentation inside MPS.
 
 ## 1. Design Intent
 
-1. **ViewModel authors** describe the state and commands of a logical widget. Test authors can invoke a widget command or check a supported feature. For example, the login model uses a `CheckBoxWidget` named `ShowPassword` with a `CheckCommand`. [Login ViewModel](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L194-L204)
-2. **Language maintainers** select the `de.vimotest.widgetdsl.widgets` catalog model in MPS. Its model actions include **Generate Widgets**, which scaffolds language definitions and helpers, and **Check Widgets**, which checks their consistency with the catalog. The generated structures include the following. [Action implementations and registration](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L593-L861) · [Check Widgets implementation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L9532-L9619)
+1. **ViewModel authors** describe the state and commands of a logical widget. Test authors can invoke a widget command or check a supported feature. For example, the login model uses a `CheckBoxWidget` named `ShowPassword` with a `CheckCommand`. [Login ViewModel](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L194-L204)
+2. **Language maintainers** select the `de.vimotest.widgetdsl.widgets` catalog model in MPS. Its model actions include **Generate Widgets**, which scaffolds language definitions and helpers, and **Check Widgets**, which checks their consistency with the catalog. The generated structures include the following. [Action implementations and registration](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L593-L861) · [Check Widgets implementation](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L9532-L9619)
    - Concrete `ViewWidget` / `SubComponentViewWidget` concepts (e.g., `CheckBoxWidget`)
    - `ViewWidgetFeature` concepts and tooltip-mnemonic indicator editor components (e.g., `CheckedFeature`, `CheckedFeature_Indication_EC`)
    - `ViewWidgetCommand` concepts and `getFeatureToOperateOn` behavior (e.g., `CheckCommand`)
@@ -30,7 +30,7 @@ Four modules define the widget vocabulary and its presentation inside MPS.
    - Supporting roots: feature/command editor components, `<Widget>_Behavior`, `<Widget>Check_Constraints`, `I<Widget>CheckValue_SubstituteMenu`, inspector and expectation-cell editor components (full list in [Widget Meta-DSL, §4.3](Widget-Meta-DSL#43-what-is-generated))
 
    Generation is create-only: a root is created only if no root of that name exists, and existing roots are never updated. The two mapping helpers are the exception; every run deletes and rebuilds them. The [Widget Meta-DSL](Widget-Meta-DSL) guide explains the pipeline and which parts stay manual.
-3. **MPS editor authors** use custom cells to draw checkboxes, radio buttons, dropdowns and tables in the projectional editor. A checkbox click or Space keypress edits the model through its accessor. [Checkbox implementation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1199-L1500) · [Keyboard handling](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1910-L1970)
+3. **MPS editor authors** use custom cells to draw checkboxes, radio buttons, dropdowns and tables in the projectional editor. A checkbox click or Space keypress edits the model through its accessor. [Checkbox implementation](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1199-L1500) · [Keyboard handling](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps#L1910-L1970)
 
 ### Architecture & Relationship Diagram
 
@@ -87,7 +87,7 @@ flowchart LR
 
 ## 2. `de.vimotest.widgetdsl` Metamodel Reference
 
-The language declares dependencies on `jetbrains.mps.lang.editor` and `de.vimotest.types`. Its concepts use MPS core supertypes. The module descriptor has an empty extended-languages list and registers no generator. The template model on disk contains an empty `main` mapping configuration. The typesystem aspect is also empty. [Module descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/de.vimotest.widgetdsl.mpl) · [Concept declarations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.structure.mps#L67-L284) · [Template model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/generator/templates/de.vimotest.widgetdsl.generator.templates%40generator.mps) · [Typesystem aspect](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.typesystem.mps)
+The language declares dependencies on `jetbrains.mps.lang.editor` and `de.vimotest.types`. Its concepts use MPS core supertypes. The module descriptor has an empty extended-languages list and registers no generator. The template model on disk contains an empty `main` mapping configuration. The typesystem aspect is also empty. [Module descriptor](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/de.vimotest.widgetdsl.mpl) · [Concept declarations](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.structure.mps#L67-L284) · [Template model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/generator/templates/de.vimotest.widgetdsl.generator.templates%40generator.mps) · [Typesystem aspect](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.typesystem.mps)
 
 ### Concept Summary
 
@@ -152,7 +152,7 @@ Associates a `WidgetDefinition` with a `WidgetFeatureDefinition`.
 
 - **Extends**: `BaseConcept`
 - **Properties**:
-  - `inherentFeature` (`boolean`) marks a feature that the widget supports by default. The widget behavior reports inherent support, and the scaffolded widget check initializes the corresponding check value. An individual feature can override inherent support, for example when a static label has no ViewModel text property. [Feature constraints](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L365-L430) · [Check initialization](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L6170-L6260)
+  - `inherentFeature` (`boolean`) marks a feature that the widget supports by default. The widget behavior reports inherent support, and the scaffolded widget check initializes the corresponding check value. An individual feature can override inherent support, for example when a static label has no ViewModel text property. [Feature constraints](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L365-L430) · [Check initialization](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L6170-L6260)
 - **References**:
   - `widgetFeature` -> `WidgetFeatureDefinition` [`1`] — The referenced feature definition.
 - **Editor & Inspector**:
@@ -178,7 +178,7 @@ Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links 
 - **References**:
   - `command` -> `CommandDefinition` [`1`] — The supported command.
   - `operatesOnFeature` -> `WidgetFeatureDefinition` [`0..1`] — The widget feature mutated/targeted by the command (used by `CommandGenerator` to generate `getFeatureToOperateOn()` in `<Name>Command_Behavior` and feature-support guards in `<Name>CommandAction_Behavior.canReferenceWidget()`). The ViewModel checking rule `check_ViewWidgetCommand` uses `getFeatureToOperateOn()` to report *"Command X needs supported feature: Y"*. A command without any `operatesOnFeature` gets no `<Name>Command_Behavior`.
-  - `canExecuteByFeature` -> `WidgetFeatureDefinition` [`0..1`] records the execution condition in the catalog. The standard widget commands all name `Enabled`. The plugin derives its generated target-feature lookup and action eligibility checks from `operatesOnFeature`. [Catalog reference scopes](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.constraints.mps#L180-L225) · [Action generation](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L12372-L12560)
+  - `canExecuteByFeature` -> `WidgetFeatureDefinition` [`0..1`] records the execution condition in the catalog. The standard widget commands all name `Enabled`. The plugin derives its generated target-feature lookup and action eligibility checks from `operatesOnFeature`. [Catalog reference scopes](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.constraints.mps#L180-L225) · [Action generation](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.plugin/models/de.vimotest.plugin.plugin.mps#L12372-L12560)
 - **Constraints (`CommandDefinitionRef_Constraints`)**:
   - Both `operatesOnFeature` and `canExecuteByFeature` scopes are restricted via `ListScope.forNamedElements(...)` to the `WidgetFeatureDefinition` targets declared in the enclosing parent `WidgetDefinition`'s `features` children.
 - **Editor & Inspector**:
@@ -193,7 +193,7 @@ Associates a `WidgetDefinition` with a `CommandDefinition` and optionally links 
 
 ## 3. Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)
 
-The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets, three nested sub-components, 13 features and six commands. [Standard widget catalog](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps)
+The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets, three nested sub-components, 13 features and six commands. [Standard widget catalog](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps)
 
 ### Widget Features (`WidgetFeatureDefinition`)
 
@@ -260,7 +260,7 @@ The catalog model sets `doNotGenerate = true`. It declares 10 top-level widgets,
 
 ### Language `de.vimotest.mpswidgets`
 
-The language extends `jetbrains.mps.lang.editor` and declares `de.vimotest.mpswidgets.runtime` as its runtime. [Language descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/de.vimotest.mpswidgets.mpl#L159-L165)
+The language extends `jetbrains.mps.lang.editor` and declares `de.vimotest.mpswidgets.runtime` as its runtime. [Language descriptor](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/de.vimotest.mpswidgets.mpl#L161-L167)
 
 #### Concepts (`2`)
 
@@ -269,16 +269,16 @@ The language extends `jetbrains.mps.lang.editor` and declares `de.vimotest.mpswi
    - **Short Description**: `checkbox <{property}>`
    - **Extends**: `jetbrains.mps.lang.editor.structure.CellModel_Property`
    - **Kind / Stub**: `ConceptKind.IMPLEMENTATION_WITH_STUB`, `StaticScope.GLOBAL`, stub concept `StubCellModel_CheckBox`.
-   - The scope for `propertyDeclaration` offers Boolean properties of the concept edited by the enclosing `BaseEditorComponent`. [Checkbox reference scope](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.constraints.mps#L130-L218)
+   - The scope for `propertyDeclaration` offers Boolean properties of the concept edited by the enclosing `BaseEditorComponent`. [Checkbox reference scope](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.constraints.mps#L130-L218)
    - **Editor**:
      - Main (`CellModel_CheckBox_EditorBuilder_a`): horizontal collection rendering `checkbox`, `_OpenTag`, `{ <propertyDeclaration.name> }` (with `CellModel_Property` styling), and `_CloseTag`.
      - Inspector (`CellModel_CheckBox_InspectorBuilder_a`): embeds `jetbrains.mps.lang.editor.editor._CellModel_Common`.
-   - The `reduce_CellModel_CheckBox` template builds a `PropertyAccessor(node, property, false, false)` and returns `EditorCell_CheckBox.create(editorContext, propertyAccessor, node)`. Its mapping runs strictly together with the MPS editor generator mapping. [Reduction template](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/generator/templates/de.vimotest.mpswidgets.generator.templates%40generator.mps) · [Mapping priority](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/de.vimotest.mpswidgets.mpl#L78-L94)
+   - The `reduce_CellModel_CheckBox` template builds a `PropertyAccessor(node, property, false, false)` and returns `EditorCell_CheckBox.create(editorContext, propertyAccessor, node)`. Its mapping runs strictly together with the MPS editor generator mapping. [Reduction template](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/generator/templates/de.vimotest.mpswidgets.generator.templates%40generator.mps) · [Mapping priority](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/de.vimotest.mpswidgets.mpl#L80-L96)
 
 2. **`StubCellModel_CheckBox`** (virtual package `checkbox`)
    - **Extends**: `CellModel_CheckBox`
    - **Implements**: `jetbrains.mps.lang.core.structure.IStubForAnotherConcept`
-   - MPS declares the stub as a concrete concept extending the checkbox cell model. [Cell model and stub declarations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps#L35-L52)
+   - MPS declares the stub as a concrete concept extending the checkbox cell model. [Cell model and stub declarations](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps#L35-L52)
    - **Editor & Menu**: Displays `ImplementationRemovedInStubMessage` and declares an empty `StubCellModel_CheckBox_SubstituteMenu`.
 
 #### Behavior Helper: `ButtonCellModelCreator`
@@ -291,7 +291,7 @@ Located in `de.vimotest.mpswidgets.behavior.ButtonCellModelCreator`:
 
 ### Runtime Solution `de.vimotest.mpswidgets.runtime`
 
-The runtime depends on `MPS.Editor`, `jetbrains.mps.lang.editor.table.runtime`, `jetbrains.mps.editor.runtime`, `jetbrains.mps.ide.platform` and `de.vimotest.types`. [Runtime descriptor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/de.vimotest.mpswidgets.runtime.msd#L13-L19) · [Runtime cell implementations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps)
+The runtime depends on `MPS.Editor`, `jetbrains.mps.lang.editor.table.runtime`, `jetbrains.mps.editor.runtime`, `jetbrains.mps.ide.platform` and `de.vimotest.types`. [Runtime descriptor](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets.runtime/de.vimotest.mpswidgets.runtime.msd#L13-L19) · [Runtime cell implementations](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets.runtime/models/de.vimotest.mpswidgets.runtime.mps)
 
 #### Runtime Classes & Interfaces
 
@@ -306,4 +306,4 @@ The runtime depends on `MPS.Editor`, `jetbrains.mps.lang.editor.table.runtime`, 
 | `ITableRowModifier` | `interface` | Row post-processing callback (`void modifyRow(EditorCell_Collection rowCellCollection, int rowIndex)`) applied to data rows in `EditorCell_CustomCellsTable`. |
 | `CustomCellsColumnNotFoundException` | `class extends Exception` *(package-private)* | Thrown by `EditorCell_CustomCellsTable.getColumnCells(int)` if a row does not contain a cell at the requested column index (`getIndex()`). |
 
-`LabelWidget`, `TextBoxWidget`, `ButtonWidget` and `ImageWidget` use standard MPS editor cells. The image widget obtains its icon through `ImageDefinition.createSwingLabelWithImage()` and displays it in an `EditorCell_Image`. [Image widget and image loading](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1672-L2018)
+`LabelWidget`, `TextBoxWidget`, `ButtonWidget` and `ImageWidget` use standard MPS editor cells. The image widget obtains its icon through `ImageDefinition.createSwingLabelWithImage()` and displays it in an `EditorCell_Image`. [Image widget and image loading](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L1672-L2018)

@@ -8,13 +8,13 @@ This page is a lookup index for language users and language engineers: it lists 
 
 | Language | Concepts | Interfaces | Enums | Detailed Reference | Structure Model |
 |---|---:|---:|---:|---|---|
-| `de.vimotest.coverage` | 6 | 0 | 0 | [API-Reference-Coverage](API-Reference-Coverage) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps) |
-| `de.vimotest.generation.preprocessing` | 0 | 0 | 0 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/models/de.vimotest.generation.preprocessing.structure.mps) |
-| `de.vimotest.mpswidgets` | 2 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps) |
-| `de.vimotest.types` | 24 | 11 | 1 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.types/models/de.vimotest.types.structure.mps) |
-| `de.vimotest.viewmodel` | 69 | 23 | 2 | [API-Reference-ViewModel](API-Reference-ViewModel) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps) |
-| `de.vimotest.viewmodel.testing` | 77 | 20 | 1 | [API-Reference-Testing](API-Reference-Testing) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps) |
-| `de.vimotest.widgetdsl` | 6 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.structure.mps) |
+| `de.vimotest.coverage` | 6 | 0 | 0 | [API-Reference-Coverage](API-Reference-Coverage) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.coverage/models/de.vimotest.coverage.structure.mps) |
+| `de.vimotest.generation.preprocessing` | 0 | 0 | 0 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.generation.preprocessing/models/de.vimotest.generation.preprocessing.structure.mps) |
+| `de.vimotest.mpswidgets` | 2 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.mpswidgets/models/de.vimotest.mpswidgets.structure.mps) |
+| `de.vimotest.types` | 24 | 11 | 1 | [API-Reference-Types](API-Reference-Types) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.types/models/de.vimotest.types.structure.mps) |
+| `de.vimotest.viewmodel` | 69 | 23 | 2 | [API-Reference-ViewModel](API-Reference-ViewModel) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps) |
+| `de.vimotest.viewmodel.testing` | 77 | 20 | 1 | [API-Reference-Testing](API-Reference-Testing) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel.testing/models/de.vimotest.viewmodel.testing.structure.mps) |
+| `de.vimotest.widgetdsl` | 6 | 0 | 0 | [API-Reference-Widgets](API-Reference-Widgets) | [Source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl/models/de.vimotest.widgetdsl.structure.mps) |
 
 **242 declarations in total** across the seven languages, including 184 concepts, 54 interfaces, and 4 enumerations.
 
@@ -313,7 +313,7 @@ This generator language preprocesses view model tests. Its structure model conta
 
 ## Standard Widget Catalog (`de.vimotest.widgetdsl.widgets`)
 
-The catalog defines 10 top-level widgets. An asterisk marks a repeatable sub-component. [Catalog source](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps) · [Widget reference](API-Reference-Widgets)
+The catalog defines 10 top-level widgets. An asterisk marks a repeatable sub-component. [Catalog source](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.widgetdsl.widgets/models/de.vimotest.widgetdsl.widgets.mps) · [Widget reference](API-Reference-Widgets)
 
 | Widget | Short Name | Package | Features | Commands | Sub-components |
 |---|---|---|---|---|---|

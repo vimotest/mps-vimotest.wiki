@@ -1,6 +1,6 @@
 # `de.vimotest.viewmodel` API Reference
 
-A ViMoTest `ViewModel` declares the state a view exposes, the commands a user or system can invoke, and the collaborators those commands can use. The generator produces an ALFI model for Java, C++ or C#. Application code supplies the command behavior. For example, the generated login API exposes `loginButtonClicked()` with an empty body. [Generated Java ViewModel](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L30-L40)
+A ViMoTest `ViewModel` declares the state a view exposes, the commands a user or system can invoke, and the collaborators those commands can use. The generator produces an ALFI model for Java, C++ or C#. Application code supplies the command behavior. For example, the generated login API exposes `loginButtonClicked()` with an empty body. [Generated Java ViewModel](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L30-L40)
 
 **Contents:** [1. Design Intent & Architecture](#1-design-intent--architecture) · [2. Concept Hierarchy Diagram](#2-concept-hierarchy-diagram) · [3. Complete Concept, Interface & Enumeration Reference](#3-complete-concept-interface--enumeration-reference) · [4. Projectional Editor Syntax, Rules & Code Generation](#4-projectional-editor-syntax-rules--code-generation)
 
@@ -10,7 +10,7 @@ A ViMoTest `ViewModel` declares the state a view exposes, the commands a user or
 
 ### 1.1 MVVM Abstraction & UI-Framework Independence
 
-The state section contains widgets and typed fields, the command section owns load and generic commands, and each widget owns its interaction commands, which the editor also lists in the command section. A supported feature exposes observable state, for example `getUsernameTextBoxText()` and `getIsLoginButtonEnabled()` in the generated login API. The language is explained in [ViewModel Description DSL](ViewModel-Description-DSL), [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets) and [Commands and Operations](Commands-and-Operations). [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L231)
+The state section contains widgets and typed fields, the command section owns load and generic commands, and each widget owns its interaction commands, which the editor also lists in the command section. A supported feature exposes observable state, for example `getUsernameTextBoxText()` and `getIsLoginButtonEnabled()` in the generated login API. The language is explained in [ViewModel Description DSL](ViewModel-Description-DSL), [Widgets and Sub-Components](Widgets-and-Sub-Components), [Row and Tree Widgets](Row-and-Tree-Widgets) and [Commands and Operations](Commands-and-Operations). [Login model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L231)
 
 ### 1.2 Generation configuration
 
@@ -206,7 +206,7 @@ flowchart TD
 
 ## 3. Complete Concept, Interface & Enumeration Reference
 
-The structure declares 69 concepts, 23 interfaces and two enumerations. The tables give each declaration's exact alias and direct supertypes. Properties, children and references are listed below each group. [Language structure](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps)
+The structure declares 69 concepts, 23 interfaces and two enumerations. The tables give each declaration's exact alias and direct supertypes. Properties, children and references are listed below each group. [Language structure](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.structure.mps)
 
 ### 3.1 Root ViewModel & Sections (`viewmodel`, `viewmodel.commands`, `viewmodel.empty`, `viewmodel.util`)
 
@@ -260,7 +260,7 @@ Usage guides with sandbox examples and generated code: [Widgets and Sub-Componen
 | `ClosedImageSet` | concept | `widgets.image` | `closed set of images` | `BaseConcept` | `INamedConcept` | Named subset of `ImageDefinitionRef`s constraining allowed images for an `ImageWidget`. |
 | `IDefinesImageSourceScope` | interface | `widgets.image` | *none* | *none* | *none* | Implemented by widgets/containers that scope `ImageDefinitionRef` choices via `getClosedImageSet()`. |
 
-A new textbox, checkbox or button starts with its fill-text, check or click command respectively. The optional child cardinality means an author can remove that command. [Widget constructors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
+A new textbox, checkbox or button starts with its fill-text, check or click command respectively. The optional child cardinality means an author can remove that command. [Widget constructors](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
 
 **Members (Group 3.2.2):**
 
@@ -287,7 +287,7 @@ A new textbox, checkbox or button starts with its fill-text, check or click comm
 | `IChoiceEntry` | interface | `widgets.choices` | *none* | `INamedConcept` | *none* | Represents a selectable choice entry (`ComboBoxEntry`, `RadioButtonWidget`). |
 | `IProvideComboBoxConfig` | interface | `widgets.choices` | *none* | *none* | *none* | Implemented by `ComboBoxEntriesFeature` to expose combo box enumeration/display-value configuration. |
 
-A new combo box starts with a select-entry command. A new radio-button group starts with `isFixedEnumeration` enabled. [Widget behavior](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
+A new combo box starts with a select-entry command. A new radio-button group starts with `isFixedEnumeration` enabled. [Widget behavior](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps)
 
 **Members (Group 3.2.3):**
 
@@ -354,7 +354,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 
 **Members (Group 3.3):**
 
-- **`ViewWidgetFeature`** has Boolean properties `supported`, `inherentSupport` and `ignoreInherentSupport`. The widget determines inherent support. While it applies, `supported` reads as true. The **Ignore Inherent Feature Support** intention makes the stored support flag effective. [Support constraints](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L365-L430)
+- **`ViewWidgetFeature`** has Boolean properties `supported`, `inherentSupport` and `ignoreInherentSupport`. The widget determines inherent support. While it applies, `supported` reads as true. The **Ignore Inherent Feature Support** intention makes the stored support flag effective. [Support constraints](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps#L365-L430)
 - **`CheckedFeature`**: properties `defaultIsChecked : NullableBoolean`, `supportsTriState : boolean`.
 - **`TextFeature`**: property `old_defaultText : string` *(deprecated)*; child `defaultText -> SingleOrMultiLineString [1]`.
 - **`ToolTipFeature`**: property `old_defaultToolTipText : string` *(deprecated)*; child `defaultToolTipText -> SingleOrMultiLineString [1]`.
@@ -387,7 +387,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 | `CheckCommand` | concept | `commands` | `check` | `ViewWidgetCommand` | *none* | Declares the input for a change to checkbox state (`CheckedFeature`), generating `<widget><TypeSuffix>Checked(isChecked)`, for example `showPasswordCheckBoxChecked(Boolean isChecked)`; the naming rule for all widget commands is in [Commands and Operations](Commands-and-Operations). |
 | `ClickCommand` | concept | `commands` | `click` | `ViewWidgetCommand` | *none* | Declares a button-click command, generating `<Widget>Clicked()`. |
 | `FillTextCommand` | concept | `commands` | `fill text` | `ViewWidgetCommand` | *none* | Declares text input on `TextBoxWidget` or editable `ComboBoxWidget` (`TextFeature`), generating `<Widget>TextFilled(text)`. |
-| `SelectRowCommand` | concept | `commands` | `select row` | `ViewWidgetCommand` | *none* | Declares a selection command on a list, table or tree. The argument is a row handle or index. Multi-selection uses `rowHandles` or `rowIndices`. [Generated signatures](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/commands/SelectRowCommand_ViewModel.java#L73-L88) |
+| `SelectRowCommand` | concept | `commands` | `select row` | `ViewWidgetCommand` | *none* | Declares a selection command on a list, table or tree. The argument is a row handle or index. Multi-selection uses `rowHandles` or `rowIndices`. [Generated signatures](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/commands/SelectRowCommand_ViewModel.java#L73-L88) |
 | `SelectEntryCommand` | concept | `commands` | `select entry` | `ViewWidgetCommand` | *none* | Declares a selection command on `ComboBoxWidget` or `RadioButtonGroupWidget` (`SelectedEntryFeature`), generating `<Widget>EntrySelected(…)`: `entryOption: <Option>` for a fixed-choice combo box, `entryName: String` otherwise; a radio button group generates `entryName` typed with its option enum. |
 
 **Members (Group 3.4):**
@@ -458,7 +458,7 @@ A new combo box starts with a select-entry command. A new radio-button group sta
 
 ### 3.7 Enumerations (`RowHandleKind`, `TreeRowLevelKind`)
 
-The enum declaration and the initial value assigned to a new model node can differ. [Row-handle constructor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L9279-L9301) · [Row-based feature constructor](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L10540-L10563)
+The enum declaration and the initial value assigned to a new model node can differ. [Row-handle constructor](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L9279-L9301) · [Row-based feature constructor](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.behavior.mps#L10540-L10563)
 
 | Enumeration | `virtualPackage` | Default Literal | Literals (`name` -> `presentation`) | Usage |
 |---|---|---|---|---|
@@ -471,9 +471,9 @@ The enum declaration and the initial value assigned to a new model node can diff
 
 ### 4.1 Projectional Editor Syntax
 
-In the Login example the editor labels the state section **widgets** because it contains only widgets. Empty placeholder rows also qualify. Adding a typed data field changes that heading to **state**, the concept alias. Selecting a widget opens its inspector, where the model author can configure its supported features and commands. [State and command editors](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.editor.mps#L1248-L1453)
+In the Login example the editor labels the state section **widgets** because it contains only widgets. Empty placeholder rows also qualify. Adding a typed data field changes that heading to **state**, the concept alias. Selecting a widget opens its inspector, where the model author can configure its supported features and commands. [State and command editors](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.editor.mps#L1248-L1453)
 
-The **commands** section projects the following entries. The widget names in that list identify the widget that owns the command. The sample also links to its test suite from the ViewModel header. [Login model](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L236) · [Generated Java operations](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
+The **commands** section projects the following entries. The widget names in that list identify the widget that owns the command. The sample also links to its test suite from the ViewModel header. [Login model](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/models/de.vimotest.examples.loginview.mps#L168-L236) · [Generated Java operations](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
 
 | Command shown in MPS | Stored on | Generated Java operation |
 |---|---|---|
@@ -483,7 +483,7 @@ The **commands** section projects the following entries. The widget names in tha
 | `check command ShowPassword` | `ShowPassword` checkbox | `showPasswordCheckBoxChecked(Boolean isChecked)` |
 | `click command Login` | `Login` button | `loginButtonClicked()` |
 
-The widget previews help edit the specification. A generated test can invoke a text-fill operation and then inspect a getter to check the application's response. The Java scaffold supplies the method signature and leaves its body empty. [Login test](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L17-L38) · [Command bodies](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
+The widget previews help edit the specification. A generated test can invoke a text-fill operation and then inspect a getter to check the application's response. The Java scaffold supplies the method signature and leaves its body empty. [Login test](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/LoginViewModelTests_Test.java#L17-L38) · [Command bodies](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/examples/loginview/de/vimotest/examples/loginview/LoginViewModel.java#L31-L40)
 
 Other editor forms include the following.
 
@@ -496,7 +496,7 @@ Other editor forms include the following.
 
 ### 4.2 Key Constraints & Reference Scopes
 
-- **Computed ViewModel name.** An empty `baseName` stays empty. `Login`, `LoginView` and `LoginViewModel` all yield `LoginViewModel`. [Name constraint](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps)
+- **Computed ViewModel name.** An empty `baseName` stays empty. `Login`, `LoginView` and `LoginViewModel` all yield `LoginViewModel`. [Name constraint](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.constraints.mps)
 - **Auto-computed `ViewCallbackDependency.name` & Uniqueness** (`ViewCallbackDependency_Constraints`): strips trailing `"Model"` if `ViewModel.name.endsWith("ViewModel")` (producing `<X>View`); `canBeChild` allows at most one `ViewCallbackDependency` per `DependencySection`. `canBeChild` does not exclude a `DependencyRegistry` as parent, but there the name getter finds no enclosing `ViewModel` and fails, so view callbacks belong in a ViewModel's dependency section.
 - **Dependency Reference Scope** (`DependencyRef_Constraints`): resolves across all `DependencyRegistry.dependencies` and all other `ViewModel` roots (excluding the enclosing `ViewModel` itself) in the model and imported models.
 - **ViewModel Member Scopes** (`ViewModel__BehaviorDescriptor.getScope`): scopes `ViewWidget` references to `stateSection.contents` and `AbstractParameterizedCommand` references to `commandSection.contents`.
@@ -515,7 +515,7 @@ Other editor forms include the following.
 
 ### 4.3 Typesystem Checks & Quick Fixes
 
-The [model checks](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.typesystem.mps) report the following diagnostics.
+The [model checks](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/models/de.vimotest.viewmodel.typesystem.mps) report the following diagnostics.
 
 - `check_ViewModel_NonTypesystemRule`: errors `"ViewModel names must be unique"` when `getFqName()` matches another ViewModel in the same model.
 - `check_GenericViewModelCommand_NonTypesystemRule`: errors `"Command names must be unique"` for duplicate generic-command names in the enclosing ViewModel.
@@ -538,8 +538,8 @@ The [model checks](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd
 
 ### 4.5 ALFI Code Generation & Preprocessing Role
 
-1. **The test preprocessor** removes ignored suites and expands a data-driven scenario into a suite with one scenario per data row. It removes the original scenario before lowering. [Preprocessing generator](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates%40generator.mps)
-2. **The ViewModel generator** maps the following elements to ALFI. [Generator mappings](https://github.com/vimotest/mps-vimotest/blob/70c86dea2b560dd1a8db4723e320837773bf8e80/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps#L787-L981)
+1. **The test preprocessor** removes ignored suites and expands a data-driven scenario into a suite with one scenario per data row. It removes the original scenario before lowering. [Preprocessing generator](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.generation.preprocessing/generator/templates/de.vimotest.generation.preprocessing.generator.templates%40generator.mps)
+2. **The ViewModel generator** maps the following elements to ALFI. [Generator mappings](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/languages/de.vimotest.viewmodel/generator/templates/de.vimotest.viewmodel.generator.templates%40generator.mps#L787-L981)
    - `ViewModel` -> `alfi.ClassDefinition` (`ViewModel_ClassDefinition`) + optional `alfi.ClassDefinition` `<Name>Controller` (`ViewModel_ViewController_ClassDefinition` when `separateControllerViewModel = true`).
    - A supported `ViewWidgetFeature` -> private field + getter `OperationDefinition` (field and getter body omitted when `generateAbstractViewModel = true`), with multiplicity `[0..1]` if `hasOptionalValue()` (e.g., `CheckedFeature` with `supportsTriState = true`) or `[0..*]` if `hasMultipleValues()`.
    - `IRowBasedViewWidget` -> `alfi.ClassDefinition` `<VM><Widget>Row` (`root_mapping_WidgetRow`), including flattened column widget features, `additionalFields`, `RowHandleCustomFeature` (`RowIndex`/`RowHandle` unless `FirstLabelColumn`), and for trees, `TreeRowLevelCustomFeature` (`RowDepth`/`ParentRowIndex`/`ParentRowHandle`).
