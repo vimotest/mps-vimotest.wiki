@@ -117,9 +117,9 @@ In depth: [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL), [Given](Te
 
 **Plan.** Every ViMoTest devkit except `de.vimotest.core.devkit` carries a generation plan, and a model that imports the devkit uses it. With `de.vimotest.java.devkit`, `de.vimotest.cpp.devkit`, `de.vimotest.cs.devkit` or `de.vimotest.all.devkit` you can skip this step. Set a plan on the solution only if you import `de.vimotest.core.devkit` (or the languages without a devkit), or if all models of the solution should use one plan regardless of their devkit:
 
-1. In the Project view, open the solution's *Module Properties* from its context menu and go to the **Facets** tab.
-2. Enable the **Custom Generation** facet. A tab for the facet appears in the same dialog.
-3. On that tab, select the plan model for your target:
+1. In the Project view, open the solution's *Module Properties* from its context menu. The **Solution Properties** dialog opens; go to its **Facets** tab.
+2. Check **Custom Generation**. A **Custom Generation** tab appears in the same dialog.
+3. On the **Custom Generation** tab, select the plan model for your target:
 
    | Target | Plan | Plan model to select |
    |---|---|---|
