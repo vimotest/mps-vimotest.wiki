@@ -101,7 +101,7 @@ ViMoTest has exactly three primitive types. There is no floating-point, date or 
 | `int` | `IntType` | `Integer` | `Integer` | `int` | `int` | `42` (ALFI `DecimalLiteralExpression`) |
 | `string` | `StringType` | `String` | `String` | `std::string` | `string` | `"text"` (ALFI `StringLiteralExpression`) |
 
-The typesystem gives each primitive the corresponding ALFI primitive type (`typeof_BoolType`, `typeof_IntType`, `typeof_StringType` in `de.vimotest.types.typesystem`). The test language uses those types to check that an expected value matches the field. Multiline string values in widget features are a ViewModel DSL topic; see [ViewModel Description DSL](ViewModel-Description-DSL).
+The typesystem gives each primitive the corresponding ALFI primitive type (`typeof_BoolType`, `typeof_IntType`, `typeof_StringType` in `de.vimotest.types.typesystem`). The test language uses those types to check that an expected value matches the field. Multiline string values in widget features are a ViewModel DSL topic; see [ViewModel Description DSL](ViewModel-Description-DSL). Among widgets, `LabelWidget` and `TextBoxWidget` enable multi-line strings (`supportsMultiLineString()`), and `ToolTipFeature` on `LabelWidget` as well as `TableColumnWidget` headers (which fall through to the default `true` in `SingleOrMultiLineString_Behavior.canSupportMultiLine()`) also allow them.
 
 Scenario `Primitive Field Asserts` in root `LowLevelFields_ViewTests`:
 

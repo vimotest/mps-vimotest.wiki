@@ -4,11 +4,11 @@ This page collects the current limitations of the ViMoTest generators and toolin
 
 | Area | Issue | Targets |
 |---|---|---|
-| Generated tests | [Java integer assertions compare the value with itself](#java-integer-assertions-compare-the-value-with-itself) | Java |
-| Generated tests | [Argument checks over all calls read an invalid index](#argument-checks-over-all-calls-read-an-invalid-index) | Java, C++, C# |
-| Generated tests | [Call verification at a fixed index needs one extra call](#call-verification-at-a-fixed-index-needs-one-extra-call) | Java, C++, C# |
+| Generated tests | [Java integer assertions compare the value with itself](#java-integer-assertions-compare-the-value-with-itself) ([mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18)) | Java |
+| Generated tests | [Argument checks over all calls read an invalid index](#argument-checks-over-all-calls-read-an-invalid-index) *(fixed in `e71050d`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
+| Generated tests | [Call verification at a fixed index needs one extra call](#call-verification-at-a-fixed-index-needs-one-extra-call) *(fixed in `e71050d`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
 | Generated tests | [Call count ranges accept an upper bound below the lower bound](#call-count-ranges-accept-an-upper-bound-below-the-lower-bound) | all |
-| Generated tests | [ViewModel spies do not record calls](#viewmodel-spies-do-not-record-calls) | Java, C++, C# |
+| Generated tests | [ViewModel spies do not record calls](#viewmodel-spies-do-not-record-calls) *(fixed in `e71050d`, [#30](https://github.com/vimotest/mps-vimotest/issues/30))* | Java, C++, C# |
 | Generated tests | [Dependency stub values are not generated](#dependency-stub-values-are-not-generated) | all |
 | Generated tests | [Data-driven tests get an extra ITestScenarioContext Given](#data-driven-tests-get-an-extra-itestscenariocontext-given) | all |
 | Generated tests | [Data table JSON and XML values are not strictly formatted](#data-table-json-and-xml-values-are-not-strictly-formatted) | all |
@@ -31,7 +31,7 @@ This page collects the current limitations of the ViMoTest generators and toolin
 
 ### Java integer assertions compare the value with itself
 
-**Targets:** Java. The ALF text, C++ and C# compare with the expected literal.
+**Targets:** Java. The ALF text, C++ and C# compare with the expected literal. Tracked upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18).
 
 Where an integer expectation is compared with an integer getter, the Java backend passes the actual value as the expected value. Field pattern `MyInt == 42` in `LowLevelFields_ViewTests`:
 
@@ -53,7 +53,9 @@ See: [Test Assertions (Then)](Test-Assertions-Then#field-assertions), [Pattern L
 
 ### Argument checks over all calls read an invalid index
 
-**Targets:** Java, C++, C# (the ALF text contains the source loop).
+**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). `reduce_DependencyCallAssertion` now starts the loop at `1` (`1 .. size()`), so generated Java, C++, and C# iterate `for (int callInfoIndex = 1; callInfoIndex <= ...; callInfoIndex++)` and read `callInfoIndex - 1` starting at index `0`.
+
+**Targets (historically):** Java, C++, C# (the ALF text contains the source loop).
 
 In the count and range modes of `verify called`, the argument values are checked for every recorded call when at least one argument has a concrete value. The ALF loop `for ( callInfoIndex in 0 .. size )` uses 1-based access; every backend renders it as a loop from `0` to `size` inclusive that reads element `callInfoIndex - 1`:
 
@@ -74,7 +76,9 @@ See: [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification)
 
 ### Call verification at a fixed index needs one extra call
 
-**Targets:** Java, C++, C#.
+**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). Both index-guard branches in `reduce_DependencyCallAssertion` now use `<=` instead of `<`, so `[3]` passes with 3 recorded calls.
+
+**Targets (historically):** Java, C++, C#.
 
 The form `[3]` reads the third recorded call (`get(3 - 1)`), but its guard requires more than three calls:
 
@@ -108,7 +112,9 @@ See: [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification)
 
 ### ViewModel spies do not record calls
 
-**Targets:** Java, C++, C#.
+**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#30](https://github.com/vimotest/mps-vimotest/issues/30)). `root_mapping_DependencySpy` now computes operation names via `ViewModelGeneratorNameHelper` (`getOperationName` / `getOperationNameForParameterizedCommand`, falling back to `node.name`), so generated Java (`@Override`), C++ (`override`), and C# (`override`) spies override ViewModel methods such as `loadViewModel`.
+
+**Targets (historically):** Java, C++, C#.
 
 For a ViewModel used as a dependency with **supports call tracking (spy)**, the spy declares its recording method under the modeled command name, while the ViewModel method uses the generated operation name. The spy method therefore does not override the ViewModel method:
 

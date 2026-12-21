@@ -86,9 +86,9 @@ Commands have no value rules: a `WidgetCommandCoverage` is covered as soon as on
 
 Concretely: three scenarios that each check a button for `shows text 'Test'` give the `text` feature *partially covered*. A fourth scenario expecting `'Cancel'` makes it *well covered*, because two distinct texts are now specified.
 
-### 3.3 Related metric: Visible Lines of Code (`VisualLinesOfCodeAnalyser`)
+### 3.3 Related metric: Visual Lines of Code (`VisualLinesOfCodeAnalyser`)
 
-The same plugin model contains `VisualLinesOfCodeAnalyser`. It computes **Visible Lines of Code** (VLLC), a size metric for test suites that counts logical test steps instead of AST nodes, so that a projectional ViMoTest suite can be compared with a textual test suite. The class offers two static methods, `calculateVisibleLinesOfCodeForSuite(suite)` and `calculateVisibleLinesOfCode(scenario)`; no action, menu entry or editor in the project calls them. The counting rules are listed in [API Reference: Coverage, section 3.3](API-Reference-Coverage#33-visible-lines-of-code-metric-visuallinesofcodeanalyser).
+The same plugin model contains `VisualLinesOfCodeAnalyser`. It computes **Visual Lines of Code** (VLOC; the class Javadoc mistakenly reads *Visible Lines of Code (VLLC)*), a size metric for test suites that counts logical test steps instead of AST nodes, so that a projectional ViMoTest suite can be compared with a textual test suite. The class offers two static methods, `calculateVisibleLinesOfCodeForSuite(suite)` and `calculateVisibleLinesOfCode(scenario)`; no action, menu entry or editor in the project calls them. The counting rules are listed in [API Reference: Coverage, section 3.3](API-Reference-Coverage#33-visible-lines-of-code-metric-visuallinesofcodeanalyser).
 
 ## 4. How the report is displayed
 
@@ -200,7 +200,7 @@ The table lists the `select entry` commands of both combo box columns, and each 
 
 ## See also
 
-- [API Reference: Coverage](API-Reference-Coverage): concept reference, VLLC rules
+- [API Reference: Coverage](API-Reference-Coverage): concept reference, VLOC rules
 - [Test Assertions (Then)](Test-Assertions-Then): the check values that count as feature coverage
 - [Test Actions (When)](Test-Actions-When): the command actions that count as command coverage
 - [Widgets and Sub-Components](Widgets-and-Sub-Components): widget features and the `supported` flag
