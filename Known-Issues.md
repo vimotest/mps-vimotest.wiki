@@ -5,10 +5,10 @@ This page collects the current limitations of the ViMoTest generators and toolin
 | Area | Issue | Targets |
 |---|---|---|
 | Generated tests | [Java integer assertions compare the value with itself](#java-integer-assertions-compare-the-value-with-itself) ([mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18)) | Java |
-| Generated tests | [Argument checks over all calls read an invalid index](#argument-checks-over-all-calls-read-an-invalid-index) *(fixed in `e71050d`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
-| Generated tests | [Call verification at a fixed index needs one extra call](#call-verification-at-a-fixed-index-needs-one-extra-call) *(fixed in `e71050d`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
+| Generated tests | [Argument checks over all calls read an invalid index](#argument-checks-over-all-calls-read-an-invalid-index) *(fixed in `e4a6b16`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
+| Generated tests | [Call verification at a fixed index needs one extra call](#call-verification-at-a-fixed-index-needs-one-extra-call) *(fixed in `e4a6b16`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
 | Generated tests | [Call count ranges accept an upper bound below the lower bound](#call-count-ranges-accept-an-upper-bound-below-the-lower-bound) | all |
-| Generated tests | [ViewModel spies do not record calls](#viewmodel-spies-do-not-record-calls) *(fixed in `e71050d`, [#30](https://github.com/vimotest/mps-vimotest/issues/30))* | Java, C++, C# |
+| Generated tests | [ViewModel spies do not record calls](#viewmodel-spies-do-not-record-calls) *(fixed in `637cc37`, [#30](https://github.com/vimotest/mps-vimotest/issues/30))* | Java, C++, C# |
 | Generated tests | [Dependency stub values are not generated](#dependency-stub-values-are-not-generated) | all |
 | Generated tests | [Data-driven tests get an extra ITestScenarioContext Given](#data-driven-tests-get-an-extra-itestscenariocontext-given) | all |
 | Generated tests | [Data table JSON and XML values are not strictly formatted](#data-table-json-and-xml-values-are-not-strictly-formatted) | all |
@@ -53,7 +53,7 @@ See: [Test Assertions (Then)](Test-Assertions-Then#field-assertions), [Pattern L
 
 ### Argument checks over all calls read an invalid index
 
-**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). `reduce_DependencyCallAssertion` now starts the loop at `1` (`1 .. size()`), so generated Java, C++, and C# iterate `for (int callInfoIndex = 1; callInfoIndex <= ...; callInfoIndex++)` and read `callInfoIndex - 1` starting at index `0`.
+**Status:** **Fixed** in commit `e4a6b16` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). `reduce_DependencyCallAssertion` now starts the loop at `1` (`1 .. size()`), so generated Java, C++, and C# iterate `for (int callInfoIndex = 1; callInfoIndex <= ...; callInfoIndex++)` and read `callInfoIndex - 1` starting at index `0`.
 
 **Targets (historically):** Java, C++, C# (the ALF text contains the source loop).
 
@@ -76,7 +76,7 @@ See: [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification)
 
 ### Call verification at a fixed index needs one extra call
 
-**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). Both index-guard branches in `reduce_DependencyCallAssertion` now use `<=` instead of `<`, so `[3]` passes with 3 recorded calls.
+**Status:** **Fixed** in commit `e4a6b16` ([vimotest/mps-vimotest#29](https://github.com/vimotest/mps-vimotest/issues/29)). Both index-guard branches in `reduce_DependencyCallAssertion` now use `<=` instead of `<`, so `[3]` passes with 3 recorded calls.
 
 **Targets (historically):** Java, C++, C#.
 
@@ -112,7 +112,7 @@ See: [Test Assertions (Then)](Test-Assertions-Then#dependency-call-verification)
 
 ### ViewModel spies do not record calls
 
-**Status:** **Fixed** in commit `e71050d` ([vimotest/mps-vimotest#30](https://github.com/vimotest/mps-vimotest/issues/30)). `root_mapping_DependencySpy` now computes operation names via `ViewModelGeneratorNameHelper` (`getOperationName` / `getOperationNameForParameterizedCommand`, falling back to `node.name`), so generated Java (`@Override`), C++ (`override`), and C# (`override`) spies override ViewModel methods such as `loadViewModel`.
+**Status:** **Fixed** in commit `637cc37` ([vimotest/mps-vimotest#30](https://github.com/vimotest/mps-vimotest/issues/30)). `root_mapping_DependencySpy` now computes operation names via `ViewModelGeneratorNameHelper` (`getOperationName` / `getOperationNameForParameterizedCommand`, falling back to `node.name`), so generated Java (`@Override`), C++ (`override`), and C# (`override`) spies override ViewModel methods such as `loadViewModel`.
 
 **Targets (historically):** Java, C++, C#.
 

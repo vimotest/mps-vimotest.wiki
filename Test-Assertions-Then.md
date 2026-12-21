@@ -445,7 +445,7 @@ In the count and range modes, the arguments are checked for every recorded call,
 
 ```csharp
 var spy = this.testEnvironment.getLogger();
-for (int callInfoIndex = 0; callInfoIndex <= spy.LogCallInfos.Count; callInfoIndex++)
+for (int callInfoIndex = 1; callInfoIndex <= spy.LogCallInfos.Count; callInfoIndex++)
 {
     var callInfo = spy.LogCallInfos[callInfoIndex - 1];
     Assert.AreEqual("my log", callInfo.messageValue, "Logger.Log Call[" + Convert.ToString(callInfoIndex) + "]: ...");
@@ -457,7 +457,7 @@ Specific index (Java):
 
 ```java
 LoggerSpy spy = this.testEnvironment.getLogger();
-if (3 < spy.LogCallInfos.size()) {
+if (3 <= spy.LogCallInfos.size()) {
   LoggerSpy.LogCallInfo callInfo = spy.LogCallInfos.get(3 - 1);
   Assert.assertEquals("Logger.Log Call[" + Integer.toString(3) + "]: ...", "my log", callInfo.messageValue);
 } else {
@@ -467,7 +467,7 @@ if (3 < spy.LogCallInfos.size()) {
 
 Range: `Expected that Logger.Log was called at least 3 times, …` / `… at most 6 times, …` as two boolean checks.
 
-> **Current limitation (all targets).** The argument loop shown above runs from `0` to the call count inclusive and reads element `callInfoIndex - 1`, so its first iteration reads index `-1`; the specific-index guard `index < size` requires one call more than the index needs. See [Known Issues](Known-Issues).
+> **Note.** Previously, the argument loop started at `0` (reading index `-1`) and the specific-index guard used `<` instead of `<=`. Both were fixed in `e4a6b16` ([#29](https://github.com/vimotest/mps-vimotest/issues/29)); see [Known Issues](Known-Issues#argument-checks-over-all-calls-read-an-invalid-index).
 
 ## See also
 

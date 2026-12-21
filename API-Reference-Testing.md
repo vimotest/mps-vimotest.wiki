@@ -470,7 +470,7 @@ These settings control the string passed to a Given fixture setter. To generate 
   - **Children**: `expectedValues : DependencyCallArgumentExpectation [0..*]`
   - **References**: `targetDependency -> IReferenceableDependency [1]`, `targetOperation -> IOperation [1]`
   - **Intent**: Checks calls recorded by a dependency spy. A scenario can assert the total count, an inclusive count range, or arguments at a specific call index. An omitted expected argument matches any value.
-  - **Current limitation (Java, C++ and C#).** The generated argument loop starts at zero and reads `get(callInfoIndex - 1)`, and the specific-index guard requires one call more than the index; see [Known Issues](Known-Issues). [Generated dependency assertions](https://github.com/vimotest/mps-vimotest/blob/c7926dc25e3946191e1a0e2d11118ae0d7c55a93/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/VerifyDependencyCallViewModelTests_Test.java#L50-L81)
+  - **Generated dependency assertions**: Previously, the argument loop started at zero and the specific-index guard used `<`; both were fixed in `e4a6b16` ([#29](https://github.com/vimotest/mps-vimotest/issues/29)). See [Known Issues](Known-Issues#argument-checks-over-all-calls-read-an-invalid-index). [Generated dependency assertions](https://github.com/vimotest/mps-vimotest/blob/e4a6b16bbefea1fb6cdb3fa15efd3380693b1674/solutions/de.vimotest.sandbox/source_gen/de/vimotest/sandbox/VerifyDependencyCallViewModelTests_Test.java#L50-L81)
 - **`DependencyCallArgumentExpectation`**
   - **Children**: `expectedValue : Expression [0..1]` (omitted = "any" / wildcard via `isAny()`)
   - **References**: `actualParameter -> OperationParameter [1]`
