@@ -100,7 +100,7 @@ Assert.AreEqual("indeterminate (null)", actualCheckValue,
     "Expected that checkbox MyFlagTriState is indeterminate (null), but was <" + actualCheckValue + ">");
 ```
 
-> **Current limitation (Java).** Where an integer expectation is compared with an `int` getter (row index handles, `selected row index`, tree depth and parent index, field patterns such as `MyInt == 42`), the generated Java compares the actual value with itself, so these checks always pass; C++ and C# compare with the expected literal. See [Known Issues](Known-Issues).
+> **Note (Java).** Previously, where an integer expectation was compared with an `int` getter (row index handles, `selected row index`, tree depth and parent index, field patterns such as `MyInt == 42`), the generated Java compared the actual value with itself. Fixed upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18) (`3ff1c2e`, `2026.2.1`) and regenerated in `mps-vimotest` `4008bf3` (`2026.2.1`); see [Known Issues](Known-Issues#java-integer-assertions-compare-the-value-with-itself).
 
 ## Widget assertions
 

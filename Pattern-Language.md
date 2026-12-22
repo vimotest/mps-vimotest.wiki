@@ -86,7 +86,7 @@ string actualMyOptBoolValue = (this.sut.getMyOptBool() == null) ? "null" : ((thi
 Assert.AreEqual("null", actualMyOptBoolValue, "Expected field 'MyOptBool' has optional boolean value <null>, ...");
 ```
 
-Booleans generate `assertTrue`/`assertFalse` (`EXPECT_TRUE`/`EXPECT_FALSE`, `Assert.IsTrue`/`IsFalse`), strings an equality check. Current limitation: for `int` patterns the generated Java compares the getter with itself, so the check always passes; C++ and C# compare with the literal (see [Known Issues](Known-Issues)).
+Booleans generate `assertTrue`/`assertFalse` (`EXPECT_TRUE`/`EXPECT_FALSE`, `Assert.IsTrue`/`IsFalse`), strings an equality check. Previously, for `int` patterns the generated Java compared the getter with itself; fixed upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18) (`3ff1c2e`, `2026.2.1`) and regenerated in `mps-vimotest` `4008bf3` (`2026.2.1`), so Java now compares `Integer.valueOf(<literal>)` with the getter (see [Known Issues](Known-Issues#java-integer-assertions-compare-the-value-with-itself)).
 
 ### Lists and records
 

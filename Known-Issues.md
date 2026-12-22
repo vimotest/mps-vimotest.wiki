@@ -4,7 +4,7 @@ This page collects the current limitations of the ViMoTest generators and toolin
 
 | Area | Issue | Targets |
 |---|---|---|
-| Generated tests | [Java integer assertions compare the value with itself](#java-integer-assertions-compare-the-value-with-itself) ([mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18)) | Java |
+| Generated tests | [Java integer assertions compare the value with itself](#java-integer-assertions-compare-the-value-with-itself) *(fixed in [mps-alfi `3ff1c2e`](https://github.com/vimotest/mps-alfi/commit/3ff1c2e), [mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18); regenerated in `4008bf3`)* | Java |
 | Generated tests | [Argument checks over all calls read an invalid index](#argument-checks-over-all-calls-read-an-invalid-index) *(fixed in `e4a6b16`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
 | Generated tests | [Call verification at a fixed index needs one extra call](#call-verification-at-a-fixed-index-needs-one-extra-call) *(fixed in `e4a6b16`, [#29](https://github.com/vimotest/mps-vimotest/issues/29))* | Java, C++, C# |
 | Generated tests | [Call count ranges accept an upper bound below the lower bound](#call-count-ranges-accept-an-upper-bound-below-the-lower-bound) | all |
@@ -31,7 +31,9 @@ This page collects the current limitations of the ViMoTest generators and toolin
 
 ### Java integer assertions compare the value with itself
 
-**Targets:** Java. The ALF text, C++ and C# compare with the expected literal. Tracked upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18).
+**Status:** **Fixed** in upstream [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18) (commit `3ff1c2e`, release `2026.2.1`) and picked up in `mps-vimotest` commit `4008bf3` (release `2026.2.1`), which regenerated the 6 affected sandbox Java test suites. `addJavaPrimitiveBoxingToAssertStatements` now boxes `it.expected` (`<Boxed>.valueOf(it.expected)`) instead of `it.actual`.
+
+**Targets (historically):** Java. The ALF text, C++ and C# compare with the expected literal. Tracked upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18).
 
 Where an integer expectation is compared with an integer getter, the Java backend passes the actual value as the expected value. Field pattern `MyInt == 42` in `LowLevelFields_ViewTests`:
 

@@ -126,7 +126,7 @@ Generated C++ (`LowLevelFields_ViewTests.cpp`):
   }
 ```
 
-The Java test of an `int` field currently compares the actual value with itself instead of with `42`, so it cannot fail; see [Known Issues](Known-Issues).
+Previously, the Java test of an `int` field compared the actual value with itself instead of with `42`. Fixed upstream in [vimotest/mps-alfi#18](https://github.com/vimotest/mps-alfi/issues/18) (`3ff1c2e`, `2026.2.1`) and regenerated in `mps-vimotest` `4008bf3` (`2026.2.1`), so the Java test now compares `Integer.valueOf(42)` with `this.sut.getMyInt()`; see [Known Issues](Known-Issues#java-integer-assertions-compare-the-value-with-itself).
 
 ### `optional<T>`
 
