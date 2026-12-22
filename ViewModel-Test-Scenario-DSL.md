@@ -1,6 +1,6 @@
 # ViewModel Test Scenario DSL
 
-<img width="406" alt="The test scenario step defines a Given context, a When command and a Then assertion on a widget feature." src="https://github.com/user-attachments/assets/e98e5371-7dbf-4596-8000-973ec5552368">
+![The Given, When and Then parts of a LoginView scenario next to the calls the generated test makes.](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/test-scenario.svg)
 
 The language `de.vimotest.viewmodel.testing` describes the behavior of one ViewModel as executable Given/When/Then scenarios. A **feature test suite** targets a ViewModel; each **scenario** sets up the test data (Given), triggers widget commands, ViewModel commands or dependency operations (When) and checks widget state, ViewModel fields or recorded dependency calls (Then). The generator turns every When/Then group into an independent unit test for Java (JUnit), C++ (GoogleTest) and C# (MSTest), plus an abstract **Test Environment** class that you implement to construct the system under test.
 

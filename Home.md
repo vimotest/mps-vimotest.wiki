@@ -2,7 +2,7 @@
 
 ViMoTest lets you write executable specifications for a GUI's ViewModel. Describe the state the view can display and the commands it can send, then specify examples in **Given, When, Then** form. The generated tests call the ViewModel directly. This wiki is for test authors, application developers who integrate the generated code, and language engineers who extend ViMoTest.
 
-<img alt="ViMoTest combines Given–When–Then scenarios, ViewModel data binding and a projectional language in MPS." src="https://github.com/user-attachments/assets/abbd4a3f-937a-42a4-9a46-3cd9ac17fda2" width=50% height=50%>
+![A Task Manager scenario sends commands to the ViewModel and checks its state. The view binds to the same ViewModel and is not needed to run the tests.](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/vimotest-overview.svg)
 
 In the Task Manager example, **given** two saved tasks, **when** the view loads and the user clicks *Add New*, **then** the table contains three rows and selects the new task. The wiki shows the model in the MPS editor, the generated assertions and the JavaFX implementation they exercise. [Task Manager walkthrough](Sample-TaskManager)
 

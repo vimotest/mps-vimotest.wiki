@@ -2,7 +2,7 @@
 
 This page tells the whole ViMoTest loop once, from the ViewModel description to coverage, and shows which artifacts are generated and which are written by hand. It is meant for everyone new to ViMoTest; for the hands-on version with the LoginView example, follow [Getting Started](Getting-Started).
 
-<img width="406" alt="The GUI developer defines widgets and commands. The test developer supplies a Given context, invokes a command and checks widget state." src="https://github.com/user-attachments/assets/97f4ee1c-9c8a-4a62-8e62-393c3d7f6d5a">
+![The seven stages: describe the ViewModel, write scenarios, choose devkit and config, generate, implement by hand, run the tests and analyse coverage. Refining the model starts the loop again.](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/workflow-loop.svg)
 
 ViMoTest follows the Model-View-ViewModel idea: the ViewModel holds the state a view displays and receives the commands a user triggers. Tests written against the ViewModel need no GUI framework, so a scenario can specify a screen before the GUI exists.
 

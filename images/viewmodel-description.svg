@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-labelledby="t d" font-family="Inter,'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
+<title id="t">What a ViewModel description contains</title><desc id="d">Each LoginView widget maps to the state a test can read and the command a user can send. A load command and optional dependencies complete the description.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="479" rx="18" fill="#fafafa" stroke="#e5e5e5"/>
+<text x="32" y="42" font-size="20" fill="#1a1a1a" font-weight="700" text-anchor="start">One screen, described without a UI framework</text>
+<rect x="32" y="68" width="300" height="316" rx="12" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<path d="M32 102H332" fill="none" stroke="#d4d4d4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="85" r="4" fill="#d4d4d4"/>
+<circle cx="64" cy="85" r="4" fill="#d4d4d4"/>
+<circle cx="78" cy="85" r="4" fill="#d4d4d4"/>
+<text x="182.0" y="90" font-size="13" fill="#525252" font-weight="600" text-anchor="middle">Login</text>
+<rect x="420" y="68" width="548" height="316" rx="12" fill="#fff4eb" stroke="#ff6b02" stroke-width="1.2"/>
+<text x="440" y="95" font-size="13" fill="#525252" font-weight="600" text-anchor="start">Widget</text>
+<text x="600" y="95" font-size="13" fill="#525252" font-weight="600" text-anchor="start">State to observe</text>
+<text x="800" y="95" font-size="13" fill="#525252" font-weight="600" text-anchor="start">Command to send</text>
+<rect x="432" y="112" width="524" height="44" rx="9" fill="#fff" stroke="#ffd0ad" stroke-width="1"/>
+<text x="446" y="139" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Username</text>
+<rect x="600" y="121" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="639.0" y="138.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Text</text>
+<rect x="800" y="121" width="88" height="26" rx="13" fill="#f0f3ff" stroke="#5973ff" stroke-width="1"/>
+<text x="844.0" y="138.5" font-size="13" fill="#3347d1" font-weight="600" text-anchor="middle">fill text</text>
+<path d="M314 134H426" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="50" y="117" width="264" height="34" rx="7" fill="#fff" stroke="#a3a3a3" stroke-width="1.2"/>
+<text x="62" y="139" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Ada</text>
+<rect x="432" y="165" width="524" height="44" rx="9" fill="#fff" stroke="#ffd0ad" stroke-width="1"/>
+<text x="446" y="192" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Password</text>
+<rect x="600" y="174" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="639.0" y="191.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Text</text>
+<rect x="800" y="174" width="88" height="26" rx="13" fill="#f0f3ff" stroke="#5973ff" stroke-width="1"/>
+<text x="844.0" y="191.5" font-size="13" fill="#3347d1" font-weight="600" text-anchor="middle">fill text</text>
+<path d="M314 187H426" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="50" y="170" width="264" height="34" rx="7" fill="#fff" stroke="#a3a3a3" stroke-width="1.2"/>
+<text x="62" y="192" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">••••••••</text>
+<rect x="432" y="218" width="524" height="44" rx="9" fill="#fff" stroke="#ffd0ad" stroke-width="1"/>
+<text x="446" y="245" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">ShowPassword</text>
+<rect x="600" y="227" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="639.0" y="244.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Checked</text>
+<rect x="800" y="227" width="88" height="26" rx="13" fill="#f0f3ff" stroke="#5973ff" stroke-width="1"/>
+<text x="844.0" y="244.5" font-size="13" fill="#3347d1" font-weight="600" text-anchor="middle">check</text>
+<path d="M314 240H426" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="50" y="231" width="18" height="18" rx="4" fill="#fff" stroke="#a3a3a3" stroke-width="1.2"/>
+<text x="78" y="245" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Show password</text>
+<path d="M194 240H314" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="432" y="271" width="524" height="44" rx="9" fill="#fff" stroke="#ffd0ad" stroke-width="1"/>
+<text x="446" y="298" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Login</text>
+<rect x="600" y="280" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="639.0" y="297.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Enabled</text>
+<rect x="800" y="280" width="88" height="26" rx="13" fill="#f0f3ff" stroke="#5973ff" stroke-width="1"/>
+<text x="844.0" y="297.5" font-size="13" fill="#3347d1" font-weight="600" text-anchor="middle">click</text>
+<path d="M314 293H426" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="50" y="276" width="264" height="34" rx="7" fill="#ff6b02" stroke="#ff6b02" stroke-width="1.2"/>
+<text x="182" y="298" font-size="14" fill="#1a1a1a" font-weight="600" text-anchor="middle">Login</text>
+<rect x="432" y="324" width="524" height="44" rx="9" fill="#fff" stroke="#ffd0ad" stroke-width="1"/>
+<text x="446" y="351" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Error</text>
+<rect x="600" y="333" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="639.0" y="350.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Text</text>
+<rect x="686" y="333" width="78" height="26" rx="13" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="725.0" y="350.5" font-size="13" fill="#b34700" font-weight="600" text-anchor="middle">Visible</text>
+<text x="800" y="351" font-size="14" fill="#525252" font-weight="400" text-anchor="start">display only</text>
+<path d="M314 346H426" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<text x="50" y="351" font-size="14" fill="#b91c1c" font-weight="500" text-anchor="start">Needs uppercase letters</text>
+<path d="M218 346H314" fill="none" stroke="#ff974d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
+<rect x="32" y="404" width="300" height="52" rx="12" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="50" y="435" font-size="15" fill="#3347d1" font-weight="700" text-anchor="start">Load command</text>
+<text x="168" y="435" font-size="14" fill="#525252" font-weight="400" text-anchor="start">fills the initial state</text>
+<rect x="420" y="404" width="548" height="52" rx="12" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="440" y="435" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Dependencies</text>
+<text x="552" y="435" font-size="14" fill="#525252" font-weight="400" text-anchor="start">optional: services, view callbacks, other ViewModels</text>
+</svg>

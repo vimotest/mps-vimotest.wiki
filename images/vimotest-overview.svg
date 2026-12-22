@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" width="1000" height="410" role="img" aria-labelledby="t d" font-family="Inter,'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
+<title id="t">ViMoTest in one example</title><desc id="d">A Given-When-Then scenario calls commands on a ViewModel and checks its state. The view is bound to the same ViewModel but is not needed by the test.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="409" rx="18" fill="#fafafa" stroke="#e5e5e5"/>
+<text x="32" y="44" font-size="21" fill="#1a1a1a" font-weight="700" text-anchor="start">Test the screen without opening the screen</text>
+<text x="32" y="69" font-size="15" fill="#525252" font-weight="400" text-anchor="start">A scenario drives the ViewModel directly. The real view binds to the same ViewModel.</text>
+<rect x="32" y="96" width="284" height="204" rx="12" fill="#f0f3ff" stroke="#5973ff" stroke-width="1.2"/>
+<text x="50" y="125" font-size="17" fill="#3347d1" font-weight="700" text-anchor="start">Scenario</text>
+<text x="50" y="157" font-size="15" fill="#3347d1" font-weight="700" text-anchor="start">Given</text>
+<text x="106" y="157" font-size="15" fill="#1a1a1a" font-weight="400" text-anchor="start">two saved tasks</text>
+<text x="50" y="187" font-size="15" fill="#3347d1" font-weight="700" text-anchor="start">When</text>
+<text x="106" y="187" font-size="15" fill="#1a1a1a" font-weight="400" text-anchor="start">the view loads and</text>
+<text x="106" y="217" font-size="15" fill="#1a1a1a" font-weight="400" text-anchor="start">Add New is clicked</text>
+<text x="50" y="247" font-size="15" fill="#3347d1" font-weight="700" text-anchor="start">Then</text>
+<text x="106" y="247" font-size="15" fill="#1a1a1a" font-weight="400" text-anchor="start">three rows are shown,</text>
+<text x="106" y="277" font-size="15" fill="#1a1a1a" font-weight="400" text-anchor="start">the new one selected</text>
+<rect x="416" y="96" width="196" height="204" rx="12" fill="#fff4eb" stroke="#ff6b02" stroke-width="1.2"/>
+<text x="434" y="125" font-size="17" fill="#b34700" font-weight="700" text-anchor="start">ViewModel</text>
+<text x="434" y="153" font-size="13" fill="#525252" font-weight="600" text-anchor="start">Commands</text>
+<text x="434" y="175" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start" font-family="ui-monospace,'Cascadia Code',Consolas,Menlo,'DejaVu Sans Mono',monospace">load</text>
+<text x="434" y="197" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start" font-family="ui-monospace,'Cascadia Code',Consolas,Menlo,'DejaVu Sans Mono',monospace">click AddNewTask</text>
+<path d="M434 212H594" fill="none" stroke="#ffd0ad" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="434" y="235" font-size="13" fill="#525252" font-weight="600" text-anchor="start">State</text>
+<text x="434" y="257" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start" font-family="ui-monospace,'Cascadia Code',Consolas,Menlo,'DejaVu Sans Mono',monospace">Tasks: rows</text>
+<text x="434" y="279" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start" font-family="ui-monospace,'Cascadia Code',Consolas,Menlo,'DejaVu Sans Mono',monospace">Tasks: selected row</text>
+<rect x="724" y="96" width="244" height="204" rx="12" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<path d="M724 130H968" fill="none" stroke="#d4d4d4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="742" cy="113" r="4" fill="#d4d4d4"/>
+<circle cx="756" cy="113" r="4" fill="#d4d4d4"/>
+<circle cx="770" cy="113" r="4" fill="#d4d4d4"/>
+<text x="846.0" y="118" font-size="13" fill="#525252" font-weight="600" text-anchor="middle">Tasks</text>
+<rect x="738" y="142" width="216" height="28" rx="6" fill="#fff" stroke="#e5e5e5" stroke-width="1"/>
+<text x="750" y="161" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Exercise</text>
+<rect x="738" y="176" width="216" height="28" rx="6" fill="#fff" stroke="#e5e5e5" stroke-width="1"/>
+<text x="750" y="195" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Taxes</text>
+<rect x="738" y="210" width="216" height="28" rx="6" fill="#fff4eb" stroke="#ff6b02" stroke-width="1"/>
+<text x="750" y="229" font-size="14" fill="#b34700" font-weight="600" text-anchor="start">New task</text>
+<rect x="738" y="254" width="96" height="30" rx="7" fill="#ff6b02" stroke="#ff6b02" stroke-width="1.2"/>
+<text x="786" y="274" font-size="14" fill="#1a1a1a" font-weight="600" text-anchor="middle">Add New</text>
+<path d="M324 178H408" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="366" y="168" font-size="13" fill="#525252" font-weight="500" text-anchor="middle">command</text>
+<path d="M408 254H324" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="366" y="244" font-size="13" fill="#525252" font-weight="500" text-anchor="middle">state</text>
+<path d="M620 198H716" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#a)" stroke-dasharray="5 5"/>
+<text x="668" y="186" font-size="13" fill="#525252" font-weight="500" text-anchor="middle">data binding</text>
+<rect x="32" y="324" width="580" height="56" rx="12" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="50" y="357" font-size="15" fill="#1a1a1a" font-weight="600" text-anchor="start">Modeled in JetBrains MPS</text>
+<path d="M250 352H290" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="306" y="339" width="66" height="26" rx="13" fill="#ededed" stroke="#4c4c4c" stroke-width="1"/>
+<text x="339.0" y="356.5" font-size="13" fill="#333333" font-weight="600" text-anchor="middle">Java</text>
+<rect x="380" y="339" width="66" height="26" rx="13" fill="#ededed" stroke="#4c4c4c" stroke-width="1"/>
+<text x="413.0" y="356.5" font-size="13" fill="#333333" font-weight="600" text-anchor="middle">C++</text>
+<rect x="454" y="339" width="66" height="26" rx="13" fill="#ededed" stroke="#4c4c4c" stroke-width="1"/>
+<text x="487.0" y="356.5" font-size="13" fill="#333333" font-weight="600" text-anchor="middle">C#</text>
+<text x="532" y="357" font-size="14" fill="#525252" font-weight="400" text-anchor="start">tests</text>
+<text x="846" y="357" font-size="14" fill="#525252" font-weight="400" text-anchor="middle">Not needed to run the tests</text>
+</svg>

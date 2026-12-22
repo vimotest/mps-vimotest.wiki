@@ -1,6 +1,6 @@
 # ViewModel Description DSL
 
-<img width="406" alt="The ViewModel description step defines the widgets the view displays and the commands it can send." src="https://github.com/user-attachments/assets/fc5f6a9d-14dc-4848-9ac9-dba953e445be">
+![Each LoginView widget maps to the state a test can observe and the command a user can send.](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/viewmodel-description.svg)
 
 A ViMoTest **ViewModel** (`ViewModel`, language `de.vimotest.viewmodel`, virtual package `viewmodel`) is a static, UI-framework independent description of one screen: the **state** a scenario can observe, the **commands** a user or the system can invoke, and the **dependencies** the ViewModel talks to. Test scenarios are written against this description (see [ViewModel Test Scenario DSL](ViewModel-Test-Scenario-DSL)), and the generator turns it into a ViewModel class scaffold for Java, C++ and C# via ALFI. The full concept list is in the [API reference](API-Reference-ViewModel).
 

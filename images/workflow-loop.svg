@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="t d" font-family="Inter,'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
+<title id="t">The ViMoTest loop in seven stages</title><desc id="d">Describe the ViewModel, write scenarios and choose a target in MPS; generate; implement the ViewModel and Test Environment; run the tests and analyse coverage; then refine the model.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="439" rx="18" fill="#fafafa" stroke="#e5e5e5"/>
+<rect x="24" y="24" width="220" height="314" rx="14" fill="#fff4eb" stroke="#ff6b02" stroke-width="1.2"/>
+<text x="42" y="54" font-size="17" fill="#b34700" font-weight="700" text-anchor="start">Model in MPS</text>
+<rect x="36" y="72" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="60" cy="108" r="14" fill="#ff6b02"/>
+<text x="60" y="113" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">1</text>
+<text x="84" y="103" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Describe</text>
+<text x="84" y="124" font-size="14" fill="#525252" font-weight="400" text-anchor="start">the ViewModel</text>
+<rect x="36" y="158" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="60" cy="194" r="14" fill="#ff6b02"/>
+<text x="60" y="199" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">2</text>
+<text x="84" y="189" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Write</text>
+<text x="84" y="210" font-size="14" fill="#525252" font-weight="400" text-anchor="start">scenarios</text>
+<path d="M60 145V156" fill="none" stroke="#ff6b02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="244" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="60" cy="280" r="14" fill="#ff6b02"/>
+<text x="60" y="285" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">3</text>
+<text x="84" y="275" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Choose</text>
+<text x="84" y="296" font-size="14" fill="#525252" font-weight="400" text-anchor="start">devkit and config</text>
+<path d="M60 231V242" fill="none" stroke="#ff6b02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="268" y="24" width="220" height="314" rx="14" fill="#ededed" stroke="#4c4c4c" stroke-width="1.2"/>
+<text x="286" y="54" font-size="17" fill="#333333" font-weight="700" text-anchor="start">Generate</text>
+<rect x="280" y="72" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="304" cy="108" r="14" fill="#333333"/>
+<text x="304" y="113" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="328" y="103" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Make</text>
+<text x="328" y="124" font-size="14" fill="#525252" font-weight="400" text-anchor="start">into source_gen</text>
+<rect x="512" y="24" width="220" height="314" rx="14" fill="#f7f7f7" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="530" y="54" font-size="17" fill="#5c5c5c" font-weight="700" text-anchor="start">Implement by hand</text>
+<rect x="524" y="72" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="548" cy="108" r="14" fill="#5c5c5c"/>
+<text x="548" y="113" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="572" y="103" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Write</text>
+<text x="572" y="124" font-size="14" fill="#525252" font-weight="400" text-anchor="start">application code</text>
+<rect x="756" y="24" width="220" height="314" rx="14" fill="#f0f3ff" stroke="#5973ff" stroke-width="1.2"/>
+<text x="774" y="54" font-size="17" fill="#3347d1" font-weight="700" text-anchor="start">Check</text>
+<rect x="768" y="72" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="792" cy="108" r="14" fill="#3347d1"/>
+<text x="792" y="113" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<text x="816" y="103" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Run</text>
+<text x="816" y="124" font-size="14" fill="#525252" font-weight="400" text-anchor="start">the generated tests</text>
+<rect x="768" y="158" width="196" height="72" rx="10" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<circle cx="792" cy="194" r="14" fill="#3347d1"/>
+<text x="792" y="199" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">7</text>
+<text x="816" y="189" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="start">Analyse</text>
+<text x="816" y="210" font-size="14" fill="#525252" font-weight="400" text-anchor="start">coverage in MPS</text>
+<path d="M792 145V156" fill="none" stroke="#5973ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="288" y="176" font-size="13" fill="#525252" font-weight="600" text-anchor="start">You get</text>
+<text x="288" y="202" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">ViewModel contract</text>
+<text x="288" y="229" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Test classes</text>
+<text x="288" y="256" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Abstract Test Environment</text>
+<text x="288" y="283" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Build fragments (C++, C#)</text>
+<text x="532" y="176" font-size="13" fill="#525252" font-weight="600" text-anchor="start">You provide</text>
+<text x="532" y="202" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">ViewModel logic</text>
+<text x="532" y="229" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Test Environment: turns</text>
+<text x="532" y="256" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">Given into app state and</text>
+<text x="532" y="283" font-size="14" fill="#1a1a1a" font-weight="400" text-anchor="start">builds the ViewModel</text>
+<path d="M247 108H265" fill="none" stroke="#6b6b6b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M491 108H509" fill="none" stroke="#6b6b6b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M735 108H753" fill="none" stroke="#6b6b6b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M866 346V380Q866 394 852 394H148Q134 394 134 380V348" fill="none" stroke="#6b6b6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="280" y="376" width="440" height="36" rx="18" fill="#fff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="500" y="399" font-size="14.5" fill="#1a1a1a" font-weight="600" text-anchor="middle">Refine the model, then regenerate</text>
+</svg>

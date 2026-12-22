@@ -4,7 +4,7 @@ This page explains how ViMoTest is put together and what happens between a model
 
 ## Overview: three building blocks on JetBrains MPS
 
-![ViMoTest architecture: the ViewModel Description DSL (A) and the Test Scenario DSL (B) are transformed by the ViMoTest-to-ALFI rules (C) into Java, C# and C++](https://github.com/user-attachments/assets/f418aa76-8be1-445e-a27b-91cdce53f472)
+![ViMoTest architecture: the ViewModel Description DSL (A) and the Test Scenario DSL (B) are transformed (C) into an ALFI model, which generates Java, C++, C# and ALF text](https://raw.githubusercontent.com/wiki/vimotest/mps-vimotest/images/architecture-pipeline.svg)
 
 ViMoTest is a family of languages for the JetBrains MPS language workbench ([JetBrains MPS Platform](JetBrains-MPS-Platform)). MPS edits the abstract syntax tree directly through projectional editors instead of parsing text. This allows notations such as widget lists with feature markers or table-like row assertions, and it allows language composition: other languages can be embedded in ViMoTest models, for example a custom Given context ([Extension Points](Extension-Points)).
 
